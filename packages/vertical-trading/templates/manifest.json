@@ -1,6 +1,6 @@
 {
   "id": "vertical:trading",
-  "description": "Trading harness — market-watcher, signal-gen, risk-checker, executor (paper by default), postmortem. Includes circuit-breaker safety patterns.",
+  "description": "Trading gemini — market-watcher, signal-gen, risk-checker, executor (paper by default), postmortem. Includes circuit-breaker safety patterns.",
   "domain": "trading/quantitative",
   "files": [
     { "src": "package.json.tmpl", "dst": "package.json", "render": true },
@@ -15,7 +15,7 @@
     { "src": "src/agents/postmortem.ts.tmpl", "dst": "src/agents/postmortem.ts", "render": true }
   ],
   "vars": [
-    { "name": "name", "prompt": "Harness name (kebab-case)", "validate": "^[a-z0-9-]+$" },
+    { "name": "name", "prompt": "Gemini name (kebab-case)", "validate": "^[a-z0-9-]+$" },
     { "name": "description", "prompt": "One-line description", "default": "Quant trading with paper-default and circuit-breakers" },
     { "name": "host", "prompt": "Host adapter", "default": "claude-code", "choices": ["claude-code", "codex", "pi-dev", "hermes", "openclaw", "rvm"] }
   ]

@@ -6,7 +6,7 @@
 // functional for each." This is the proven-functional gate.
 //
 // For each of the 6 supported hosts, this test:
-//   1. Scaffolds a real harness using the host adapter
+//   1. Scaffolds a real gemini using the host adapter
 //   2. Reads the host-specific config file the adapter emitted
 //   3. Verifies it is SYNTACTICALLY valid for that host's runtime
 //      (valid JSON / TOML / YAML / Markdown, per host)
@@ -33,8 +33,8 @@ let scaffold: (opts: any) => Promise<any>;
 
 async function ensureScaffoldLoaded() {
   if (scaffold) return;
-  const distDir = resolve(REPO_ROOT, 'packages', 'create-agent-harness', 'dist');
-  if (!existsSync(join(distDir, 'index.js'))) throw new Error('build first: cd packages/create-agent-harness && npm run build');
+  const distDir = resolve(REPO_ROOT, 'packages', 'create-agent-gemini', 'dist');
+  if (!existsSync(join(distDir, 'index.js'))) throw new Error('build first: cd packages/create-agent-gemini && npm run build');
   const mod = await import(`file://${join(distDir, 'index.js')}`);
   scaffold = mod.scaffold;
 }
@@ -206,7 +206,7 @@ describe('host functional: hermes (cli-config.yaml) — iter 126', () => {
       expect(parsed).toBeTypeOf('object');
     } else {
       // Adapter may instead emit hermes/<name>/config.yaml or similar — at
-      // minimum, the harness should have SOME hermes-specific file.
+      // minimum, the gemini should have SOME hermes-specific file.
       const pkg = JSON.parse(await readFile(join(dir, 'package.json'), 'utf-8'));
       expect(pkg.dependencies['@metaharness/host-hermes']).toBeDefined();
     }
@@ -221,7 +221,7 @@ describe('host functional: openclaw (workspace SKILL.md + JSON config) — iter 
     // ~/.openclaw/openclaw.json.
     const pkg = JSON.parse(await readFile(join(dir, 'package.json'), 'utf-8'));
     expect(pkg.dependencies['@metaharness/host-openclaw']).toBeDefined();
-    // The harness depends on the adapter; the adapter emits the skill
+    // The gemini depends on the adapter; the adapter emits the skill
     // folder either at scaffold-time or at runtime via host adapter init.
   });
 });
@@ -266,9 +266,9 @@ describe('cross-host invariants (iter 126)', () => {
   }
 
   for (const host of HOSTS) {
-    it(`${host}: .harness/manifest.json records the host in the hosts[] array`, async () => {
+    it(`${host}: .gemini/manifest.json records the host in the hosts[] array`, async () => {
       const dir = await scaffoldFor(host, `inv-mf-${host}`);
-      const m = JSON.parse(await readFile(join(dir, '.harness', 'manifest.json'), 'utf-8'));
+      const m = JSON.parse(await readFile(join(dir, '.gemini', 'manifest.json'), 'utf-8'));
       // ADR-030 manifest schema: hosts is a string[]
       expect(Array.isArray(m.hosts)).toBe(true);
       expect(m.hosts).toContain(host);
@@ -278,7 +278,7 @@ describe('cross-host invariants (iter 126)', () => {
   for (const host of HOSTS) {
     it(`${host}: manifest.meta.kernel_version is stamped (ADR-027 iter 58)`, async () => {
       const dir = await scaffoldFor(host, `inv-kv-${host}`);
-      const m = JSON.parse(await readFile(join(dir, '.harness', 'manifest.json'), 'utf-8'));
+      const m = JSON.parse(await readFile(join(dir, '.gemini', 'manifest.json'), 'utf-8'));
       expect(typeof m.meta?.kernel_version).toBe('string');
       expect(m.meta.kernel_version).toMatch(/^\d+\.\d+\.\d+/);
     });

@@ -55,15 +55,15 @@ describe('analyzeFiles', () => {
 describe('recommendPlan', () => {
   it('routes a Rust crate to the rust-crate archetype + coding template', () => {
     const plan = recommendPlan(analyzeFiles(rustRepo));
-    expect(plan.archetypeId).toBe('rust-crate-harness');
+    expect(plan.archetypeId).toBe('rust-crate-gemini');
     expect(plan.template).toBe('vertical:coding');
-    expect(plan.name).toBe('ruvector-harness');
+    expect(plan.name).toBe('ruvector-gemini');
     expect(plan.agents).toContain('architect');
   });
 
   it('routes an MCP server repo to the mcp-server archetype with remote MCP', () => {
     const plan = recommendPlan(analyzeFiles(mcpRepo));
-    expect(plan.archetypeId).toBe('mcp-server-harness');
+    expect(plan.archetypeId).toBe('mcp-server-gemini');
     expect(plan.mcp).toBe('remote');
     expect(plan.hosts).toContain('codex');
   });

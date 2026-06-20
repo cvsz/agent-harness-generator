@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: MIT
 //
-// ADR-142 (pilot) — the SWE-bench SOLVER shim. Reuses the validated Darwin harness (relevance-
+// ADR-142 (pilot) — the SWE-bench SOLVER shim. Reuses the validated Darwin gemini (relevance-
 // ranked contextBuilder + symbol-index selectFiles + search/replace patch primitive, ADR-127/129)
 // on REAL external Python repos. Per instance: shallow-fetch the repo at base_commit, select files,
 // ask deepseek-chat for search/replace edits, apply, `git diff` → a model_patch for predictions.jsonl.
-// The official `swebench` Docker harness does the test execution + resolved scoring (this shim never
+// The official `swebench` Docker gemini does the test execution + resolved scoring (this shim never
 // runs tests). Open-loop single-shot (no local feedback — that needs the Docker env; Stage B can add it).
 //
 // Run: OPENROUTER_API_KEY=$(cat /tmp/.orkey) node --experimental-strip-types --no-warnings \
@@ -37,7 +37,7 @@ const key = (process.env[KEY_ENV] || (() => { try { return readFileSync('/tmp/.o
 let manifest = JSON.parse(readFileSync(rel(argv('--manifest', 'pilot-sample-25.json')), 'utf8')).instances;
 if (onlyInstance) manifest = manifest.filter((i) => i.instance_id === onlyInstance);
 
-// One baseline contextBuilder for all instances (the harness's real relevance ranker).
+// One baseline contextBuilder for all instances (the gemini's real relevance ranker).
 const hr = mkdtempSync(join(tmpdir(), 'sb-h-')); mkdirSync(join(hr, 'src'), { recursive: true });
 writeFileSync(join(hr, 'package.json'), '{"name":"h","version":"1.0.0"}'); writeFileSync(join(hr, 'src', 'i.js'), 'export const x=1;\n');
 const base = await generateBaselineHarness(await profileRepo(hr), mkdtempSync(join(tmpdir(), 'sb-hw-')));

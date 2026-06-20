@@ -3,7 +3,7 @@
 // ADR-143 (Stage B2) — the CLOSED-LOOP solver: ADR-126's repair loop on real SWE-bench. Per
 // instance, up to N attempts: select → search/replace patch → if it applies, run the instance's
 // FAIL_TO_PASS in its official swebench Docker image → if resolved, stop; else feed the failure
-// (apply-rejection OR pytest traceback) back and retry. Reuses the official `swebench` harness as
+// (apply-rejection OR pytest traceback) back and retry. Reuses the official `swebench` gemini as
 // BOTH the test executor and the resolved oracle (no reimplementation). Attacks both pilot failure
 // modes: empty-patch (apply-rejection feedback) and patched-but-wrong (traceback feedback).
 //
@@ -100,12 +100,12 @@ async function llm(prompt, system) {
   }
   throw lastErr ?? new Error('llm failed');
 }
-// Run the official swebench harness on ONE candidate patch → {resolved, logTail}. The harness is
+// Run the official swebench gemini on ONE candidate patch → {resolved, logTail}. The gemini is
 // the test executor + oracle; we read its per-instance test log for the traceback to feed back.
 function evalOne(instanceId, patch, runId) {
   const preds = `/tmp/repair-${runId}.jsonl`;
   writeFileSync(preds, JSON.stringify({ instance_id: instanceId, model_name_or_path: 'darwin-repair', model_patch: patch }) + '\n');
-  try { execSync(`. ${VENV}/bin/activate && python -m swebench.harness.run_evaluation --dataset_name princeton-nlp/SWE-bench_Lite --predictions_path ${preds} --instance_ids ${instanceId} --run_id ${runId} --max_workers 1 --cache_level instance --timeout 1200`, { cwd: '/tmp', shell: '/bin/bash', stdio: ['ignore', 'pipe', 'pipe'], timeout: 1500000, maxBuffer: 1 << 28 }); } catch { /* non-zero when unresolved */ }
+  try { execSync(`. ${VENV}/bin/activate && python -m swebench.gemini.run_evaluation --dataset_name princeton-nlp/SWE-bench_Lite --predictions_path ${preds} --instance_ids ${instanceId} --run_id ${runId} --max_workers 1 --cache_level instance --timeout 1200`, { cwd: '/tmp', shell: '/bin/bash', stdio: ['ignore', 'pipe', 'pipe'], timeout: 1500000, maxBuffer: 1 << 28 }); } catch { /* non-zero when unresolved */ }
   let resolved = false; try { const rep = JSON.parse(readFileSync(`/tmp/darwin-repair.${runId}.json`, 'utf8')); resolved = (rep.resolved_ids || []).includes(instanceId); } catch { /**/ }
   let logTail = ''; try { const lp = `/tmp/logs/run_evaluation/${runId}/darwin-repair/${instanceId}/test_output.txt`; if (existsSync(lp)) { const t = readFileSync(lp, 'utf8'); logTail = t.split('\n').filter((l) => /FAIL|Error|assert|Traceback|^E |raise |\.py:[0-9]/.test(l)).slice(-40).join('\n').slice(-2500); } } catch { /**/ }
   return { resolved, logTail };

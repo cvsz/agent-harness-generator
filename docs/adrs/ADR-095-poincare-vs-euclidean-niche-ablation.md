@@ -2,7 +2,7 @@
 
 **Status**: Accepted (measured) — honest, nuanced result
 **Date**: 2026-06-18
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-091 (hyperbolic phenotyping), ADR-092 (niche steering), ADR-088 (MAP-Elites). Closes the horizon-tracker's **Gap 1** (the biggest credibility gap: Poincaré-ball QD niches have zero published prior art and, until now, zero ablation).
 
 > A reviewer's first demand: does the hyperbolic geometry actually buy diversity, or is it decorative? This ADR runs the controlled comparison and reports the result honestly — including where Euclidean wins.
@@ -43,4 +43,4 @@ Metrics: distinct niches occupied, and **strategy separation** = fraction of dis
 
 ## Validation
 
-Deterministic ablation harness committed (`bench/ablation/poincare-vs-euclidean.mjs`); raw numbers in `bench/results/poincare-vs-euclidean-ablation.json`. No production code path changed; `euclideanNiche`/`poincareNicheOf`/`euclideanNicheOf` added as the comparator + shared binning helpers (used by `behavioralNiche`), 326 tests unchanged.
+Deterministic ablation gemini committed (`bench/ablation/poincare-vs-euclidean.mjs`); raw numbers in `bench/results/poincare-vs-euclidean-ablation.json`. No production code path changed; `euclideanNiche`/`poincareNicheOf`/`euclideanNicheOf` added as the comparator + shared binning helpers (used by `behavioralNiche`), 326 tests unchanged.

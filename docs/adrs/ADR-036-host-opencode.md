@@ -1,8 +1,8 @@
-# ADR-036: OpenCode as a harness host (proposed 8th host)
+# ADR-036: OpenCode as a gemini host (proposed 8th host)
 
 **Status**: Proposed
 **Date**: 2026-06-14
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-004 (host integration model), ADR-022 (MCP primitive), ADR-030 (Discovery Loop), ADR-032 (host-copilot)
 **Supersedes / Superseded-by**: none
 
@@ -22,7 +22,7 @@ The 2026-current OpenCode shape:
 - **Permissions** modelled as an allow/deny list under `mcp.permissions`, analogous to Claude Code's `permissions.allow` / `permissions.deny`.
 - **Hooks** — limited; event surface is narrower than Claude Code (`pre-tool`, `post-tool`, `session-start`).
 
-These are the integration shapes the harness has to target. The user's iter-127 directive — `add new /adr for opencode` — turns this from a possible-future-host into a Proposed ADR matching the same template as ADR-032 (Copilot) and ADR-033 (GHA).
+These are the integration shapes the gemini has to target. The user's iter-127 directive — `add new /adr for opencode` — turns this from a possible-future-host into a Proposed ADR matching the same template as ADR-032 (Copilot) and ADR-033 (GHA).
 
 ### Why OpenCode is the right 8th host
 
@@ -30,7 +30,7 @@ OpenCode is the strongest near-term host candidate for three reasons:
 
 1. **MCP-native by design.** The existing `src/mcp/{server,tools,resources,prompts,policy,audit}.ts` surface from ADR-022 maps 1:1 — no protocol bridge, no schema translation. The adapter is a config-emitter, not a runtime shim.
 2. **Permissions model matches the kernel's default-deny posture.** ADR-022's `mcp-policy.json` translates directly to OpenCode's `mcp.permissions.allow` / `.deny` arrays.
-3. **Open-weights / open-source friendliness.** OpenCode users self-host their model layer; the harness composes cleanly with whatever provider they bring. This is the same target audience as Hermes (ADR-004) and OpenClaw (ADR-011) — the user base that the existing hosts already serve.
+3. **Open-weights / open-source friendliness.** OpenCode users self-host their model layer; the gemini composes cleanly with whatever provider they bring. This is the same target audience as Hermes (ADR-004) and OpenClaw (ADR-011) — the user base that the existing hosts already serve.
 
 ### Adjacent specs and where they fit
 
@@ -68,7 +68,7 @@ Per `adapter.generateConfig(spec)`:
 | `.opencode/opencode.json` | MCP server registration + permissions block; OpenCode's project-scoped config file |
 | `install.md` | Runbook walking the user through `opencode auth login`, model-provider selection, and the first `opencode` boot |
 
-### Manifest fields (additive to `.harness/manifest.json`)
+### Manifest fields (additive to `.gemini/manifest.json`)
 
 ```jsonc
 {
@@ -83,7 +83,7 @@ Per `adapter.generateConfig(spec)`:
 }
 ```
 
-`opencode_min_version` is an advisory floor — if OpenCode renames the config keys in a future minor (analogous to the Claude Code config-path migration that happened in 2025), `harness diag` (ADR-027) gains a new warning surface.
+`opencode_min_version` is an advisory floor — if OpenCode renames the config keys in a future minor (analogous to the Claude Code config-path migration that happened in 2025), `gemini diag` (ADR-027) gains a new warning surface.
 
 ### `.opencode/opencode.json` schema (compatible with OpenCode 1.x)
 
@@ -112,25 +112,25 @@ Per `adapter.generateConfig(spec)`:
 }
 ```
 
-The `mcp.servers` map is a direct re-export of the harness's `src/mcp/server.ts` registration table — no per-host transformation beyond the JSON wrapping. The `permissions` block is a copy of `.harness/mcp-policy.json` projected to OpenCode's key naming.
+The `mcp.servers` map is a direct re-export of the gemini's `src/mcp/server.ts` registration table — no per-host transformation beyond the JSON wrapping. The `permissions` block is a copy of `.gemini/mcp-policy.json` projected to OpenCode's key naming.
 
 ### Default-deny composition
 
-OpenCode evaluates `mcp.permissions.deny` BEFORE `mcp.permissions.allow`. The adapter MUST emit the deny rules from `.harness/mcp-policy.json` verbatim — the harness's default-deny posture (ADR-022) wins by being copied into OpenCode's own enforcement gate, not by trusting OpenCode to enforce a separate default.
+OpenCode evaluates `mcp.permissions.deny` BEFORE `mcp.permissions.allow`. The adapter MUST emit the deny rules from `.gemini/mcp-policy.json` verbatim — the gemini's default-deny posture (ADR-022) wins by being copied into OpenCode's own enforcement gate, not by trusting OpenCode to enforce a separate default.
 
 ### Open question for the implementation iter
 
 OpenCode is moving fast (the project shipped its 1.0 in 2026 Q1 per its release notes). The `$schema` URL above MAY drift before this ADR is implemented. The implementation MUST:
 
 1. Pin against a snapshot of the OpenCode schema at implementation time.
-2. Ship a `harness diag --opencode-version-check` flag that surfaces the schema-drift case explicitly (mirrors the kernel-version-skew pattern from iter 66).
+2. Ship a `gemini diag --opencode-version-check` flag that surfaces the schema-drift case explicitly (mirrors the kernel-version-skew pattern from iter 66).
 
 ## Consequences
 
 | Surface | Change |
 |---|---|
 | `packages/host-opencode/` | New package, mirrors host-copilot in size (~100 LoC + test) |
-| `packages/create-agent-harness/src/index.ts` | `HOSTS` array gains `'opencode'` (7 → 8 entries) |
+| `packages/create-agent-gemini/src/index.ts` | `HOSTS` array gains `'opencode'` (7 → 8 entries) |
 | `apps/web-ui/src/generator/catalog.ts` | `HOSTS` array gains a `{ id: 'opencode', ... }` entry |
 | `__tests__/integration/host-functional.test.ts` | New describe block: `host functional: opencode` |
 | `__tests__/integration/multi-host.test.ts` | The host-iteration loop picks it up automatically |
@@ -143,7 +143,7 @@ OpenCode is moving fast (the project shipped its 1.0 in 2026 Q1 per its release 
 
 - **OpenCode schema drift.** Lowest risk of the 8 hosts because the project is actively maintained and ships changelogs. Mitigated by the version-check flag.
 - **MCP compatibility skew.** Both projects track the MCP spec; if Anthropic/Google move the spec mid-iter, both adapters need a coordinated bump. Same risk as Claude Code; same mitigation (the kernel is the integration point, not the adapters).
-- **Dual codex/opencode footprint.** Users may scaffold for both because they look similar. Acceptable — the harness output is the same npm package, just the per-host config files differ.
+- **Dual codex/opencode footprint.** Users may scaffold for both because they look similar. Acceptable — the gemini output is the same npm package, just the per-host config files differ.
 
 ### Benefit
 
@@ -169,7 +169,7 @@ OpenCode is moving fast (the project shipped its 1.0 in 2026 Q1 per its release 
 | 5 | same | Byte-determinism: same spec twice → identical JSON (witness-stable) |
 | 6 | `__tests__/integration/host-functional.test.ts` | `host functional: opencode` — `.opencode/opencode.json` parses + `mcp.servers` entries have valid `command`-or-`url` shape |
 | 7 | `__tests__/integration/multi-host.test.ts` | `cross-host: minimal template scaffolds for every host` includes opencode automatically |
-| 8 | `.github/workflows/published-smoke.yml` | The CI guard scaffolds `--host opencode` and runs `harness doctor` against it |
+| 8 | `.github/workflows/published-smoke.yml` | The CI guard scaffolds `--host opencode` and runs `gemini doctor` against it |
 
 ## References
 

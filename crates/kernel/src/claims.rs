@@ -2,7 +2,7 @@
 //
 // Claims-based authorization with real scope matching + expiry.
 //
-// Per ADR-014 (Self-evolution + federation), federated harness calls pass
+// Per ADR-014 (Self-evolution + federation), federated gemini calls pass
 // signed claims describing what the holder may do. The kernel's job:
 //   - Validate the claim hasn't expired
 //   - Match the requested capability against the granted scope

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 //
-// Browser-side harness verifier — the engine behind the Studio's "Verify" tab.
+// Browser-side gemini verifier — the engine behind the Studio's "Verify" tab.
 // Takes a file map (either the live scaffold or an unzipped download) and runs
-// the same class of checks the CLI's `harness validate` + `harness mcp-scan`
+// the same class of checks the CLI's `gemini validate` + `gemini mcp-scan`
 // run, but purely in-memory so it works on GitHub Pages with no backend and no
 // upload. Pure + deterministic; unit-tested.
 
@@ -68,21 +68,21 @@ export function verifyFileMap(files: GenFile[]): VerifyReport {
   // --- structure ----------------------------------------------------------
   const pkg = find(files, 'package.json');
   if (!pkg) {
-    fail('pkg-missing', 'high', 'package.json present', 'No package.json — not a publishable harness.');
+    fail('pkg-missing', 'high', 'package.json present', 'No package.json — not a publishable gemini.');
   } else {
     try {
       const parsed = JSON.parse(pkg.content);
       if (parsed.name && typeof parsed.name === 'string') pass('pkg-name', 'package.json has a name');
       else fail('pkg-name', 'high', 'package.json has a name', 'Missing or non-string name.');
       if (parsed.dependencies?.['@metaharness/kernel']) pass('kernel-dep', 'declares @metaharness/kernel');
-      else fail('kernel-dep', 'medium', 'declares @metaharness/kernel', 'Harness should depend on @metaharness/kernel.');
+      else fail('kernel-dep', 'medium', 'declares @metaharness/kernel', 'Gemini should depend on @metaharness/kernel.');
     } catch {
       fail('pkg-json', 'high', 'package.json is valid JSON', 'package.json does not parse.');
     }
   }
 
-  if (find(files, '.harness/manifest.json')) pass('manifest', '.harness/manifest.json present');
-  else fail('manifest', 'medium', '.harness/manifest.json present', 'Missing generator manifest (drift detection).');
+  if (find(files, '.gemini/manifest.json')) pass('manifest', '.gemini/manifest.json present');
+  else fail('manifest', 'medium', '.gemini/manifest.json present', 'Missing generator manifest (drift detection).');
 
   const hostArtifacts = [
     '.claude/settings.json', '.codex/config.toml', 'AGENTS.md', 'cli-config.yaml',
@@ -108,7 +108,7 @@ export function verifyFileMap(files: GenFile[]): VerifyReport {
     id: 'capability-coverage',
     severity: covered.length >= 2 ? 'pass' : 'info',
     title: `host capability coverage: ${covered.length}/4`,
-    detail: covered.length ? `Represented: ${covered.join(', ')}. Live-verify with \`node scripts/verify-harness-live.mjs --dir <harness>\` (OpenRouter).` : 'No spec capabilities detected in the emitted tree.',
+    detail: covered.length ? `Represented: ${covered.join(', ')}. Live-verify with \`node scripts/verify-gemini-live.mjs --dir <gemini>\` (OpenRouter).` : 'No spec capabilities detected in the emitted tree.',
   });
 
   // --- no unresolved template vars ----------------------------------------
@@ -117,7 +117,7 @@ export function verifyFileMap(files: GenFile[]): VerifyReport {
   else fail('no-unresolved', 'medium', 'no unresolved {{template vars}}', `Unresolved vars in: ${unresolved.map((f) => f.path).join(', ')}`);
 
   // --- MCP policy (if an MCP surface is present) ---------------------------
-  const policyFile = find(files, '.harness/mcp-policy.json');
+  const policyFile = find(files, '.gemini/mcp-policy.json');
   const settings = find(files, '.claude/settings.json');
   let mcpServer = false;
   try {
@@ -127,7 +127,7 @@ export function verifyFileMap(files: GenFile[]): VerifyReport {
   }
   if (policyFile || mcpServer) {
     if (!policyFile) {
-      fail('mcp-no-policy', 'high', 'MCP server has a policy', 'MCP registered but no .harness/mcp-policy.json — ungoverned.');
+      fail('mcp-no-policy', 'high', 'MCP server has a policy', 'MCP registered but no .gemini/mcp-policy.json — ungoverned.');
     } else {
       try {
         const p = JSON.parse(policyFile.content);

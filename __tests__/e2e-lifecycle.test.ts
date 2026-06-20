@@ -2,7 +2,7 @@
 //
 // End-to-end LIFECYCLE smoke test.
 //
-// Exercises every `harness` subcommand against ONE scaffolded harness
+// Exercises every `gemini` subcommand against ONE scaffolded gemini
 // in a single chain:
 //
 //   scaffold              (iter 4)
@@ -31,16 +31,16 @@ import { describe, it, expect } from 'vitest';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { scaffold } from '../packages/create-agent-harness/src/index.js';
-import { doctor, verify } from '../packages/create-agent-harness/src/subcommands.js';
-import { validate } from '../packages/create-agent-harness/src/validate.js';
-import { mcpDispatch } from '../packages/create-agent-harness/src/mcp-cmd.js';
-import { sbomCmd } from '../packages/create-agent-harness/src/sbom-cmd.js';
-import { auditCmd } from '../packages/create-agent-harness/src/audit-cmd.js';
-import { upgradeCmd } from '../packages/create-agent-harness/src/upgrade-cmd.js';
-import { publishCmd } from '../packages/create-agent-harness/src/publish-cmd.js';
-import { federateDispatch } from '../packages/create-agent-harness/src/federate.js';
-import { diagCmd } from '../packages/create-agent-harness/src/diag.js';
+import { scaffold } from '../packages/create-agent-gemini/src/index.js';
+import { doctor, verify } from '../packages/create-agent-gemini/src/subcommands.js';
+import { validate } from '../packages/create-agent-gemini/src/validate.js';
+import { mcpDispatch } from '../packages/create-agent-gemini/src/mcp-cmd.js';
+import { sbomCmd } from '../packages/create-agent-gemini/src/sbom-cmd.js';
+import { auditCmd } from '../packages/create-agent-gemini/src/audit-cmd.js';
+import { upgradeCmd } from '../packages/create-agent-gemini/src/upgrade-cmd.js';
+import { publishCmd } from '../packages/create-agent-gemini/src/publish-cmd.js';
+import { federateDispatch } from '../packages/create-agent-gemini/src/federate.js';
+import { diagCmd } from '../packages/create-agent-gemini/src/diag.js';
 
 const GEN_VERSION = '0.1.0';
 
@@ -98,7 +98,7 @@ describe('e2e lifecycle: scaffold → all 13 subcommands (iter 52 + iter 66 diag
       expect(pr.code, `publish:\n${pr.lines.join('\n')}`).toBe(0);
       expect(pr.lines.join('\n')).toMatch(/DRY-RUN|confirmed: false/);
 
-      // 10. federate init — creates .harness/federation.json
+      // 10. federate init — creates .gemini/federation.json
       // federateDispatch takes cwd as a SECOND positional arg, not in args[].
       const fr = await federateDispatch(['init', 'self-id'], dir);
       expect(fr.code, `federate:\n${fr.lines.join('\n')}`).toBe(0);

@@ -2,7 +2,7 @@
 
 **Status**: Accepted (measured) — an honest limitation finding; concludes the micro-evolve thread
 **Date**: 2026-06-18
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-136 (local optimum), ADR-135 (model frontier), ADR-093 (epistatic linkage / topology-aware crossover), ADR-116 (retention inconclusive at n=2)
 
 > ADR-137 set out to show diversity+crossover escaping ADR-136's local optimum by recombining the `deepseek` and `searchreplace` genes (the ADR-105 analogue on real SWE code). It did **not** — and the reasons are themselves the finding: per-cell LLM-fitness variance dominates at this scale, and the genome is **epistatic**, so naive uniform crossover destroys the winning combination. This ADR records that honestly and stops the micro-evolve thread as noise-limited.
@@ -30,7 +30,7 @@ The clean, reproducible evolve results stand: **ADR-130** (fitness selection), *
 
 ## Recommendation
 
-- Use **`deepseek/searchreplace`** as the harness default (ADR-135's measured optimum).
+- Use **`deepseek/searchreplace`** as the gemini default (ADR-135's measured optimum).
 - For any future SWE-genome evolution, average ≥3 runs per genome and use **linkage-aware crossover (ADR-093)**, not naive uniform crossover — the genome is epistatic.
 
 ## Validation

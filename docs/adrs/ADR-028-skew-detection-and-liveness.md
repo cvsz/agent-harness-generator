@@ -9,28 +9,28 @@
 
 By iter 65 the project had three production surfaces:
 
-1. **The CLI generator** (`packages/create-agent-harness/`) + 15 `harness` subcommands
-2. **The Studio** deployed to GitHub Pages (`https://ruvnet.github.io/agent-harness-generator/`)
-3. **The published npm packages** that downstream harnesses depend on (`@metaharness/kernel`, 6 host adapters, `create-agent-harness`, …)
+1. **The CLI generator** (`packages/create-agent-gemini/`) + 15 `gemini` subcommands
+2. **The Studio** deployed to GitHub Pages (`https://ruvnet.github.io/agent-gemini-generator/`)
+3. **The published npm packages** that downstream harnesses depend on (`@metaharness/kernel`, 6 host adapters, `create-agent-gemini`, …)
 
 Every one of those surfaces can drift independently:
 
 | Surface | Drift mode |
 |---|---|
-| Downstream harness ↔ local `@metaharness/kernel` | User pulls a harness that was scaffolded against kernel `0.1.0`; their local install is `0.2.0` → manifest assertions in `harness doctor` start failing because the meta-block hash drifts |
-| Downstream harness ↔ local `create-agent-harness` | User runs `harness upgrade` against a harness scaffolded with create-agent-harness `0.1.0`; their local CLI is `0.3.0` → re-renders produce surprise diffs that look like local damage |
+| Downstream gemini ↔ local `@metaharness/kernel` | User pulls a gemini that was scaffolded against kernel `0.1.0`; their local install is `0.2.0` → manifest assertions in `gemini doctor` start failing because the meta-block hash drifts |
+| Downstream gemini ↔ local `create-agent-gemini` | User runs `gemini upgrade` against a gemini scaffolded with create-agent-gemini `0.1.0`; their local CLI is `0.3.0` → re-renders produce surprise diffs that look like local damage |
 | CLI surface ↔ web-UI surface | ADR-027 contract — both must emit byte-identical scaffolds for the same `(name, host, template)`. A version skew between the npm-installed CLI and the deployed Studio produces "same input, different output" reports |
 | Pages deploy ↔ live URL | The deploy step can return 200 (Pages API said OK) while the served URL is broken or stale (CDN propagation, build cache, bundle ref mismatch). This bit the repo on iter 57's first deploys |
 | Release tag ↔ live Studio | A release.mjs `--push` can tag `v0.X.Y` while the corresponding Pages deploy is degraded; the new GitHub release links to a broken site |
 
-iter 66 started addressing this with `harness diag` (the user-facing kernel-skew check). Over iters 66-78 the system grew into a complete skew + liveness fabric:
+iter 66 started addressing this with `gemini diag` (the user-facing kernel-skew check). Over iters 66-78 the system grew into a complete skew + liveness fabric:
 
 - iter 56 / 58: `manifest.meta.surface` + `manifest.meta.kernel_version` (the *data*)
-- iter 66: `harness diag` (the *standalone CLI surface*)
-- iter 70: 7th Codex skill `diag-harness` (the *Codex surface*)
+- iter 66: `gemini diag` (the *standalone CLI surface*)
+- iter 70: 7th Codex skill `diag-gemini` (the *Codex surface*)
 - iter 71: generator-version skew added to diag
 - iter 72: `healthcheck --probe-pages` (the *live-URL probe*)
-- iter 73: `harness diag --json` (the *machine-readable surface*)
+- iter 73: `gemini diag --json` (the *machine-readable surface*)
 - iter 76: validate umbrella chains diag as informational 6th check
 - iter 77: release.mjs gates non-dry-run releases on `--probe-pages`
 - iter 78: pages.yml self-verifies after every deploy
@@ -48,19 +48,19 @@ A surface can drift in two distinct ways. They have different detection mechanis
 | **Skew** | "Does what I have locally match what this artefact was made against?" | Compare a recorded version (manifest field, package.json field) to the locally-resolved version | Informational — surface in output but don't block downstream work |
 | **Liveness** | "Is this remote surface actually serving correct content right now?" | HTTP GET + content assertion | Blocking — if liveness fails on a release path, don't ship |
 
-Mixing them is the bug. iter 76 surfaces kernel skew in `harness validate` as **informational** (the harness IS release-ready; kernel skew is a user-side install problem). iter 77 + 78 gate on Pages liveness as **blocking** (a broken live URL means downstream users get a broken product).
+Mixing them is the bug. iter 76 surfaces kernel skew in `gemini validate` as **informational** (the gemini IS release-ready; kernel skew is a user-side install problem). iter 77 + 78 gate on Pages liveness as **blocking** (a broken live URL means downstream users get a broken product).
 
 ### 2. Skew is detected by comparing manifest fields to locally-resolved versions
 
-The manifest is the source of truth for "what this artefact was made against." Every scaffolded harness records:
+The manifest is the source of truth for "what this artefact was made against." Every scaffolded gemini records:
 
 | Field | Set by | Compared to |
 |---|---|---|
-| `manifest.generator` | `emptyManifest()` (iter 4) | `resolveLocalGeneratorVersion()` reading `create-agent-harness/package.json` |
-| `manifest.meta.kernel_version` | `emptyManifest()` opts (iter 58) | `resolveLocalKernelVersion()` using `createRequire` rooted at the harness's `package.json` |
+| `manifest.generator` | `emptyManifest()` (iter 4) | `resolveLocalGeneratorVersion()` reading `create-agent-gemini/package.json` |
+| `manifest.meta.kernel_version` | `emptyManifest()` opts (iter 58) | `resolveLocalKernelVersion()` using `createRequire` rooted at the gemini's `package.json` |
 | `manifest.meta.surface` | `emptyManifest()` defaults (iter 56) | (no comparison — this is the producer identity, not a skew axis) |
 
-The comparison is **one** function: `skewVerdict(manifestVer, localVer)`. It returns five verdicts (`match`, `patch-diff`, `minor-diff`, `major-diff`, `unparseable`). Every consumer maps those five verdicts to their own action: `harness diag` maps to PASS/WARN/FAIL/SKIP for human output; `harness validate` maps them to PASS/WARN/SKIP umbrella tags; CI scripts read `verdict` from `harness diag --json` and gate on it directly.
+The comparison is **one** function: `skewVerdict(manifestVer, localVer)`. It returns five verdicts (`match`, `patch-diff`, `minor-diff`, `major-diff`, `unparseable`). Every consumer maps those five verdicts to their own action: `gemini diag` maps to PASS/WARN/FAIL/SKIP for human output; `gemini validate` maps them to PASS/WARN/SKIP umbrella tags; CI scripts read `verdict` from `gemini diag --json` and gate on it directly.
 
 **Rule**: when adding a new skew dimension (host adapter version, vertical pack version, template content hash), add a manifest field + a `resolveLocal<X>Version()` function + call `skewVerdict()` on the pair. Don't re-invent the comparison logic.
 
@@ -87,9 +87,9 @@ Different consumer contexts need different mappings of "the same underlying stat
 
 | Context | Skew exit-code policy | Liveness exit-code policy |
 |---|---|---|
-| `harness diag` (standalone CLI) | 0 on `match`/`patch-diff`, 1 on `minor-diff`/`major-diff`, 2 on no manifest | — |
-| `harness diag --json` | Same as above, AND emit `exitCode` field in the JSON for callers that only have the JSON | — |
-| `harness validate` umbrella | Always 0 from the diag check (informational tag), unrelated to umbrella verdict | — |
+| `gemini diag` (standalone CLI) | 0 on `match`/`patch-diff`, 1 on `minor-diff`/`major-diff`, 2 on no manifest | — |
+| `gemini diag --json` | Same as above, AND emit `exitCode` field in the JSON for callers that only have the JSON | — |
+| `gemini validate` umbrella | Always 0 from the diag check (informational tag), unrelated to umbrella verdict | — |
 | `healthcheck --probe-pages` | — | `SKIP` if not opted in, `PASS` on 200+bundle, `FAIL` otherwise |
 | `release.mjs` preflight | — | Non-zero blocks the tag push |
 | `pages.yml` verify | — | Non-zero fails the workflow |
@@ -116,7 +116,7 @@ export function formatXReportJson(report): SubcommandResult {
 
 Both surfaces stay in lockstep on the verdict→exit-code mapping forever; the JSON is the structured copy of what the text already says.
 
-`harness diag --json` (iter 73) implements this. Future programmatic surfaces (`harness audit --json`, `harness validate --json`) should follow the same pattern.
+`gemini diag --json` (iter 73) implements this. Future programmatic surfaces (`gemini audit --json`, `gemini validate --json`) should follow the same pattern.
 
 ## Consequences
 
@@ -130,8 +130,8 @@ Both surfaces stay in lockstep on the verdict→exit-code mapping forever; the J
 
 **Hurts**:
 
-- New contributors hit four surfaces that all need to be updated together when a 16th harness subcommand lands: dispatcher, completions (bash + fish + zsh), help text, dev-toolkit. iter 67-69 surfaced this; the fix was to grow teeth in the corresponding tests. The cost is real but the test-driven discoverability means it can't regress silently.
-- The `harness validate` umbrella now has 6 checks instead of 5; the `--skip-gcp` flag doesn't extend to diag. Worth a future flag (`--skip-diag`) if anyone has a real use case for it.
+- New contributors hit four surfaces that all need to be updated together when a 16th gemini subcommand lands: dispatcher, completions (bash + fish + zsh), help text, dev-toolkit. iter 67-69 surfaced this; the fix was to grow teeth in the corresponding tests. The cost is real but the test-driven discoverability means it can't regress silently.
+- The `gemini validate` umbrella now has 6 checks instead of 5; the `--skip-gcp` flag doesn't extend to diag. Worth a future flag (`--skip-diag`) if anyone has a real use case for it.
 - The 30s sleep in pages.yml verify is empirical, not provably-sufficient. CDN propagation can take longer on a cold cache. We accept the false-negative risk because the deploy itself is the load-bearing artefact; the verify is a secondary signal.
 
 ## Alternatives Considered
@@ -150,8 +150,8 @@ The ADR-028 architecture is considered shipped when ALL of these are green:
 
 | # | Test file | Pins |
 |---|---|---|
-| 1 | `__tests__/harness-diag.test.ts` | `skewVerdict` 5-state contract; `formatDiagReport`/`formatDiagReportJson` exit-code lockstep |
-| 2 | `packages/create-agent-harness/__tests__/validate.test.ts` (iter 76) | Umbrella verdict ignores diag verdict; diag check emits informational tag |
+| 1 | `__tests__/gemini-diag.test.ts` | `skewVerdict` 5-state contract; `formatDiagReport`/`formatDiagReportJson` exit-code lockstep |
+| 2 | `packages/create-agent-gemini/__tests__/validate.test.ts` (iter 76) | Umbrella verdict ignores diag verdict; diag check emits informational tag |
 | 3 | `__tests__/healthcheck.test.ts` | `--probe-pages` flag wires correctly; default is SKIP not FAIL |
 | 4 | `__tests__/release.test.ts` (iter 77) | release.mjs passes `--probe-pages` to preflight on non-dry-run |
 | 5 | `__tests__/workflows.test.ts` (iter 78) | pages.yml chains verify job that calls `healthcheck --probe-pages` |
@@ -164,9 +164,9 @@ A PR that breaks any of (1)-(6) is blocked by branch protection.
 - ADR-027 — CLI ↔ Web-UI integration (the parity contract diag enforces)
 - ADR-021 — Client-side packaging + Pages deploy (the surface liveness verifies)
 - ADR-019 — Release orchestration (which release.mjs's `--probe-pages` integrates with)
-- iter 66 — `harness diag` standalone subcommand
+- iter 66 — `gemini diag` standalone subcommand
 - iter 72 — `healthcheck --probe-pages` opt-in HTTP probe
-- iter 73 — `harness diag --json` programmatic output
-- iter 76 — `harness validate` umbrella chains diag informationally
+- iter 73 — `gemini diag --json` programmatic output
+- iter 76 — `gemini validate` umbrella chains diag informationally
 - iter 77 — release.mjs preflight gates on `--probe-pages`
 - iter 78 — pages.yml self-verifies after every deploy

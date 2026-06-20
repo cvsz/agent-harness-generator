@@ -1,20 +1,20 @@
 # Codex skill: MCP threat-model artifact for PR / compliance review.
 #
-# Wraps the iter-112 `harness threat-model <path>` CLI command. Priority 5
+# Wraps the iter-112 `gemini threat-model <path>` CLI command. Priority 5
 # from the user's roadmap, labelled "enterprise gold." Renders the existing
 # mcp-scan findings as a clean, scannable threat-model artifact.
 
 [skill]
 name = "threat-model"
 version = "0.1.0"
-description = "MCP threat-model artifact for a scaffolded harness. Reports allowed/denied tools, dangerous permissions count, secrets reachability, network/shell/file-write grants, default-deny posture. Verdict: clean (exit 0) / medium (exit 1) / high (exit 2). The 'enterprise gold' artifact for PR + compliance review."
+description = "MCP threat-model artifact for a scaffolded gemini. Reports allowed/denied tools, dangerous permissions count, secrets reachability, network/shell/file-write grants, default-deny posture. Verdict: clean (exit 0) / medium (exit 1) / high (exit 2). The 'enterprise gold' artifact for PR + compliance review."
 author = "rUv <ruv@ruv.net>"
-homepage = "https://github.com/ruvnet/agent-harness-generator"
+homepage = "https://github.com/ruvnet/agent-gemini-generator"
 license = "MIT"
 
 [dispatch]
 type = "mcp_tool"
-server = "agent-harness-generator"
+server = "agent-gemini-generator"
 tool = "threat_model"
 
 [command]
@@ -23,7 +23,7 @@ synopsis = "MCP threat-model artifact for PR / compliance review."
 
 [[args]]
 name = "path"
-prompt = "Path to the harness directory"
+prompt = "Path to the gemini directory"
 required = true
 
 [[args]]

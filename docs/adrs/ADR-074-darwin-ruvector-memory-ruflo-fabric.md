@@ -2,14 +2,14 @@
 
 **Status**: Proposed (prototype)
 **Date**: 2026-06-17
-**Project**: `ruvnet/agent-harness-generator`
-**Related**: ADR-070 (Darwin Mode head), ADR-073 (archive + selection), ADR-006 (memory + learning), ADR-041 (ruvector substrate), ADR-047 (control plane), ADR-050 (harness intelligence)
+**Project**: `ruvnet/agent-gemini-generator`
+**Related**: ADR-070 (Darwin Mode head), ADR-073 (archive + selection), ADR-006 (memory + learning), ADR-041 (ruvector substrate), ADR-047 (control plane), ADR-050 (gemini intelligence)
 
 > Part of the Darwin Mode series (ADR-070…075). The archive (ADR-073) is *local* memory of one repo's run. This ADR specifies the two substrates that make Darwin Mode more than local hill-climbing: **ruVector** as cross-repo evolutionary memory, and **RuFlo** as the population orchestrator.
 
 ## Context
 
-A single `evolve` run learns within one repo. The compounding value — the real product claim — is **transferable learning across repos**: *the harness gets better because it remembers which agent structures worked, not because the model was retrained.* That requires a memory that outlives one run and a fabric that can run a population of variants concurrently and safely.
+A single `evolve` run learns within one repo. The compounding value — the real product claim — is **transferable learning across repos**: *the gemini gets better because it remembers which agent structures worked, not because the model was retrained.* That requires a memory that outlives one run and a fabric that can run a population of variants concurrently and safely.
 
 The repo already names both substrates. ADR-006 establishes the memory/learning integration (AgentDB + HNSW + ReasoningBank + emergent-time decay); ADR-041 names `@ruvector/*` (GNN, tiny-dancer, HNSW) as the proven Rust/NAPI substrate for graph-intelligence, routing, and memory; ADR-047 is the control plane variants execute inside; ADR-050 promoted "retrieve-to-seed + learn-from-outcome" to a default loop. Darwin Mode is the consumer that ties these into an evolutionary loop.
 
@@ -65,7 +65,7 @@ RuFlo orchestrates the population as a set of specialised agents, one per stage 
 | archive curator | maintain the tree + lineage | `archive.ts` (ADR-073) |
 | promotion judge | apply the promotion gate | scorer verdict (ADR-072) |
 
-RuFlo runs variants concurrently within the per-generation cost budget (ADR-072 circuit-breaker), under the ADR-047 control-plane invariant (`no action runs unless confidence ≥ threshold ∧ risk ≤ budget ∧ cost ≤ budget ∧ verification == pass`). Division of labour: **MetaHarness generates and mutates the harness · RuFlo orchestrates the runs · ruVector stores the memory.**
+RuFlo runs variants concurrently within the per-generation cost budget (ADR-072 circuit-breaker), under the ADR-047 control-plane invariant (`no action runs unless confidence ≥ threshold ∧ risk ≤ budget ∧ cost ≤ budget ∧ verification == pass`). Division of labour: **MetaHarness generates and mutates the gemini · RuFlo orchestrates the runs · ruVector stores the memory.**
 
 ## Consequences
 

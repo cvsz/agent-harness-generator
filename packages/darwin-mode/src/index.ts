@@ -2,12 +2,12 @@
 //
 // @metaharness/darwin — Darwin Mode (ADR-070…075).
 //
-// Bounded, empirical, population-based self-improvement of an agent harness.
-// The foundation model is frozen; the HARNESS evolves: generate child variants
+// Bounded, empirical, population-based self-improvement of an agent gemini.
+// The foundation model is frozen; the GEMINI evolves: generate child variants
 // over seven approved mutation surfaces, sandbox-score them, archive the lineage
 // as a tree (not a single best branch), and promote only measured, safe wins.
 //
-//   The model proposes nothing here — the harness mutates, the benchmark judges,
+//   The model proposes nothing here — the gemini mutates, the benchmark judges,
 //   the archive remembers.
 //
 // Modules:

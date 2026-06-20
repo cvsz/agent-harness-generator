@@ -11,10 +11,10 @@ A ready-made multi-agent scaffold for quantitative trading workflows on top of C
 
 ```bash
 npx @metaharness/trading@latest my-bot
-cd my-bot && npm install && harness doctor
+cd my-bot && npm install && gemini doctor
 ```
 
-`harness doctor` verifies the risk gate is wired, the paper-trading flag is on, and Claude Code can see the bundled MCP servers.
+`gemini doctor` verifies the risk gate is wired, the paper-trading flag is on, and Claude Code can see the bundled MCP servers.
 
 ## What you get
 
@@ -32,7 +32,7 @@ cd my-bot && npm install && harness doctor
 Run the bundled doctor to confirm the gate is enforced:
 
 ```bash
-$ harness doctor
+$ gemini doctor
 [ok]  paper-trading flag: true
 [ok]  risk-officer agent present
 [ok]  deny-list blocks: broker.live.placeOrder, broker.live.cancelOrder
@@ -42,14 +42,14 @@ $ harness doctor
 Validate the policy file before each session:
 
 ```bash
-$ harness validate policies/risk.yaml
+$ gemini validate policies/risk.yaml
 policies/risk.yaml: valid
   max_position_pct: 5
   max_drawdown_pct: 15
   per_symbol_cap_usd: 10000
 ```
 
-Drive the harness headlessly from a CI job or a research notebook:
+Drive the gemini headlessly from a CI job or a research notebook:
 
 ```bash
 claude -p --plugin-dir my-bot \
@@ -67,7 +67,7 @@ A: Not by default. The scaffold ships with `PAPER_TRADING=true` and a deny-list 
 A: The bundled `mcp/market-data` server is a thin adapter. By default it reads from a local CSV cache under `data/`. Drop in your own Polygon, Alpaca, or IBKR adapter by editing `mcp/market-data/index.mjs` — the interface is documented in `mcp/market-data/README.md`.
 
 **Q: How do I add a new strategy?**
-A: Add a markdown spec under `strategies/`, then ask the strategist agent to implement it. The backtester agent will auto-pick it up. No code changes to the harness itself are needed.
+A: Add a markdown spec under `strategies/`, then ask the strategist agent to implement it. The backtester agent will auto-pick it up. No code changes to the gemini itself are needed.
 
 ## License
 

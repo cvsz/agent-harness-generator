@@ -46,10 +46,10 @@ async function main() {
     await waitForServer(BASE);
     const browser = await chromium.launch();
 
-    // Desktop — full harness view.
+    // Desktop — full gemini view.
     const desktop = await browser.newPage({ viewport: { width: 1440, height: 1024 }, deviceScaleFactor: 2 });
     await desktop.goto(BASE, { waitUntil: 'networkidle' });
-    await desktop.waitForSelector('text=Generated harness');
+    await desktop.waitForSelector('text=Generated gemini');
     await desktop.screenshot({ path: path.join(outDir, 'screenshot-desktop.png') });
 
     // Desktop — artifact (Claude skill) view.
@@ -57,21 +57,21 @@ async function main() {
     await desktop.waitForSelector('text=Artifact type');
     await desktop.screenshot({ path: path.join(outDir, 'screenshot-artifact.png') });
 
-    // Desktop — Repo → Harness view.
-    await desktop.getByRole('button', { name: 'Repo → Harness' }).click();
+    // Desktop — Repo → Gemini view.
+    await desktop.getByRole('button', { name: 'Repo → Gemini' }).click();
     await desktop.waitForSelector('text=Paste a GitHub repo');
     await desktop.screenshot({ path: path.join(outDir, 'screenshot-repo.png') });
 
     // Desktop — Verify view.
     await desktop.getByRole('button', { name: 'Verify', exact: true }).click();
-    await desktop.waitForSelector('text=Verify a harness');
+    await desktop.waitForSelector('text=Verify a gemini');
     await desktop.screenshot({ path: path.join(outDir, 'screenshot-verify.png') });
     await desktop.close();
 
     // Mobile — Pixel-ish viewport.
     const mobile = await browser.newPage({ viewport: { width: 412, height: 915 }, deviceScaleFactor: 3, isMobile: true });
     await mobile.goto(BASE, { waitUntil: 'networkidle' });
-    await mobile.waitForSelector('text=Generated harness');
+    await mobile.waitForSelector('text=Generated gemini');
     await mobile.screenshot({ path: path.join(outDir, 'screenshot-mobile.png'), fullPage: true });
     await mobile.close();
 

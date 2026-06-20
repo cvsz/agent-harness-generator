@@ -27,6 +27,6 @@ try {
 }
 
 console.log('');
-console.log(`Scaffolded ${name} with the Hermes minimal harness.`);
+console.log(`Scaffolded ${name} with the Hermes minimal gemini.`);
 console.log(`Next: cd ${name} && npm install`);
 console.log('Then: npm run doctor');

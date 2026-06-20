@@ -139,7 +139,7 @@ export async function evaluateWithRunner(input: {
 }
 
 /**
- * Evaluate a child harness against its parent over a hash-verified suite, using
+ * Evaluate a child gemini against its parent over a hash-verified suite, using
  * the real secure sandbox. Verifies the suite snapshot first (benchmark-tampering
  * control), then delegates to `evaluateWithRunner`.
  */

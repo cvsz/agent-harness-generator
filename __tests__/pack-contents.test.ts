@@ -10,7 +10,7 @@
 //   - It's trivial to forget to add `dist/**` to the `files` array;
 //     the pack succeeds but users `npm install <pkg>` and import fails
 //     because the import target isn't shipped.
-//   - It's the exact regression class create-agent-harness@0.1.0 hit
+//   - It's the exact regression class create-agent-gemini@0.1.0 hit
 //     when its bin path was "auto-corrected" by npm.
 //
 // We assert MINIMAL invariants per package — README + LICENSE always,
@@ -81,18 +81,18 @@ describe('npm pack content invariants', () => {
     }
   }, 120_000);
 
-  it('metaharness (in packages/create-agent-harness/) ships dist/ + templates/ + the bin entrypoints', async () => {
-    // The workspace folder is still named create-agent-harness; the package
+  it('metaharness (in packages/create-agent-gemini/) ships dist/ + templates/ + the bin entrypoints', async () => {
+    // The workspace folder is still named create-agent-gemini; the package
     // was renamed to `metaharness` at publish (iter 124). The folder rename
     // is tracked separately — assert the PUBLISHED name here.
-    const dir = join(PACKAGES_DIR, 'create-agent-harness');
+    const dir = join(PACKAGES_DIR, 'create-agent-gemini');
     const packed = await packList(dir);
     expect(packed).not.toBeNull();
     expect(packed!.name).toBe('metaharness');
     expect(fileExistsInPack(packed, 'dist/'), 'missing dist/').toBe(true);
     expect(fileExistsInPack(packed, 'templates/'), 'missing templates/').toBe(true);
-    expect(fileExistsInPack(packed, 'dist/bin.js'), 'missing dist/bin.js (create-agent-harness binary)').toBe(true);
-    expect(fileExistsInPack(packed, 'dist/harness-bin.js'), 'missing dist/harness-bin.js (harness binary)').toBe(true);
+    expect(fileExistsInPack(packed, 'dist/bin.js'), 'missing dist/bin.js (create-agent-gemini binary)').toBe(true);
+    expect(fileExistsInPack(packed, 'dist/gemini-bin.js'), 'missing dist/gemini-bin.js (gemini binary)').toBe(true);
   }, 30_000);
 
   it('vertical packs ship dist/ + manifest.json + README + LICENSE', async () => {

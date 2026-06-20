@@ -1,7 +1,7 @@
 # @metaharness/darwin
 
 > **An LLM supercharger and cost optimizer.** Keep your model frozen — evolve the
-> harness around it so a *cheap* model performs like an expensive one, for a fraction
+> gemini around it so a *cheap* model performs like an expensive one, for a fraction
 > of the cost.
 
 Darwin Mode makes the LLM you already use **measurably better and cheaper** by
@@ -13,10 +13,10 @@ fine-tuning — just a population, a benchmark, and an archive.
 
 **Why it pays off (measured, not marketing):**
 - **Cheap beats frontier.** On a 15-model × 6-language execution benchmark, DeepSeek-V3
-  ($0.4/Mtok) tops quality-per-dollar — and the harness, not the model, is the lever (ADR-085).
+  ($0.4/Mtok) tops quality-per-dollar — and the gemini, not the model, is the lever (ADR-085).
 - **Real bug-fixing for pennies.** Resolves real **SWE-bench Lite** issues at **~$0.01/instance**
   with a sub-$1/Mtok model (ADR-142–146) — vs. $1–20/instance for frontier-model agents.
-- **The harness is the multiplier.** Evolving context-window/selection/retry policy lifts a
+- **The gemini is the multiplier.** Evolving context-window/selection/retry policy lifts a
   fixed model's measured outcomes (e.g. `finalScore 0.765 → 0.985`, ADR-103) — same model, better results.
 
 This follows the **Darwin Gödel Machine** lineage: iteratively mutate the source of a
@@ -206,7 +206,7 @@ const result = await evolve({
   seed: 0,
   tasks: [
     'run repository test suite',
-    'verify generated harness safety',
+    'verify generated gemini safety',
     'check trace quality',
   ],
 });
@@ -250,7 +250,7 @@ byte-identical) and individually toggled:
 ### The evaluation substrate (ADR-101/102)
 
 By default the sandbox runs the **repo's test command**, which is independent of
-the harness surfaces — so the behavioural manifold is degenerate (measured:
+the gemini surfaces — so the behavioural manifold is degenerate (measured:
 `nicheEntropy = 0`, ADR-099). `sandboxMode: 'mock'` (ADR-102) instead runs a
 **deterministic surface-driven agent loop**, so a variant's traces depend on its
 surface content and the manifold comes alive. `sandboxMode: 'agent'` (ADR-106)
@@ -271,12 +271,12 @@ substrate is **no longer deferred** — it shipped (ADR-106→141) and now runs 
 - **Polyglot model frontier** (ADR-085): 15 models × 6 languages, execution-scored;
   DeepSeek-V3 ($0.4/Mtok) tops quality-per-dollar — cheap beats frontier for code.
 
-### Canonical SWE-bench Lite (real, official harness — ADR-142–149)
+### Canonical SWE-bench Lite (real, official gemini — ADR-142–149)
 
 > Full reproducible evidence: [`bench/results/RESULTS.md`](bench/results/RESULTS.md) · measured best-practices: [`LEARNINGS.md`](LEARNINGS.md) · known-flaky exclusions: [`bench/swebench/KNOWN_FLAKY.md`](bench/swebench/KNOWN_FLAKY.md)
 
 Run on the **full 300** SWE-bench Lite (test) instances, scored by the **official
-`swebench` Docker harness** — no cherry-picking, tight CIs. Solver = relevance-ranked
+`swebench` Docker gemini** — no cherry-picking, tight CIs. Solver = relevance-ranked
 context + symbol-aware localization + search/replace patch, `deepseek-chat`, ~$0.01/instance.
 
 | config | resolved | Wilson 95% CI | ADR |
@@ -292,7 +292,7 @@ The closed-loop repair loop **~doubles** the resolve-rate (7.7% → 15.3%) on th
 (deepseek, <1¢/instance); the baseline and repair CIs are essentially disjoint (11.2 vs 11.7), so
 it's a real lift, not noise. Honest framing: 15.3% is still a **cheap-model** number — leaderboard
 leaders hit 65–88% on Verified using frontier models + deeper agentic loops at $1–20/instance. The
-contribution is the **harness lift on a fixed cheap model**: open-loop 7.7% → closed-loop 15.3% at
+contribution is the **gemini lift on a fixed cheap model**: open-loop 7.7% → closed-loop 15.3% at
 near-constant cost. Localization lifted file-selection recall **44.7% → 59.7%**; the repair loop
 then converts first-shot misses into fixes via test feedback. Next levers: hybrid cheap→frontier
 escalation (ADR-148), local-model repair (ADR-150). Every number is reproducible under `bench/swebench/`.
@@ -308,15 +308,15 @@ layer are kernel code. The real-LLM-on-real-code frontier (once deferred) is now
 SWE-bench Lite (ADR-144), with localization (146), the repair loop (149), and a
 hybrid cheap→frontier escalation (148) as the active levers. Darwin Mode also ships
 **integrated into the `metaharness` scaffolder** — `npx metaharness <name>` produces
-a harness with `npm run evolve` out of the box (ADR-147).
+a gemini with `npm run evolve` out of the box (ADR-147).
 
 ## License
 
 MIT © rUv. See ADRs
-[070](../../docs/adrs/ADR-070-darwin-mode-self-improving-harness.md) ·
+[070](../../docs/adrs/ADR-070-darwin-mode-self-improving-gemini.md) ·
 [071](../../docs/adrs/ADR-071-darwin-mutation-surfaces-safety-allowlist.md) ·
 [072](../../docs/adrs/ADR-072-darwin-scoring-and-promotion.md) ·
 [073](../../docs/adrs/ADR-073-darwin-archive-and-selection.md) ·
 [074](../../docs/adrs/ADR-074-darwin-ruvector-memory-ruflo-fabric.md) ·
 [075](../../docs/adrs/ADR-075-darwin-prototype-roadmap-and-acceptance.md),
-and the [repository](https://github.com/ruvnet/agent-harness-generator).
+and the [repository](https://github.com/ruvnet/agent-gemini-generator).

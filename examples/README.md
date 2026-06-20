@@ -1,12 +1,12 @@
 # Examples
 
-Real, runnable patterns showing how to use `agent-harness-generator`.
+Real, runnable patterns showing how to use `agent-gemini-generator`.
 
 | Example | What it shows | Runnable? |
 |---|---|---|
-| [`quickstart/`](./quickstart/) | One-script zero-to-validated-harness end-to-end demo | yes |
-| [`multi-host/`](./multi-host/) | One harness targeting Claude Code + Codex with the same kernel | docs |
-| [`federation/`](./federation/) | Two harness instances coordinating via the kernel's federation transport | yes |
+| [`quickstart/`](./quickstart/) | One-script zero-to-validated-gemini end-to-end demo | yes |
+| [`multi-host/`](./multi-host/) | One gemini targeting Claude Code + Codex with the same kernel | docs |
+| [`federation/`](./federation/) | Two gemini instances coordinating via the kernel's federation transport | yes |
 
 ### Try the quickstart first
 
@@ -24,4 +24,4 @@ See [`quickstart/README.md`](./quickstart/README.md) for `--host`, `--template`,
 node examples/federation/federation.mjs
 ```
 
-7-step bidirectional handshake: spins up two harness instances, has them add each other as trusted peers, round-trips the state through disk, demonstrates asymmetric demotion. ~20ms. See [`federation/README.md`](./federation/README.md) for what the script proves about the federation transport.
+7-step bidirectional handshake: spins up two gemini instances, has them add each other as trusted peers, round-trips the state through disk, demonstrates asymmetric demotion. ~20ms. See [`federation/README.md`](./federation/README.md) for what the script proves about the federation transport.

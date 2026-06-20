@@ -2,7 +2,7 @@
   "experiment": "ADR-135 — SWE-fix model frontier (resolve-rate per dollar)",
   "corpus": [
     "kernel-js",
-    "create-agent-harness",
+    "create-agent-gemini",
     "vertical-base"
   ],
   "config": "searchreplace / maxAttempts=2 / k=6",
@@ -21,7 +21,7 @@
           "att": 1
         },
         {
-          "i": "create-agent-harness",
+          "i": "create-agent-gemini",
           "resolved": true,
           "att": 1
         },
@@ -45,7 +45,7 @@
           "att": 1
         },
         {
-          "i": "create-agent-harness",
+          "i": "create-agent-gemini",
           "resolved": true,
           "att": 1
         },
@@ -69,7 +69,7 @@
           "att": 1
         },
         {
-          "i": "create-agent-harness",
+          "i": "create-agent-gemini",
           "resolved": true,
           "att": 1
         },
@@ -93,7 +93,7 @@
           "att": 2
         },
         {
-          "i": "create-agent-harness",
+          "i": "create-agent-gemini",
           "resolved": true,
           "att": 1
         },

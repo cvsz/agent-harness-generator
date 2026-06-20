@@ -1,8 +1,8 @@
-# Agent Harness Studio — Web UI
+# Agent Gemini Studio — Web UI
 
-A **100% client-side** Studio for the agent-harness supply chain: turn any GitHub repo (or a blank slate) into a governed, branded, multi-host AI agent harness — recommend, build, verify, ship. No backend, no install, nothing leaves your browser. Deployable to GitHub Pages; desktop- and mobile-friendly.
+A **100% client-side** Studio for the agent-gemini supply chain: turn any GitHub repo (or a blank slate) into a governed, branded, multi-host AI agent gemini — recommend, build, verify, ship. No backend, no install, nothing leaves your browser. Deployable to GitHub Pages; desktop- and mobile-friendly.
 
-> Design: [ADR-020](../../docs/adrs/ADR-020-web-generator-ui.md) · [ADR-021](../../docs/adrs/ADR-021-client-side-packaging-and-pages-deploy.md) · [ADR-022 (MCP)](../../docs/adrs/ADR-022-mcp-primitive.md) · [ADR-023 (Repo→Harness)](../../docs/adrs/ADR-023-repo-to-harness-importer.md) · [ADR-024 (Studio+Verify)](../../docs/adrs/ADR-024-studio-and-verify.md)
+> Design: [ADR-020](../../docs/adrs/ADR-020-web-generator-ui.md) · [ADR-021](../../docs/adrs/ADR-021-client-side-packaging-and-pages-deploy.md) · [ADR-022 (MCP)](../../docs/adrs/ADR-022-mcp-primitive.md) · [ADR-023 (Repo→Gemini)](../../docs/adrs/ADR-023-repo-to-gemini-importer.md) · [ADR-024 (Studio+Verify)](../../docs/adrs/ADR-024-studio-and-verify.md)
 
 ![Studio](../../docs/web-ui/screenshot-desktop.png)
 
@@ -10,20 +10,20 @@ A **100% client-side** Studio for the agent-harness supply chain: turn any GitHu
 
 | Tab | What you get |
 |---|---|
-| **Repo → Harness** | Paste a GitHub URL → deterministic analysis (languages, build/test commands, MCP/host/CI signals) → archetype scoring → an editable harness plan with a confidence panel. No repo code executed; suggested commands are `trust: inferred · execution: disabled`. Semantic engine: **Lexical** (default) or optional **MiniLM** embeddings (Transformers.js, WebGPU/WASM, lazy-loaded, lexical fallback). |
-| **Create harness** | 16 quick-start verticals, composable agents/skills/commands, kernel options, and the **Primitives** panel (CLI · MCP · memory · learning · witness · release gates). Live file tree + `<name>.zip`. |
+| **Repo → Gemini** | Paste a GitHub URL → deterministic analysis (languages, build/test commands, MCP/host/CI signals) → archetype scoring → an editable gemini plan with a confidence panel. No repo code executed; suggested commands are `trust: inferred · execution: disabled`. Semantic engine: **Lexical** (default) or optional **MiniLM** embeddings (Transformers.js, WebGPU/WASM, lazy-loaded, lexical fallback). |
+| **Create gemini** | 16 quick-start verticals, composable agents/skills/commands, kernel options, and the **Primitives** panel (CLI · MCP · memory · learning · witness · release gates). Live file tree + `<name>.zip`. |
 | **Skill / Agent / Command** | Author or pick a single Claude artifact → drop-in `SKILL.md` folder (YAML frontmatter). |
 | **Verify** | Drop a generated `.zip` → unzipped + checked in-browser (structure, kernel dep, host wiring, unresolved vars, MCP policy, secrets). |
 
 <p align="center">
-  <img src="../../docs/web-ui/screenshot-repo.png" width="32%" alt="Repo → Harness" />
+  <img src="../../docs/web-ui/screenshot-repo.png" width="32%" alt="Repo → Gemini" />
   <img src="../../docs/web-ui/screenshot-artifact.png" width="32%" alt="Artifact authoring" />
   <img src="../../docs/web-ui/screenshot-verify.png" width="32%" alt="Verify" />
 </p>
 
 ## MCP — modular, gated, security-first
 
-MCP is one selectable primitive (`off` / `local` / `remote`), default-deny. Enabling it emits `src/mcp/{server,tools,resources,prompts,policy,audit}.ts` (+ `auth.ts` remote) and a scannable `.harness/mcp-policy.json`. Safe defaults: no network/shell/file-write, approve-dangerous, 30 s timeout, 8 calls/turn, audit on. See [ADR-022](../../docs/adrs/ADR-022-mcp-primitive.md) and the CLI's `harness mcp-scan`.
+MCP is one selectable primitive (`off` / `local` / `remote`), default-deny. Enabling it emits `src/mcp/{server,tools,resources,prompts,policy,audit}.ts` (+ `auth.ts` remote) and a scannable `.gemini/mcp-policy.json`. Safe defaults: no network/shell/file-write, approve-dangerous, 30 s timeout, 8 calls/turn, audit on. See [ADR-022](../../docs/adrs/ADR-022-mcp-primitive.md) and the CLI's `gemini mcp-scan`.
 
 ## Develop
 
@@ -45,7 +45,7 @@ npm run shot       # regenerate the README screenshots
 ## Build & deploy
 
 ```bash
-npm run build              # base = /agent-harness-generator/ (GitHub Pages)
+npm run build              # base = /agent-gemini-generator/ (GitHub Pages)
 VITE_BASE=/ npm run build  # base = / (custom domain or root)
 ```
 
@@ -53,7 +53,7 @@ Pushing changes under `apps/web-ui/**` to `main` triggers [`pages.yml`](../../.g
 
 ## How it stays faithful
 
-- **Generator parity** — `src/generator/render.ts` is a behaviour-for-behaviour port of the CLI renderer; templates/agents/skills/commands come from the generated `src/generated/catalog.ts` (single source of truth in `packages/create-agent-harness/templates/catalog.def.mjs`).
+- **Generator parity** — `src/generator/render.ts` is a behaviour-for-behaviour port of the CLI renderer; templates/agents/skills/commands come from the generated `src/generated/catalog.ts` (single source of truth in `packages/create-agent-gemini/templates/catalog.def.mjs`).
 - **Determinism** — `analyzeFiles` / `recommendPlan` / `buildScaffold` are pure; the same repo at the same commit yields the same plan and the same zip bytes (fixed-date archive). Proven by a determinism test.
 - **Invariant** — embeddings recommend, rules generate, tests prove parity.
 
@@ -70,10 +70,10 @@ apps/web-ui/
 │  │  ├─ render.ts          # {{var}} renderer + name validation (CLI parity)
 │  │  ├─ catalog.ts         # re-exports the generated catalog + HOSTS
 │  │  ├─ artifacts.ts       # single Claude SKILL.md / agent / command builders
-│  │  ├─ scaffold.ts        # full harness file tree
+│  │  ├─ scaffold.ts        # full gemini file tree
 │  │  ├─ mcp.ts             # MCP primitive (ADR-022)
-│  │  ├─ repo.ts            # Repo → Harness analyzer + archetypes (ADR-023)
-│  │  ├─ verify.ts          # in-browser harness verifier (ADR-024)
+│  │  ├─ repo.ts            # Repo → Gemini analyzer + archetypes (ADR-023)
+│  │  ├─ verify.ts          # in-browser gemini verifier (ADR-024)
 │  │  ├─ zip.ts             # JSZip + Blob download (deterministic)
 │  │  └─ __tests__/         # 48 unit tests
 │  ├─ generated/catalog.ts  # GENERATED — do not edit (npm run gen:templates)

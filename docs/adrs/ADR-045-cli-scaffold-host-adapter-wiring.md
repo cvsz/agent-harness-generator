@@ -2,15 +2,15 @@
 
 **Status**: Implemented (2026-06-16)
 **Date**: 2026-06-16
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-004 (host integration model), ADR-027 (CLI ↔ web-UI parity), ADR-044 (host capability coverage)
 
 ---
 
 ## Context
 
-The ADR-044 review verified live that a CLI-scaffolded harness works against a
-real model (`scripts/verify-harness-live.mjs --dir demo-bot` → PASS, OpenRouter,
+The ADR-044 review verified live that a CLI-scaffolded gemini works against a
+real model (`scripts/verify-gemini-live.mjs --dir demo-bot` → PASS, OpenRouter,
 $0.000286). While scaffolding the verification fixture, a distinct gap surfaced.
 
 `npx metaharness <name> --host opencode` (or any non-`claude-code` host):
@@ -19,7 +19,7 @@ $0.000286). While scaffolding the verification fixture, a distinct gap surfaced.
   `.claude/commands/`, `.claude-plugin/plugin.json`).
 
 No `.opencode/opencode.json` is written. The CLI scaffolder
-(`packages/create-agent-harness/src/index.ts` → `walkTemplate`) renders from
+(`packages/create-agent-gemini/src/index.ts` → `walkTemplate`) renders from
 the claude-shaped `templates/<vertical>/` directories and **never invokes the
 `@metaharness/host-*` adapter packages**. So the host adapters — now fully
 spec-complete and tested (ADR-044, 153 unit tests) — are not actually reached by
@@ -32,7 +32,7 @@ which is exercised end-to-end by `npx metaharness`:
 |------|---------|:---:|
 | `packages/host-*/src/index.ts` (adapters) | unit tests, `scripts/verify-all-hosts.mjs` (`bot-<host>/`) | ✅ (ADR-044) |
 | `apps/web-ui/src/generator/scaffold.ts` | the Studio (web UI) | ✅ (ADR-044 iter 7) |
-| `packages/create-agent-harness/templates/` | `npx metaharness <name> --host X` | ❌ claude-shaped only |
+| `packages/create-agent-gemini/templates/` | `npx metaharness <name> --host X` | ❌ claude-shaped only |
 
 `verify-all-hosts.mjs` passes because its `bot-<host>/` fixtures are produced by
 calling the adapters directly (or fall back to a dep-presence check), not by the
@@ -42,7 +42,7 @@ calling the adapters directly (or fall back to a dep-presence check), not by the
 
 Emit the selected host's native config from the CLI scaffold path:
 
-1. Added `packages/create-agent-harness/src/host-config.ts` — a
+1. Added `packages/create-agent-gemini/src/host-config.ts` — a
    **dependency-free** `hostConfigFiles(host, { name, description, mcp, … })`
    that returns the host's config files. It does NOT import the
    `@metaharness/host-*` packages (keeps the published `metaharness` CLI
@@ -60,7 +60,7 @@ Emit the selected host's native config from the CLI scaffold path:
 
 **Verified**: `--host opencode/codex/copilot/github-actions/hermes/openclaw/
 pi-dev/rvm/claude-code` each emit their native config; the hardened gate reports
-9/9; and `scripts/verify-harness-live.mjs --all` live-verifies all 9 against a
+9/9; and `scripts/verify-gemini-live.mjs --all` live-verifies all 9 against a
 real model via OpenRouter (9/9 PASS, ~$0.0027 total). +10 CLI unit tests.
 
 ### Why dependency-free instead of importing the adapters
@@ -77,7 +77,7 @@ share a build boundary.
   through the CLI; the three codegen paths converge; the gate stops being
   fooled by adapter-direct fixtures.
 - **Risk if not done**: a user running `npx metaharness mybot --host opencode`
-  gets a claude-shaped harness, not an OpenCode one — the headline multi-host
+  gets a claude-shaped gemini, not an OpenCode one — the headline multi-host
   promise is only half-delivered on the CLI.
 - **Interim**: the web-UI (Studio) path and the adapters themselves are correct
   and live-verified; only the `npx metaharness --host` wiring lags.

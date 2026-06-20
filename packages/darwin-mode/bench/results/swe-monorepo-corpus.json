@@ -17,7 +17,7 @@
       "cost_usd": 0.0093
     },
     {
-      "instance": "create-agent-harness__constraints",
+      "instance": "create-agent-gemini__constraints",
       "resolved": true,
       "f2p": "3/3",
       "p2p": "5/5",

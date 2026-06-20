@@ -2,7 +2,7 @@
 
 **Status**: Proposed
 **Date**: 2026-06-15
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-037–040 (DRACO + cost-optimal routing), ADR-034 (OIA)
 
 ---
@@ -10,13 +10,13 @@
 ## Context
 
 MetaHarness today emits a *template* scaffold from a fixed catalog. The stronger
-thesis (and the one the DRACO work has been quietly proving) is that harness
+thesis (and the one the DRACO work has been quietly proving) is that gemini
 generation is **program synthesis under search**: don't "write a scaffold" —
-*search* over harness designs, *simulate* tasks, *score* reliability/cost/latency/
+*search* over gemini designs, *simulate* tasks, *score* reliability/cost/latency/
 safety, *mutate* topology, and emit the best executable artifact + a scorecard.
 
 > Most frameworks say "here is how to build agents." MetaHarness should say:
-> "give me a repo — I will infer the work, generate the harness, test it, score
+> "give me a repo — I will infer the work, generate the gemini, test it, score
 > it, and improve it." The killer feature is the **scorecard**, not generation.
 
 The DRACO investigation already validated the measurement spine of this: an
@@ -33,15 +33,15 @@ existing or named component so this is a roadmap, not vibes:
 |-------|--------------------|---------|--------------------|
 | Repo intelligence | AST + dep-graph + README/test discovery | `repo-genome`, `analyze-repo` | — |
 | Capability inference | GNN message-passing over the repo graph (learned label propagation) | extend `repo-genome` | **`@ruvector/gnn`** (`RuvectorLayer.forward`) |
-| Candidate generation | **beam search** over harness templates | template catalog + walker | — |
+| Candidate generation | **beam search** over gemini templates | template catalog + walker | — |
 | Topology optimization | **MCTS** (UCT) over {add skill/tool/memory/verifier/MCP}, GNN value net | NEW `synth/` | **`@ruvector/gnn`** (partial-topology value) |
 | Meta design | **Graph of Thoughts** (nodes = design choices, edges = dep/conflict) | NEW `synth/` | **`@ruvector/gnn`** (differentiable search over the GoT) |
-| Execution primitive | **ReAct** (thought → tool → observe → update) | generated harness runtime | — |
+| Execution primitive | **ReAct** (thought → tool → observe → update) | generated gemini runtime | — |
 | Grounding | **Self-RAG** (retrieve only on uncertainty/novelty/dep-risk) | DRACO retrieval lessons | ruvector HNSW |
 | Failure learning | **Reflexion** (structured failure → repair memory) | `@claude-flow` ReasoningBank | ruvector HNSW |
 | Routing | **contextual bandits / neural router** | DRACO routing matrix + oracle (ADR-040) | **`@ruvector/tiny-dancer`** (FastGRNN + uncertainty + circuit breaker) |
 | Validation | **constraint solving (SAT/CSP)** over hard requirements | NEW `synth/constraints.ts` | — |
-| Scoring | deterministic evals + the scorecard | DRACO scorer + `score-harness` | — |
+| Scoring | deterministic evals + the scorecard | DRACO scorer + `score-gemini` | — |
 
 The ruvector family (`@ruvector/gnn` + `@ruvector/tiny-dancer` + ruvector HNSW)
 is the proven Rust/NAPI substrate for the graph-intelligence, routing, and memory
@@ -70,7 +70,7 @@ low" policy `router_v2` (ADR-040) implements by hand. The plan:
 
 ## Consequences
 
-- The differentiator becomes the **scorecard** (harness fit, compile confidence,
+- The differentiator becomes the **scorecard** (gemini fit, compile confidence,
   task coverage, tool safety, est. $/run, recommended mode) + the search that
   produced it — not the templates.
 - Each stage is an independently testable module with a measured contribution
@@ -101,7 +101,7 @@ invented:
 
 ```
 Scorecard — <repo>  (best-fit archetype: …)
-  Harness fit:        N/100   (recommended-archetype match confidence)
+  Gemini fit:        N/100   (recommended-archetype match confidence)
   Compile confidence: N/100   (language + build + test + CI signals)
   Task coverage:      N/100   (agents/skills/commands span × observed tokens)
   Tool safety:        N/100   (default-deny policy posture − MCP exposure)
@@ -118,7 +118,7 @@ Wired into `metaharness score` and the CLI help.
 | stage | command | status |
 |-------|---------|--------|
 | scoring (the scorecard) | `score <repo>` | ✅ `metaharness@0.1.9` |
-| candidate generation (beam) | `score <repo> --top N` — ranked harness designs | ✅ `metaharness@0.1.10` |
+| candidate generation (beam) | `score <repo> --top N` — ranked gemini designs | ✅ `metaharness@0.1.10` |
 | validation (constraints) | `score <repo> --constraints` — hard/soft gate, non-zero exit on hard fail | ✅ `metaharness@0.1.11` |
 
 The remaining stages — **MCTS/UCT topology search** (over add-skill/tool/memory/

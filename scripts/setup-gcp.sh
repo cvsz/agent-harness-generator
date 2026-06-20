@@ -3,13 +3,13 @@
 #
 # scripts/setup-gcp.sh
 # One-shot GCP Workload Identity Federation + Secret Manager setup for the
-# agent-harness-generator publish workflow. Documented step-by-step in
+# agent-gemini-generator publish workflow. Documented step-by-step in
 # docs/setup/gcp-secrets.md; this script automates the gcloud commands so
 # you don't have to copy-paste.
 #
 # Requirements:
 #   - gcloud CLI authenticated as a project owner
-#   - GitHub repo "ruvnet/agent-harness-generator" exists
+#   - GitHub repo "ruvnet/agent-gemini-generator" exists
 #   - $NPM_TOKEN env var set to the publish token (Automation type)
 #
 # Usage:
@@ -19,10 +19,10 @@
 
 set -euo pipefail
 
-REPO="${REPO:-ruvnet/agent-harness-generator}"
+REPO="${REPO:-ruvnet/agent-gemini-generator}"
 POOL="${POOL:-github-pool}"
 PROVIDER="${PROVIDER:-github-provider}"
-SA_NAME="${SA_NAME:-agent-harness-publisher}"
+SA_NAME="${SA_NAME:-agent-gemini-publisher}"
 SECRET_NAME="${SECRET_NAME:-NPM_TOKEN}"
 
 PROJECT_ID=$(gcloud config get-value project 2>/dev/null)
@@ -78,7 +78,7 @@ echo "==> 4. Create publisher SA: $SA_NAME"
 PUBLISHER_SA="${SA_NAME}@${PROJECT_ID}.iam.gserviceaccount.com"
 if ! gcloud iam service-accounts describe "$PUBLISHER_SA" &>/dev/null; then
   gcloud iam service-accounts create "$SA_NAME" \
-    --display-name="agent-harness-generator npm publisher"
+    --display-name="agent-gemini-generator npm publisher"
 else
   echo "    (already exists)"
 fi

@@ -2,7 +2,7 @@
 
 **Status**: Accepted (measured) — last autonomous step-3 prep; informs the step-3 patch primitive
 **Date**: 2026-06-18
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-123 (runner adapter, whole-file patch), ADR-098 (external-benchmark strategy)
 
 > ADR-123 applied patches by whole-file replacement. Real SWE-bench applies a **unified diff** with `git apply` (model output is a diff). This validates a real `git apply` primitive end-to-end — and surfaces a concrete finding about which patch representation is reliable.
@@ -12,7 +12,7 @@
 A git repo is materialized (temp copy; committed tree untouched; `node_modules` symlinked), committed, then the bug is committed as the `base_commit` state. `FAIL_TO_PASS`/`PASS_TO_PASS` are auto-derived (ADR-123). The patch primitive tries `git apply` at increasing tolerance, then a GNU `patch -p1 --fuzz=3` fallback. Two candidate diffs (`bench/experiments/swe-bench-gitapply.mjs`):
 
 - **GOLD** — a real unified diff produced by `git diff` of the correct fix, then `git apply`-ed.
-- **LLM** — the real harness loop (contextBuilder selects) asks the model for a **unified diff**; we apply it and report honestly.
+- **LLM** — the real gemini loop (contextBuilder selects) asks the model for a **unified diff**; we apply it and report honestly.
 
 ## Result (real, 2026-06-18)
 
@@ -27,7 +27,7 @@ The `git apply` primitive is **validated**: a correct unified diff applies and r
 
 ## Finding & decision
 
-For this model, **raw LLM unified diffs are an unreliable patch representation**; the whole-file output (ADR-123) is reliable. The recommended step-3 primitive is therefore: **model emits the whole corrected file → the harness computes the diff itself via `git diff` → `git apply`**. This yields a real, guaranteed-appliable unified-diff artifact (the SWE-bench output format) while sidestepping LLM diff-corruption. A pure-diff path remains possible but needs a diff-validate-and-repair retry loop (and likely a larger token budget) — deferred to step 3.
+For this model, **raw LLM unified diffs are an unreliable patch representation**; the whole-file output (ADR-123) is reliable. The recommended step-3 primitive is therefore: **model emits the whole corrected file → the gemini computes the diff itself via `git diff` → `git apply`**. This yields a real, guaranteed-appliable unified-diff artifact (the SWE-bench output format) while sidestepping LLM diff-corruption. A pure-diff path remains possible but needs a diff-validate-and-repair retry loop (and likely a larger token budget) — deferred to step 3.
 
 ## Honest scope
 

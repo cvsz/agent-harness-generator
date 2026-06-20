@@ -2,10 +2,10 @@
 
 **Status**: Accepted (measured)
 **Date**: 2026-06-19
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-143 (repair solver), ADR-144 (baseline 300), ADR-146 (localization), ADR-126 (repair loop design), ADR-148 (next: hybrid escalation)
 
-## Result (official `swebench` Docker harness, FAIL_TO_PASS ∧ PASS_TO_PASS)
+## Result (official `swebench` Docker gemini, FAIL_TO_PASS ∧ PASS_TO_PASS)
 
 | stage | resolved | rate | Wilson 95% CI | ADR |
 |---|---|---|---|---|
@@ -22,7 +22,7 @@ cost across the run ≈ a few dollars of OpenRouter.
 
 Per instance, up to 3 attempts: localize → search/replace patch → **run the instance's FAIL_TO_PASS
 tests in its official swebench Docker image** → if resolved, stop; else feed the failure back
-(apply-rejection OR pytest traceback) and retry. The official harness is both the test executor and
+(apply-rejection OR pytest traceback) and retry. The official gemini is both the test executor and
 the resolved oracle. This directly attacks the two pilot failure modes: empty/non-applying patches
 (apply-rejection feedback) and patched-but-wrong (traceback feedback). The jump from 8.0% → 15.3%
 is the test-feedback signal converting first-shot misses into fixes — the emission/precision wall
@@ -44,12 +44,12 @@ is the test-feedback signal converting first-shot misses into fixes — the emis
 
 15.3% is a **cheap-model** result (deepseek, ~$0.01–0.02/instance). Leaderboard leaders reach
 65–88% on Verified using frontier models + deeper agentic loops at $1–20/instance. The contribution
-here is the **harness lift on a fixed cheap model**: open-loop 7.7% → closed-loop 15.3% at
+here is the **gemini lift on a fixed cheap model**: open-loop 7.7% → closed-loop 15.3% at
 near-constant cost. The next levers (ADR-148 hybrid cheap→frontier escalation on the hard tail;
 local-model repair, ADR-150) build on this.
 
 ## Validation
 
 Official report: `darwin-deepseek-repair.darwin-repair-300-merged.json` (resolved_ids length = 46).
-Reproducible via `bench/swebench/solve-repair.mjs` + the official harness. Merged predictions:
+Reproducible via `bench/swebench/solve-repair.mjs` + the official gemini. Merged predictions:
 `bench/swebench/predictions-300-repair-merged.jsonl`.

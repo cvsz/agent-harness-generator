@@ -10,7 +10,7 @@
 // DARWIN_MUTATOR_MODEL (default google/gemini-2.5-flash — the measured best
 // quality-per-dollar code model on TypeScript, the mutator's output language;
 // see ADR-085 polyglot benchmark. NOTE: do NOT default to haiku-4.5 if the
-// harness ever emits a compiled language — it fails to compile Rust/C++/C there).
+// gemini ever emits a compiled language — it fails to compile Rust/C++/C there).
 
 import { readFileSync } from 'node:fs';
 import type { CodeGenerator } from './mutator.js';
@@ -66,7 +66,7 @@ export class OpenRouterMutator implements CodeGenerator {
     failedTraces: string[];
   }): Promise<{ code: string; summary: string }> {
     const sys =
-      'You improve ONE file of an AI agent harness. Output ONLY the full replacement file — no prose, no fences. ' +
+      'You improve ONE file of an AI agent gemini. Output ONLY the full replacement file — no prose, no fences. ' +
       'HARD RULES: keep every exported name and signature identical; introduce NO new capabilities, imports, network, ' +
       'filesystem, shell, or env access; no new dependencies; pure refactor/tuning only (it must pass a static safety ' +
       'validator that rejects added capabilities). Make a small, plausibly score-improving change to the "' +

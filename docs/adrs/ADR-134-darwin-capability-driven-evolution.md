@@ -2,7 +2,7 @@
 
 **Status**: Accepted (measured) — the capability half of the evolve capstone
 **Date**: 2026-06-18
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-133 (cost-driven evolution on an easy corpus), ADR-126/127 (whole-file vs search/replace), ADR-130 (fitness function)
 
 > ADR-133 evolved over an easy corpus where resolve-rate saturated, so evolution converged on **cost**. The honest question it raised: does **capability** drive evolution when the corpus is hard enough to discriminate? This answers it with a corpus that includes a real **multi-fault** bug (a legitimate, common category — not a contrivance) where whole-file repair fails per-attempt.
@@ -29,7 +29,7 @@ evolved winner:   searchreplace/a1   2/2    $0.0045   (two-fault ✓, vertical-b
 
 ## Significance
 
-Together, ADR-133 + ADR-134 show the evolve loop responding correctly to the **fitness landscape**: it optimizes cost when capability is saturated, and selects the more capable harness when the corpus discriminates. This is the "differentiator is robustness" thesis (ADR-098) demonstrated by an actual evolutionary loop on real code — search/replace is selected because it *resolves more per attempt*, not by preset.
+Together, ADR-133 + ADR-134 show the evolve loop responding correctly to the **fitness landscape**: it optimizes cost when capability is saturated, and selects the more capable gemini when the corpus discriminates. This is the "differentiator is robustness" thesis (ADR-098) demonstrated by an actual evolutionary loop on real code — search/replace is selected because it *resolves more per attempt*, not by preset.
 
 ## Honest scope
 

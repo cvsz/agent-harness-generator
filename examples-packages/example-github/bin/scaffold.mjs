@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // @metaharness/example-github — one-command scaffold + bespoke agent bundle.
 // Delegates host wiring to the metaharness CLI, then drops this example's
-// bespoke showcase files (agents/, .harness/mcp-policy.json, commands/, .env.example)
+// bespoke showcase files (agents/, .gemini/mcp-policy.json, commands/, .env.example)
 // into the project. Read-only / sandbox by default; mutations need --allow-mutations.
 import { execSync } from 'node:child_process';
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
@@ -69,7 +69,7 @@ for (const h of hosts) {
 
 const root = host === 'all' ? `${name}/<host>` : name;
 console.log(`\n${PKG} — scaffolded "${name}" for: ${hosts.join(', ')}`);
-console.log(`Wrote ${totalBundle} bespoke showcase file(s) per project (agents/, .harness/mcp-policy.json, commands/, .env.example).`);
+console.log(`Wrote ${totalBundle} bespoke showcase file(s) per project (agents/, .gemini/mcp-policy.json, commands/, .env.example).`);
 console.log('\nNext steps:');
 console.log(`  cd ${root} && npm install`);
 console.log(`  npm install ${SDK}`);

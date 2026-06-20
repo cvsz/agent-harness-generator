@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Boxes, Github, HelpCircle, Sparkles, Gauge, Route, ShieldCheck } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
+import { Boxes, Github, HelpCircle, Sparkles, Gauge, Route, ShieldCheck, Globe } from 'lucide-react';
 import { HarnessBuilder } from './components/HarnessBuilder';
 import { ArtifactBuilder } from './components/ArtifactBuilder';
 import { RepoImporter } from './components/RepoImporter';
@@ -8,10 +9,15 @@ import { SegTabs } from './components/ui';
 import { OnboardingModal, clearOnboardingDismissal } from './components/OnboardingModal';
 import type { HarnessConfig } from './generator';
 
-type Mode = 'repo' | 'harness' | 'artifact' | 'verify';
+type Mode = 'repo' | 'gemini' | 'artifact' | 'verify';
 
 export default function App() {
-  const [mode, setMode] = useState<Mode>('harness');
+  const { t, i18n } = useTranslation();
+  const [mode, setMode] = useState<Mode>('gemini');
+
+  const toggleLanguage = () => {
+    i18n.changeLanguage(i18n.language === 'en' ? 'th' : 'en');
+  };
   const [seed, setSeed] = useState<HarnessConfig | undefined>(undefined);
   // Bump to force-remount HarnessBuilder when a repo plan seeds a new config.
   const [seedKey, setSeedKey] = useState(0);
@@ -21,7 +27,7 @@ export default function App() {
   function useRepoPlan(cfg: HarnessConfig) {
     setSeed(cfg);
     setSeedKey((k) => k + 1);
-    setMode('harness');
+    setMode('gemini');
   }
 
   function reopenOnboarding() {
@@ -36,21 +42,28 @@ export default function App() {
       <header className="mb-8 flex flex-col gap-5">
         <div className="flex items-center justify-between gap-4">
           <a
-            href="https://github.com/ruvnet/agent-harness-generator"
+            href="https://github.com/ruvnet/agent-gemini-generator"
             className="inline-flex items-center gap-1.5 rounded-lg border border-ink-700 bg-ink-800/60 px-3 py-1.5 text-xs text-slate-300 transition hover:border-ink-600 hover:text-white"
           >
-            <Github size={14} /> ruvnet/agent-harness-generator
+            <Github size={14} /> ruvnet/agent-gemini-generator
           </a>
           <div className="flex items-center gap-2">
+            <button
+              onClick={toggleLanguage}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-ink-700 bg-ink-800/60 px-3 py-1.5 text-xs font-bold text-slate-300 transition hover:border-ink-600 hover:text-white uppercase"
+              aria-label="Toggle language"
+            >
+              <Globe size={14} /> <span className="hidden sm:inline">{i18n.language}</span>
+            </button>
             <button
               onClick={reopenOnboarding}
               className="inline-flex items-center gap-1.5 rounded-lg border border-ink-700 bg-ink-800/60 px-3 py-1.5 text-xs text-slate-300 transition hover:border-ink-600 hover:text-white"
               aria-label="Reopen onboarding tour"
             >
-              <HelpCircle size={14} /> <span className="hidden sm:inline">Tour</span>
+              <HelpCircle size={14} /> <span className="hidden sm:inline">{t('app.tour')}</span>
             </button>
             <div className="hidden items-center gap-1.5 text-xs text-slate-400 sm:flex">
-              <Sparkles size={14} className="text-brand-glow" /> 100% client-side
+              <Sparkles size={14} className="text-brand-glow" /> {t('app.client_side')}
             </div>
           </div>
         </div>
@@ -58,21 +71,19 @@ export default function App() {
         <div className="flex flex-col items-start gap-4">
           <div>
             <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-brand/40 bg-brand/10 px-3 py-1 text-xs font-medium text-brand-glow">
-              <Boxes size={13} /> Meta-harness · the agent harness supply chain
+              <Boxes size={13} /> Meta-gemini · the agent gemini supply chain
             </div>
             <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              MetaHarness <span className="text-brand-glow">Studio</span>
+              {t('app.title')} <span className="text-brand-glow">{t('app.studio')}</span>
             </h1>
             <p className="mt-2 max-w-2xl text-sm text-slate-400 sm:text-base">
-              Turn any GitHub repo — or a blank slate — into a governed, branded, multi-host AI agent harness. Recommend
-              agents, skills, commands, MCP tools, and policy; emit a signed-ready, npm-publishable runtime. No backend,
-              no install.
+              {t('app.subtitle')}
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               {[
-                { icon: Gauge, title: 'Score any repo', desc: 'harness fit · $/run · scaffold-ready' },
-                { icon: Route, title: 'Cost-optimal routing', desc: 'cheap model, frontier quality' },
-                { icon: ShieldCheck, title: 'Default-deny tools', desc: 'auditable · witness-signed' },
+                { icon: Gauge, title: t('app.features.score.title'), desc: t('app.features.score.desc') },
+                { icon: Route, title: t('app.features.routing.title'), desc: t('app.features.routing.desc') },
+                { icon: ShieldCheck, title: t('app.features.security.title'), desc: t('app.features.security.desc') },
               ].map(({ icon: Icon, title, desc }) => (
                 <span
                   key={title}
@@ -90,10 +101,10 @@ export default function App() {
             value={mode}
             onChange={(m) => setMode(m as Mode)}
             options={[
-              { id: 'repo', label: 'Repo → Harness' },
-              { id: 'harness', label: 'Create harness' },
-              { id: 'artifact', label: 'Skill / Agent / Command' },
-              { id: 'verify', label: 'Verify' },
+              { id: 'repo', label: t('app.tabs.repo') },
+              { id: 'gemini', label: t('app.tabs.gemini') },
+              { id: 'artifact', label: t('app.tabs.artifact') },
+              { id: 'verify', label: t('app.tabs.verify') },
             ]}
           />
         </div>
@@ -101,7 +112,7 @@ export default function App() {
 
       <main>
         {mode === 'repo' && <RepoImporter onUse={useRepoPlan} />}
-        {mode === 'harness' && <HarnessBuilder key={seedKey} seed={seed} />}
+        {mode === 'gemini' && <HarnessBuilder key={seedKey} seed={seed} />}
         {mode === 'artifact' && <ArtifactBuilder />}
         {mode === 'verify' && <VerifyPanel />}
       </main>
@@ -119,9 +130,9 @@ export default function App() {
       <footer className="mt-12 border-t border-ink-700/60 pt-6 text-xs text-slate-500">
         <p>
           Built on <a className="text-slate-300 hover:text-white" href="https://www.npmjs.com/package/@metaharness/kernel">@metaharness/kernel</a> — a
-          Rust → WASM + NAPI-RS kernel. Output is byte-compatible with the <code className="text-slate-300">create-agent-harness</code> CLI.
+          Rust → WASM + NAPI-RS kernel. Output is byte-compatible with the <code className="text-slate-300">create-agent-gemini</code> CLI.
           MCP is one selectable, default-deny primitive. Drop generated <code className="text-slate-300">SKILL.md</code> folders straight
-          into Claude desktop or claude.ai. <span className="text-slate-400">Embeddings recommend · rules generate · tests prove.</span>
+          into Claude desktop or claude.ai. <span className="text-slate-400">{t('app.footer.tagline')}</span>
         </p>
       </footer>
     </div>

@@ -1,6 +1,6 @@
 # @metaharness/host-rvm
 
-[RVM](https://github.com/ruvnet/rvm) — the Agentic Virtual Machine — host adapter for the [agent-harness-generator](https://github.com/ruvnet/agent-harness-generator) project.
+[RVM](https://github.com/ruvnet/rvm) — the Agentic Virtual Machine — host adapter for the [agent-gemini-generator](https://github.com/ruvnet/agent-gemini-generator) project.
 
 > Agents don't fit in VMs. They need something that understands how they think.
 
@@ -13,7 +13,7 @@ Use RVM as the **deployment target** for harnesses that need hardware-level isol
 | File | Purpose |
 |---|---|
 | `rvm-partition.toml` | Partition manifest (coherence domain seed, memory tier, scheduler signals) |
-| `capability-table.json` | Capability tokens derived from the harness's kernel claims |
+| `capability-table.json` | Capability tokens derived from the gemini's kernel claims |
 | `wasm-guest.json` | Reference to the kernel WASM bundle + failure-class recovery map |
 | `install-rvm.sh` | Idempotent runbook: register partition → install caps → boot guest |
 
@@ -45,7 +45,7 @@ import adapter, { buildCapabilityTable, partitionToml } from '@metaharness/host-
 
 const config = adapter.generateConfig({
   name: 'my-bot',
-  description: 'My harness on RVM',
+  description: 'My gemini on RVM',
   mcpServers: [{ name: 'my-bot', command: ['npx', '-y', 'my-bot', 'mcp'] }],
 });
 

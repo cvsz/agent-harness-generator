@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 //
 // End-to-end integration test:
-//   1. scaffold() a minimal harness into a tmpdir
+//   1. scaffold() a minimal gemini into a tmpdir
 //   2. assert the file shape the rest of the system relies on
-//   3. run `harness validate` (umbrella) on the scaffolded result
+//   3. run `gemini validate` (umbrella) on the scaffolded result
 //   4. assert it reports HEALTHY
 //
 // This is the strongest cross-iter signal — it walks scaffolder (iter 4),
@@ -16,13 +16,13 @@ import { mkdtemp, readdir, rm, stat } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { scaffold } from '../packages/create-agent-harness/src/index.js';
-import { validate } from '../packages/create-agent-harness/src/validate.js';
+import { scaffold } from '../packages/create-agent-gemini/src/index.js';
+import { validate } from '../packages/create-agent-gemini/src/validate.js';
 
 const GENERATOR_VERSION = '0.1.0';
 
 describe('e2e: scaffold → validate', () => {
-  it('minimal/claude-code scaffolds, then `harness validate` reports HEALTHY', async () => {
+  it('minimal/claude-code scaffolds, then `gemini validate` reports HEALTHY', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'ahg-e2e-'));
     try {
       const r = await scaffold({
@@ -39,8 +39,8 @@ describe('e2e: scaffold → validate', () => {
       expect(r.paths.length).toBeGreaterThan(0);
       expect(r.unresolved).toEqual([]);
       expect(existsSync(join(dir, 'package.json'))).toBe(true);
-      expect(existsSync(join(dir, '.harness', 'manifest.json'))).toBe(true);
-      expect(existsSync(join(dir, '.harness', 'manifest.sha256'))).toBe(true);
+      expect(existsSync(join(dir, '.gemini', 'manifest.json'))).toBe(true);
+      expect(existsSync(join(dir, '.gemini', 'manifest.sha256'))).toBe(true);
 
       // Validate umbrella (skip-gcp so test doesn't need gcloud).
       const v = await validate([dir, '--skip-gcp']);
@@ -75,7 +75,7 @@ describe('e2e: scaffold → validate', () => {
         });
         expect(r.paths.length, `host=${host} produced no files`).toBeGreaterThan(0);
         expect(r.unresolved, `host=${host} had unresolved vars`).toEqual([]);
-        expect(existsSync(join(dir, '.harness', 'manifest.json')), `host=${host} missing manifest`).toBe(true);
+        expect(existsSync(join(dir, '.gemini', 'manifest.json')), `host=${host} missing manifest`).toBe(true);
       } finally {
         await rm(dir, { recursive: true, force: true });
       }
@@ -94,11 +94,11 @@ describe('e2e: scaffold → validate', () => {
         force: true,
         generatorVersion: GENERATOR_VERSION,
       });
-      const { validate } = await import('../packages/create-agent-harness/src/validate.js');
+      const { validate } = await import('../packages/create-agent-gemini/src/validate.js');
       const v = await validate([dir, '--skip-gcp']);
       // path-guard is the iter-16 regression class — the original /tmp
       // Windows bug. If the SCAFFOLDER itself starts emitting hardcoded
-      // paths, every user-generated harness inherits that bug.
+      // paths, every user-generated gemini inherits that bug.
       expect(v.lines.join('\n'), 'scaffolder must not emit hardcoded absolute paths')
         .toMatch(/PASS path-guard/);
     } finally {
@@ -108,7 +108,7 @@ describe('e2e: scaffold → validate', () => {
 
   it('validate umbrella reports HEALTHY for EVERY host (not just claude-code)', async () => {
     // The iter-23 "scaffolds for every host" only checks the scaffolder
-    // doesn't throw. This checks that `harness validate` accepts the
+    // doesn't throw. This checks that `gemini validate` accepts the
     // OUTPUT of each host — host-specific config files (.codex/config.toml,
     // AGENTS.md, capability-table.json, etc.) must each clear doctor +
     // path-guard + mcp without manual fixes.

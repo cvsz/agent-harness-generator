@@ -6,32 +6,32 @@ A ready-made multi-agent template that scaffolds an open-source repo maintenance
 
 ```bash
 npx @metaharness/repo-maintainer@latest my-bot
-cd my-bot && npm install && harness doctor
+cd my-bot && npm install && gemini doctor
 ```
 
-The `harness doctor` step verifies your Node version, that the GitHub MCP server can authenticate (`GITHUB_TOKEN` or `gh auth status`), and that Claude Code is on PATH. Once it passes, point Claude Code at the folder and the three agents register automatically.
+The `gemini doctor` step verifies your Node version, that the GitHub MCP server can authenticate (`GITHUB_TOKEN` or `gh auth status`), and that Claude Code is on PATH. Once it passes, point Claude Code at the folder and the three agents register automatically.
 
 ## What you get
 
 - `agents/triager.md` — Tier 2 (Haiku). Labels new issues, asks for repros, closes duplicates against the existing issue corpus.
-- `agents/reviewer.md` — Tier 3 (Sonnet). Reads PR diffs, runs the lint/test commands declared in `harness.config.json`, leaves inline review comments.
+- `agents/reviewer.md` — Tier 3 (Sonnet). Reads PR diffs, runs the lint/test commands declared in `gemini.config.json`, leaves inline review comments.
 - `agents/release-manager.md` — Tier 3 (Opus). Drafts changelogs from merged PRs, bumps semver in `package.json`, opens the release PR.
 - `.mcp.json` — GitHub MCP server pre-wired (issues, pulls, releases scopes) plus a filesystem MCP scoped to the repo root.
 - `.claude/settings.json` — allowlist for `gh issue *`, `gh pr *`, `gh release *`, `git status`, `git log`, `git diff`, `npm test`, `npm run lint`. Everything else prompts.
-- `harness.config.json` — declares lint/test/build commands, label taxonomy, release branch, and the maintainer handle the bot should @-mention on escalation.
+- `gemini.config.json` — declares lint/test/build commands, label taxonomy, release branch, and the maintainer handle the bot should @-mention on escalation.
 - `commands/triage.md`, `commands/review.md`, `commands/release.md` — slash commands that kick off each agent.
 
 ## Advanced
 
 ```bash
 # Verify environment, tokens, and MCP servers
-harness doctor
+gemini doctor
 # expected: "GitHub MCP: ok (user=ruvnet, scopes=repo,read:org)"
 #           "Claude Code: 1.x on PATH"
-#           "harness.config.json: valid"
+#           "gemini.config.json: valid"
 
 # Validate the scaffold's agent + command definitions
-harness validate
+gemini validate
 # expected: "3 agents ok, 3 commands ok, 0 schema errors"
 
 # Run headless against an issue without opening Claude Code
@@ -41,7 +41,7 @@ claude -p --plugin-dir my-bot "/triage #482"
 claude -p --plugin-dir my-bot --permission-mode plan "/release patch"
 ```
 
-Tune model routing in `harness.config.json` — set `triager.model` to `sonnet` for noisier issue trackers, or bind the reviewer to `opus` on security-sensitive repos. Add custom labels in the `labels` map and they flow into the triager's prompt at next session start.
+Tune model routing in `gemini.config.json` — set `triager.model` to `sonnet` for noisier issue trackers, or bind the reviewer to `opus` on security-sensitive repos. Add custom labels in the `labels` map and they flow into the triager's prompt at next session start.
 
 ## FAQ
 

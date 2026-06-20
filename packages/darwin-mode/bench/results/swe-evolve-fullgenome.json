@@ -2,7 +2,7 @@
   "experiment": "ADR-136 — evolve the full genome (model + patchMode + maxAttempts)",
   "corpus": [
     "kernel-js",
-    "create-agent-harness",
+    "create-agent-gemini",
     "vertical-base"
   ],
   "modelGene": [
@@ -49,5 +49,5 @@
     "cost_usd": 0.0142
   },
   "totalCost_usd": 0.0527,
-  "verdict": "evolution autonomously selected model 'gemini-2.5-flash' (winner gemini-2.5-flash/wholefile/a1, 3/3, $0.0142) — the harness self-optimizes its own model, no hand-picking (cf. ADR-135 manual frontier)"
+  "verdict": "evolution autonomously selected model 'gemini-2.5-flash' (winner gemini-2.5-flash/wholefile/a1, 3/3, $0.0142) — the gemini self-optimizes its own model, no hand-picking (cf. ADR-135 manual frontier)"
 }

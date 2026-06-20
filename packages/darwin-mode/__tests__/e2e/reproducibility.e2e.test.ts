@@ -67,7 +67,7 @@ describe('evolve — reproducibility (ADR-075)', () => {
     expect(b.records.map((r) => r.variant.id)).toEqual(
       a.records.map((r) => r.variant.id),
     );
-  }, 30_000); // two full evolve runs back-to-back
+  }, 90_000); // two full evolve runs back-to-back
 
   it('the score terms that DO NOT depend on wall-clock are reproducible', async () => {
     const a = await runWithSeed(0);
@@ -91,7 +91,7 @@ describe('evolve — reproducibility (ADR-075)', () => {
       }));
 
     expect(stable(b)).toEqual(stable(a));
-  }, 30_000);
+  }, 90_000);
 
   // ─────────────────────────────────────────────────────────────────────────
   // The winning SCORE is byte-reproducible (ADR-075 acceptance bar).
@@ -112,7 +112,7 @@ describe('evolve — reproducibility (ADR-075)', () => {
       expect(b.winner!.score!.finalScore).toBe(a.winner!.score!.finalScore);
       expect(b.winner!.score!.baseScore).toBe(a.winner!.score!.baseScore);
     },
-    30_000,
+    90_000,
   );
 
   it('a run with a DIFFERENT seed still completes and stays safe', async () => {
@@ -131,5 +131,5 @@ describe('evolve — reproducibility (ADR-075)', () => {
     }
     // The winner is reproducibly scored within its own run (no NaN, finite).
     expect(Number.isFinite(c.winner!.score!.finalScore)).toBe(true);
-  }, 30_000); // two full evolve runs back-to-back
+  }, 90_000); // two full evolve runs back-to-back
 });

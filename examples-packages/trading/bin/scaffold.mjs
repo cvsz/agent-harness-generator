@@ -28,4 +28,4 @@ try {
 console.log('');
 console.log(`Next steps:`);
 console.log(`  cd ${name} && npm install`);
-console.log(`  harness doctor   # confirm risk gate + paper-trading defaults are wired`);
+console.log(`  gemini doctor   # confirm risk gate + paper-trading defaults are wired`);

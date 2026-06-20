@@ -4,7 +4,7 @@
 //
 // Per ADR-013, vertical packs are PUBLISHED as standalone npm packages
 // so each can be owned by a domain expert without touching the
-// create-agent-harness package. This module is the contract those packs
+// create-agent-gemini package. This module is the contract those packs
 // implement.
 
 import { readdir, readFile, stat } from 'node:fs/promises';

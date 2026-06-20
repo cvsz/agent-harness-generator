@@ -2,7 +2,7 @@
 
 **Status**: Proposed
 **Date**: 2026-06-17
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-051 (examples program), ADR-022 (MCP default-deny), ADR-026 (tiered routing), ADR-050 (verification-gated output)
 
 ---
@@ -14,10 +14,10 @@ continuous sensor streams, and agents that can subscribe, interpret, and — wit
 appropriate safeguards — command those devices close the loop between digital
 intelligence and physical systems. This is also the risk frontier: an agent that
 sends an unsolicited actuate command to a robot arm or HVAC controller can cause
-hardware damage or injury. The gap between "demo that reads a topic" and "harness
+hardware damage or injury. The gap between "demo that reads a topic" and "gemini
 that can safely actuate" is exactly the design problem this example must address.
 
-Two npm packages cover the realistic surface an agent harness needs:
+Two npm packages cover the realistic surface an agent gemini needs:
 
 - **`mqtt`** (package name: `mqtt`, current version 5.15.1, published March 2026)
   is the de-facto Node.js MQTT client. Version 5 is a full TypeScript rewrite
@@ -119,7 +119,7 @@ gate is code, not a model.
 
 ### MCP policy — granted tools
 
-The generated `.harness/mcp-policy.json` enables only the minimum surface:
+The generated `.gemini/mcp-policy.json` enables only the minimum surface:
 
 ```json
 {
@@ -238,7 +238,7 @@ CLI + `@metaharness/host-<id>`. All nine hosts are supported:
 - **Public test brokers are not production-grade.** `broker.hivemq.com` and
   `test.mosquitto.org` carry explicit not-for-production warnings from their
   operators. Real deployments require a private or managed broker.
-- **Physical safety is out of scope.** The harness enforces software-level safety
+- **Physical safety is out of scope.** The gemini enforces software-level safety
   gates; physical interlocks (emergency stops, hardware watchdogs, safety PLCs)
   are the responsibility of the robotics system operator. This example is NOT a
   certified safety system and MUST NOT be used to control safety-critical physical

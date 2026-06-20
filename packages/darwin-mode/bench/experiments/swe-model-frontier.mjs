@@ -3,7 +3,7 @@
 // ADR-135 — the SWE-FIX model frontier. The runner (123-134) has only used gemini-2.5-flash.
 // "Optimize" → which model maximizes RESOLVE-RATE per dollar on the SWE-fix task? This is the
 // ADR-085 / DRACO "cheap beats frontier" question applied to runSweBenchTask: run the SAME
-// corpus + harness config across several OpenRouter models and report resolve-rate + cost,
+// corpus + gemini config across several OpenRouter models and report resolve-rate + cost,
 // surfacing models that can't follow the search/replace protocol (a real reliability finding).
 //
 // Run: OPENROUTER_API_KEY=$(cat /tmp/.orkey) \
@@ -16,13 +16,13 @@ import { runSweBenchTask } from '../swe-bench-runner.mjs';
 
 const PKGS = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 
-// 3 external single-fault packages (cheap, both-mode-resolvable) — fixed harness config so the
+// 3 external single-fault packages (cheap, both-mode-resolvable) — fixed gemini config so the
 // only varying axis is the MODEL.
 const SPECS = [
   { id: 'kernel-js', pkg: 'kernel-js', suites: ['trajectory'],
     problem: 'The trajectory store rotateIfLarger rotates a small file and skips rotation when over the size limit — the size threshold is inverted.',
     bug: { file: 'src/trajectory.ts', from: 'if (s.size <= maxBytes) return false;', to: 'if (s.size > maxBytes) return false;' } },
-  { id: 'create-agent-harness', pkg: 'create-agent-harness', suites: ['constraints'],
+  { id: 'create-agent-gemini', pkg: 'create-agent-gemini', suites: ['constraints'],
     problem: 'The constraints summarise function reports allHardPass true even when a hard constraint fails.',
     bug: { file: 'src/constraints.ts', from: 'allHardPass: hard.every((r) => r.passed),', to: 'allHardPass: hard.some((r) => r.passed),' } },
   { id: 'vertical-base', pkg: 'vertical-base', suites: ['base'],

@@ -1,6 +1,6 @@
 # @metaharness/example-fhir
 
-> One-command FHIR R4 agent harness — reads Patient / Observation / Device from a public sandbox EHR, drives multi-agent clinical queries, and verifies every result before reporting done.
+> One-command FHIR R4 agent gemini — reads Patient / Observation / Device from a public sandbox EHR, drives multi-agent clinical queries, and verifies every result before reporting done.
 
 > ⚠️ **Illustrative output.** Transcripts and sample output shown in this README are representative examples, not captured from a live run — actual output depends on your environment, models, and the state of the public sandbox. Run the commands to see real results.
 
@@ -16,12 +16,12 @@
 
 ## Introduction
 
-`@metaharness/example-fhir` scaffolds a ready-to-run agent harness pre-wired to the [fhir-kit-client](https://github.com/Vermonster/fhir-kit-client) SDK (SMART on FHIR R4, ESM, Node 18+). It demonstrates how the metaharness capability primitives — tiered model routing, MCP default-deny, slash commands, multi-agent coordination, and verification-gated output — apply to health and medical-device data workflows.
+`@metaharness/example-fhir` scaffolds a ready-to-run agent gemini pre-wired to the [fhir-kit-client](https://github.com/Vermonster/fhir-kit-client) SDK (SMART on FHIR R4, ESM, Node 18+). It demonstrates how the metaharness capability primitives — tiered model routing, MCP default-deny, slash commands, multi-agent coordination, and verification-gated output — apply to health and medical-device data workflows.
 
 **What it IS:**
 - A scaffold for prototyping FHIR R4 agent workflows on public sandboxes
 - A reference architecture for health-tech teams evaluating agent harnesses
-- A copy-paste starting point for integrating `fhir-kit-client` into a generated harness
+- A copy-paste starting point for integrating `fhir-kit-client` into a generated gemini
 
 **What it is NOT:**
 - A medical device, a clinical decision-support tool, or a HIPAA-compliant system
@@ -35,13 +35,13 @@
 | metaharness capability | How this example demonstrates it |
 |---|---|
 | **Tiered model routing** | `fhir-planner` and `fhir-verifier` use Tier 2 (cheap model) for query decomposition, pagination, and read-back checks; `fhir-executor` escalates to Tier 3 (Sonnet/Opus) for cross-resource clinical narrative synthesis |
-| **MCP default-deny** | `.harness/mcp-policy.json` grants only `fhir.read`, `fhir.search`, `fhir.nextPage`, `fhir.operation`, `fhir.smartAuthMetadata`, `fhir.capabilityStatement`; all write tools (`create`, `update`, `patch`, `delete`, `batch`, `transaction`) are explicitly denied unless `FHIR_ALLOW_WRITE=true` |
+| **MCP default-deny** | `.gemini/mcp-policy.json` grants only `fhir.read`, `fhir.search`, `fhir.nextPage`, `fhir.operation`, `fhir.smartAuthMetadata`, `fhir.capabilityStatement`; all write tools (`create`, `update`, `patch`, `delete`, `batch`, `transaction`) are explicitly denied unless `FHIR_ALLOW_WRITE=true` |
 | **Slash command** | `/fhir-query` drives the full planner → executor → verifier pipeline from a single prompt |
 | **Specialized agents** | Three agents: `fhir-planner` (decomposes queries), `fhir-executor` (fans out FHIR calls, synthesises), `fhir-verifier` (read-back gate) |
 | **Verification gate** | `fhir-verifier` re-reads each cited resource by ID and confirms the response before output is presented as done (ADR-050) |
 | **Sandbox / read-only by default** | Default `FHIR_BASE_URL` is the open HAPI R4 test server — no registration, no PHI, no mutations possible without explicit opt-in |
 
-**FHIR-specific capabilities the harness showcases:**
+**FHIR-specific capabilities the gemini showcases:**
 
 - `Patient` search and read — demographics, identifiers, contact info
 - `Observation` fan-out — vital signs, lab results, device measurements, filtered by `category` and `date`
@@ -102,7 +102,7 @@ export FHIR_TOKEN_URL=https://fhir.epic.com/interconnect-fhir-oauth/oauth2/token
 export FHIR_SCOPE="system/Patient.rs system/Observation.rs system/Device.rs"
 ```
 
-`FHIR_TOKEN_URL` is optional — if omitted, the harness discovers it automatically via `client.smartAuthMetadata()`.
+`FHIR_TOKEN_URL` is optional — if omitted, the gemini discovers it automatically via `client.smartAuthMetadata()`.
 
 **Where to get credentials:**
 - Epic: [open.epic.com](https://open.epic.com) — register under "Build Apps"
@@ -181,7 +181,7 @@ Additional safety properties of this scaffold:
 
 - **Read-only by default**: `fhir.create`, `fhir.update`, `fhir.patch`, `fhir.delete` are MCP-denied unless explicitly unlocked.
 - **Sandbox by default**: the default endpoint contains only synthetic test data — no real patient health information (PHI).
-- **No PHI in audit logs**: `.harness/mcp-audit.jsonl` records only resource type, resource ID, HTTP status, and timestamp — never resource content.
+- **No PHI in audit logs**: `.gemini/mcp-audit.jsonl` records only resource type, resource ID, HTTP status, and timestamp — never resource content.
 - **Secrets via ENV only**: no credential appears in any scaffolded file.
 - **Verification gate**: `fhir-verifier` re-confirms every cited resource ID before output is presented, reducing hallucinated clinical data.
 
@@ -230,7 +230,7 @@ Result presented to user
 
 ### MCP policy: granted tools
 
-`.harness/mcp-policy.json` is default-deny and grants exactly these tools:
+`.gemini/mcp-policy.json` is default-deny and grants exactly these tools:
 
 | Tool | Purpose |
 |---|---|
@@ -241,7 +241,7 @@ Result presented to user
 | `fhir.smartAuthMetadata` | Discover SMART authorization endpoints |
 | `fhir.capabilityStatement` | Inspect server capabilities before querying |
 
-All write-side tools are denied by default. All tool calls are appended to `.harness/mcp-audit.jsonl`.
+All write-side tools are denied by default. All tool calls are appended to `.gemini/mcp-audit.jsonl`.
 
 ---
 
@@ -253,5 +253,5 @@ All write-side tools are denied by default. All tool calls are appended to `.har
 - [SMART Health IT open R4 endpoint](https://r4.smarthealthit.org)
 - [SMART Backend Services spec (HL7)](https://hl7.org/fhir/smart-app-launch/backend-services.html)
 - [HL7 FHIR public test servers](https://confluence.hl7.org/display/FHIR/Public+Test+Servers)
-- [ADR-063: example-fhir design record](https://github.com/ruvnet/agent-harness-generator/blob/main/docs/adrs/ADR-063-example-fhir.md)
-- [ADR-051: examples program](https://github.com/ruvnet/agent-harness-generator/blob/main/docs/adrs/ADR-051-third-party-sdk-showcase-examples.md)
+- [ADR-063: example-fhir design record](https://github.com/ruvnet/agent-gemini-generator/blob/main/docs/adrs/ADR-063-example-fhir.md)
+- [ADR-051: examples program](https://github.com/ruvnet/agent-gemini-generator/blob/main/docs/adrs/ADR-051-third-party-sdk-showcase-examples.md)

@@ -1,10 +1,10 @@
 # @metaharness/vertical-base
 
-Shared contract for [`@metaharness/vertical-*`](https://github.com/ruvnet/agent-harness-generator) packs — the type-only / runtime-helper module that every standalone vertical pack consumes so the generator can load them uniformly.
+Shared contract for [`@metaharness/vertical-*`](https://github.com/ruvnet/agent-gemini-generator) packs — the type-only / runtime-helper module that every standalone vertical pack consumes so the generator can load them uniformly.
 
 ## What it is
 
-Per [ADR-013](https://github.com/ruvnet/agent-harness-generator/blob/main/docs/adrs/ADR-013-vertical-packs-publishing.md), vertical packs (trading, legal, research, …) are **published as standalone npm packages** so each can be owned by a domain expert without touching `create-agent-harness`. This module is the contract those packs implement.
+Per [ADR-013](https://github.com/ruvnet/agent-gemini-generator/blob/main/docs/adrs/ADR-013-vertical-packs-publishing.md), vertical packs (trading, legal, research, …) are **published as standalone npm packages** so each can be owned by a domain expert without touching `create-agent-gemini`. This module is the contract those packs implement.
 
 ```
 @metaharness/vertical-base               <- shared contract (this package)
@@ -37,7 +37,7 @@ const pack: VerticalPack = {
   templates: [
     {
       id: 'my-template',
-      vars: [{ name: 'name', prompt: 'Harness name', default: 'my-bot' }],
+      vars: [{ name: 'name', prompt: 'Gemini name', default: 'my-bot' }],
       files: [
         { src: 'templates/CLAUDE.md', dst: 'CLAUDE.md', render: true },
       ],
@@ -54,7 +54,7 @@ export default pack;
 Then publish as `@your-scope/vertical-my-vertical` and users can load it:
 
 ```bash
-npx create-agent-harness my-bot --vertical @your-scope/vertical-my-vertical
+npx create-agent-gemini my-bot --vertical @your-scope/vertical-my-vertical
 ```
 
 ## Why a separate package?
@@ -66,9 +66,9 @@ npx create-agent-harness my-bot --vertical @your-scope/vertical-my-vertical
 
 ## See also
 
-- [ADR-013 — Vertical packs publishing](https://github.com/ruvnet/agent-harness-generator/blob/main/docs/adrs/ADR-013-vertical-packs-publishing.md)
+- [ADR-013 — Vertical packs publishing](https://github.com/ruvnet/agent-gemini-generator/blob/main/docs/adrs/ADR-013-vertical-packs-publishing.md)
 - [`@metaharness/vertical-trading`](https://www.npmjs.com/package/@metaharness/vertical-trading) — reference implementation
-- [`create-agent-harness`](https://www.npmjs.com/package/create-agent-harness) — consumer
+- [`create-agent-gemini`](https://www.npmjs.com/package/create-agent-gemini) — consumer
 
 ## License
 

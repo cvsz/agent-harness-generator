@@ -27,5 +27,5 @@ try {
 
 console.log(`\nScaffolded ${name}. Next steps:`);
 console.log(`  cd ${name} && npm install`);
-console.log(`  harness doctor`);
+console.log(`  gemini doctor`);
 console.log(`  claude -p --plugin-dir . "/triage #1"`);

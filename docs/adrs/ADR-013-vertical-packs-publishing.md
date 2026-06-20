@@ -2,7 +2,7 @@
 
 **Status**: Proposed
 **Date**: 2026-06-13
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-005 (Marketplace), ADR-009 (Anti-slop), ADR-006 (Memory + learning, JUDGE/DISTILL plug points)
 
 ## Context
@@ -56,7 +56,7 @@ The `pack.json` manifest is the new structured part:
   "version": "1.0.0",
   "kernelEngines": "^1.0.0",
   "domain": "finance.trading",
-  "summary": "Algorithmic trading harness pack: signals, backtesting, risk, portfolio.",
+  "summary": "Algorithmic trading gemini pack: signals, backtesting, risk, portfolio.",
   "contributors": [
     { "id": "ruflo-vertical-trading", "displayName": "ruflo vertical-trading team", "verified": true }
   ],
@@ -95,7 +95,7 @@ The `pack.json` manifest is the new structured part:
 }
 ```
 
-The `defaults` object is what makes a vertical pack a vertical pack: it has opinions. A trading pack ships short market-data half-lives. A legal pack ships long ones. The composer (ADR-003) applies the pack's defaults to the harness's `harness.config.json` when the user picks the pack.
+The `defaults` object is what makes a vertical pack a vertical pack: it has opinions. A trading pack ships short market-data half-lives. A legal pack ships long ones. The composer (ADR-003) applies the pack's defaults to the gemini's `gemini.config.json` when the user picks the pack.
 
 ### Pack types: bundled vs curator
 
@@ -103,7 +103,7 @@ We recognise two kinds of vertical pack ownership:
 
 #### Bundled vertical pack (`@metaharness/vertical-*`)
 
-Ships from `packages/vertical-packs/<domain>/` in the `ruvnet/agent-harness-generator` repo. Code-owned by a CODEOWNERS group named per pack (e.g. `@ruflo-vertical-trading`). Reviewed inside the same repo; published via the repo's release flow.
+Ships from `packages/vertical-packs/<domain>/` in the `ruvnet/agent-gemini-generator` repo. Code-owned by a CODEOWNERS group named per pack (e.g. `@ruflo-vertical-trading`). Reviewed inside the same repo; published via the repo's release flow.
 
 These are the "first-party" verticals. Initially: `legal`, `trading`, `customer-support`. The bar to add one is high: there must be a maintainer team, ongoing maintenance commitment, and at least two scenario tests.
 
@@ -127,8 +127,8 @@ For bundled packs in `packages/vertical-packs/<domain>/`:
 A curator follows the same flow as any plugin publisher (ADR-005 §9):
 
 ```bash
-# Scaffold a vertical pack from a generated harness
-npx <harness-name> pack scaffold @acme/vertical-mortgage
+# Scaffold a vertical pack from a generated gemini
+npx <gemini-name> pack scaffold @acme/vertical-mortgage
 # Produces a packages/vertical-mortgage/ directory with the structure above.
 
 # Develop
@@ -137,14 +137,14 @@ cd packages/vertical-mortgage
 
 # Publish
 cd ../..
-npx <harness-name> plugin publish --pack @acme/vertical-mortgage
+npx <gemini-name> plugin publish --pack @acme/vertical-mortgage
 ```
 
 The publish flow is the standard one (ADR-005), with the registry entry tagged `type: "vertical-pack"`.
 
 ### Pack discoverability in the composer
 
-The composer (ADR-003) presents vertical packs as a first-class stage, before the agents stage. The user can pick a pack; selecting a pack auto-checks the agents, skills, commands, MCP tools the pack exports, applies the pack's defaults to the harness config, and pre-selects the pack's `recommendedPlugins`. The user can then deselect anything they do not want.
+The composer (ADR-003) presents vertical packs as a first-class stage, before the agents stage. The user can pick a pack; selecting a pack auto-checks the agents, skills, commands, MCP tools the pack exports, applies the pack's defaults to the gemini config, and pre-selects the pack's `recommendedPlugins`. The user can then deselect anything they do not want.
 
 If the user picks multiple packs, the composer merges defaults conservatively (more cautious wins; e.g. the longer half-life wins between two packs). Conflicting agent definitions (two packs define agents with the same id but different prompts) are flagged for the user to resolve.
 
@@ -155,7 +155,7 @@ The composer's pack picker pulls from:
 
 ### Pack-scoped namespaces
 
-A vertical pack can declare namespaces in `defaults.namespaces`. The kernel creates these on first install of the pack into a harness. The pack's MCP tools, JUDGE, DISTILL, and recommended plugins all operate in those namespaces.
+A vertical pack can declare namespaces in `defaults.namespaces`. The kernel creates these on first install of the pack into a gemini. The pack's MCP tools, JUDGE, DISTILL, and recommended plugins all operate in those namespaces.
 
 A pack cannot reach into another pack's namespace. The kernel enforces namespace isolation at the AgentDB layer. Cross-pack queries are explicit (`memory_search_unified --namespaces market,patterns`), not implicit.
 
@@ -169,9 +169,9 @@ The intelligence-provider contract (ADR-006 §Layer 6) is the kernel-enforced sh
 
 ### Pack pretrained pattern corpora
 
-Optional. A pack can ship a small pattern corpus at `corpora/bootstrap.jsonl` — patterns the kernel `hooks pretrain` will seed a fresh harness with on install. For the trading pack, this might be 50–200 known-good signal-detection patterns. For the legal pack, this might be 100 redline-format patterns.
+Optional. A pack can ship a small pattern corpus at `corpora/bootstrap.jsonl` — patterns the kernel `hooks pretrain` will seed a fresh gemini with on install. For the trading pack, this might be 50–200 known-good signal-detection patterns. For the legal pack, this might be 100 redline-format patterns.
 
-The corpus is content-addressed and witness-signed (the pack's own witness manifest covers it). A user installing the pack into a harness gets `hooks pretrain --pack <id>` automatically run, which seeds the harness's `patterns` namespace with the pack's corpus.
+The corpus is content-addressed and witness-signed (the pack's own witness manifest covers it). A user installing the pack into a gemini gets `hooks pretrain --pack <id>` automatically run, which seeds the gemini's `patterns` namespace with the pack's corpus.
 
 ### Pack-level marketplace listing decoration
 
@@ -188,7 +188,7 @@ This is the editorial sheen that distinguishes a vertical pack from a generic pl
 
 Same rules as any plugin (ADR-005 §schema). The pack declares `kernelEngines`. The kernel rejects loading a pack whose range does not match. ADR-012's drift detection surfaces the compatibility status.
 
-A pack that wants to support multiple major kernel versions ships separate npm versions (`@metaharness/vertical-trading@1.x` for kernel `1.x`; `@metaharness/vertical-trading@2.x` for kernel `2.x`). The marketplace surfaces both; the composer picks the matching one for the harness's kernel.
+A pack that wants to support multiple major kernel versions ships separate npm versions (`@metaharness/vertical-trading@1.x` for kernel `1.x`; `@metaharness/vertical-trading@2.x` for kernel `2.x`). The marketplace surfaces both; the composer picks the matching one for the gemini's kernel.
 
 ## Consequences
 
@@ -203,7 +203,7 @@ A pack that wants to support multiple major kernel versions ships separate npm v
 
 - **Pack maintenance is real work.** Each bundled pack has a CODEOWNERS team that must respond to issues. ADR-013 §Maintenance covenant explicitly mentions archival; we will use it.
 - **Cross-pack composition is non-trivial.** Two packs with conflicting defaults need a resolution UI. The composer must handle this gracefully — see §Pack discoverability above.
-- **Namespace count grows fast.** A harness with three vertical packs has 12+ namespaces. ADR-006 §Namespace explosion mentions composer warnings; we enforce them here.
+- **Namespace count grows fast.** A gemini with three vertical packs has 12+ namespaces. ADR-006 §Namespace explosion mentions composer warnings; we enforce them here.
 
 ### What does not change
 
@@ -226,7 +226,7 @@ The ruflo team does not ship any verticals. Rejected because the existence of we
 
 ### Alternative 4: Packs are mandatory (the composer requires picking one)
 
-Make the user pick a vertical at generation time. Rejected because the trivial-tier use case ("3-agent customer-support harness with no pack") is the volume case. Vertical packs are an opt-in.
+Make the user pick a vertical at generation time. Rejected because the trivial-tier use case ("3-agent customer-support gemini with no pack") is the volume case. Vertical packs are an opt-in.
 
 ### Alternative 5: Allow packs to override kernel internals
 
@@ -246,11 +246,11 @@ This ADR is satisfied when the following exist:
 
 4. **Each bundled pack** (`legal`, `trading`, `customer-support`) passes its own smoke + scenario tests.
 5. **Each bundled pack's custom JUDGE / DISTILL** (where present) passes the kernel's intelligence-pipeline contract test kit.
-6. **Each bundled pack's scenarios** run to completion in CI on a sandboxed test harness.
+6. **Each bundled pack's scenarios** run to completion in CI on a sandboxed test gemini.
 
 ### Curator pack tests
 
-7. **`pack scaffold` produces a valid pack** — `npx <harness> pack scaffold @test/vertical-x` produces a tree whose `pack.json` schema-validates and whose stubs build.
+7. **`pack scaffold` produces a valid pack** — `npx <gemini> pack scaffold @test/vertical-x` produces a tree whose `pack.json` schema-validates and whose stubs build.
 8. **Publishing a curator pack** end-to-end (against a mock Pinata + mock npm) produces a registry entry of `type: "vertical-pack"`.
 
 ### Composer integration tests

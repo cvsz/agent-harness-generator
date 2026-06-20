@@ -8,7 +8,7 @@
 Answers a different question than `analyze-repo`:
 
 - **analyze-repo** — "which archetype / template / agents fit this repo?"
-- **repo-genome** — "is this repo READY for that harness, and what's the risk?"
+- **repo-genome** — "is this repo READY for that gemini, and what's the risk?"
 
 Produces a 7-section report:
 
@@ -17,7 +17,7 @@ Produces a 7-section report:
 3. **MCP risk model** — surface + numeric risk + policy posture
 4. **Test confidence** — how strong are the test signals
 5. **Release readiness** — buildable / testable / ci-wired
-6. **Recommended harness plan** — template, archetype, hosts, agents, skills
+6. **Recommended gemini plan** — template, archetype, hosts, agents, skills
 7. **Scorecard** — risk_score, publish_readiness, test_confidence
 
 LOCAL-only, deterministic, never executes repo code. Same invariant as
@@ -34,16 +34,16 @@ LOCAL-only, deterministic, never executes repo code. Same invariant as
 ```
 /repo-genome path=./my-repo
 /repo-genome path=./my-repo bundle=true
-/repo-genome path=./my-repo out=./harness-genome.json
+/repo-genome path=./my-repo out=./gemini-genome.json
 ```
 
 ## Equivalent CLI
 
 ```bash
-harness genome ./my-repo                          # text report
-harness genome ./my-repo --json                   # 6-field scorecard JSON
-harness genome ./my-repo --bundle                 # ADR-031 schema-1 envelope
-harness genome ./my-repo --out harness-genome.json # write scorecard to file
+gemini genome ./my-repo                          # text report
+gemini genome ./my-repo --json                   # 6-field scorecard JSON
+gemini genome ./my-repo --bundle                 # ADR-031 schema-1 envelope
+gemini genome ./my-repo --out gemini-genome.json # write scorecard to file
 ```
 
 ## Sample 6-field output (--json)
@@ -61,7 +61,7 @@ harness genome ./my-repo --out harness-genome.json # write scorecard to file
 
 ## When to use it
 
-- Before scaffolding a harness — run genome first, decide whether the
+- Before scaffolding a gemini — run genome first, decide whether the
   repo is ready or needs cleanup
 - In CI on incoming PRs — post the genome report as a check; alert when
   risk_score crosses a threshold
@@ -72,8 +72,8 @@ harness genome ./my-repo --out harness-genome.json # write scorecard to file
 
 - `repo-analyze` (iter — proposed) — the archetype-and-plan recommendation
 - `compare-harnesses` (iter 109) — diff two scaffolded harnesses
-- `diag-harness` (iter 70) — kernel-version skew check
-- `score-harness` (iter 114) — post-scaffold harness scorecard
+- `diag-gemini` (iter 70) — kernel-version skew check
+- `score-gemini` (iter 114) — post-scaffold gemini scorecard
 
 ## See also
 

@@ -3,9 +3,9 @@
 //! Canonical quick-start template catalog, embedded at compile time.
 //!
 //! The single source of truth is
-//! `packages/create-agent-harness/templates/catalog.def.mjs`, from which
+//! `packages/create-agent-gemini/templates/catalog.def.mjs`, from which
 //! `scripts/gen-templates.mjs` emits `templates/catalog.json`. That JSON is
-//! `include_str!`'d here so the Rust core, the `create-agent-harness` CLI, and
+//! `include_str!`'d here so the Rust core, the `create-agent-gemini` CLI, and
 //! the web UI all agree on the same template set without drift.
 //!
 //! Keep this in lockstep: regenerate (`npm run gen:templates`) whenever the
@@ -16,7 +16,7 @@ use serde::Deserialize;
 
 /// Raw JSON embedded from the canonical catalog.
 const CATALOG_JSON: &str =
-    include_str!("../../../packages/create-agent-harness/templates/catalog.json");
+    include_str!("../../../packages/create-agent-gemini/templates/catalog.json");
 
 /// A single agent listed by a template.
 #[derive(Debug, Clone, Deserialize)]

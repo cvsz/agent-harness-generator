@@ -39,7 +39,7 @@ export interface RepoProfile {
   summary: string;
 }
 
-/** A single harness variant: a directory of approved mutation-surface files. */
+/** A single gemini variant: a directory of approved mutation-surface files. */
 export interface HarnessVariant {
   /** Stable id; "baseline" for the root, else `g<gen>_v<index>_<rand>`. */
   id: string;
@@ -135,7 +135,7 @@ export interface EvolutionConfig {
    * Evaluation substrate (ADR-101/102). 'real' (default) runs the repo's test
    * command — surface-independent, so the behavioural manifold is degenerate.
    * 'mock' runs the deterministic surface-driven agent loop so traces depend on
-   * the harness surfaces (activating ADR-091/092/094/097/100). Reproducible.
+   * the gemini surfaces (activating ADR-091/092/094/097/100). Reproducible.
    */
   sandboxMode?: 'real' | 'mock' | 'agent';
   /** Custom scripted suite for 'mock' mode (ADR-102); defaults to DEFAULT_MOCK_TASKS. */

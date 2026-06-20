@@ -2,7 +2,7 @@
   "experiment": "ADR-137 — crossover + diversity escapes the ADR-136 local optimum (real SWE substrate)",
   "corpus": [
     "kernel-js",
-    "create-agent-harness",
+    "create-agent-gemini",
     "vertical-base"
   ],
   "generations": 1,

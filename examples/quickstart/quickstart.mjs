@@ -3,12 +3,12 @@
 //
 // examples/quickstart/quickstart.mjs
 //
-// "From zero to validated harness in one script." A runnable
-// end-to-end demo that exercises the full meta-harness flow without
+// "From zero to validated gemini in one script." A runnable
+// end-to-end demo that exercises the full meta-gemini flow without
 // shelling out to npm or pulling network resources:
 //
-//   1. scaffold a `demo-bot` harness from the `minimal` template
-//   2. run the `harness validate` umbrella against the output
+//   1. scaffold a `demo-bot` gemini from the `minimal` template
+//   2. run the `gemini validate` umbrella against the output
 //   3. print a summary
 //
 // Use this to:
@@ -27,8 +27,8 @@ import { join } from 'node:path';
 // Import the BUILT modules — pure runtime, no TS toolchain needed.
 // (For vitest-based tests, the equivalent flow lives in
 //  __tests__/e2e-scaffold-validate.test.ts and imports from src/.)
-import { scaffold } from '../../packages/create-agent-harness/dist/index.js';
-import { validate } from '../../packages/create-agent-harness/dist/validate.js';
+import { scaffold } from '../../packages/create-agent-gemini/dist/index.js';
+import { validate } from '../../packages/create-agent-gemini/dist/validate.js';
 
 const args = process.argv.slice(2);
 const HOST = args.find(a => a.startsWith('--host='))?.slice('--host='.length) ?? 'claude-code';
@@ -48,7 +48,7 @@ function log(msg) { process.stderr.write(`  ${msg}\n`); }
 async function main() {
   const t0 = Date.now();
 
-  step(1, `Scaffold a "${NAME}" harness from template="${TEMPLATE}" host="${HOST}"`);
+  step(1, `Scaffold a "${NAME}" gemini from template="${TEMPLATE}" host="${HOST}"`);
   const dir = await mkdtemp(join(tmpdir(), `ahg-quickstart-`));
   log(`output dir: ${dir}`);
   const r = await scaffold({

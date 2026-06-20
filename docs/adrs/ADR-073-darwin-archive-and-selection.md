@@ -2,7 +2,7 @@
 
 **Status**: Proposed (prototype)
 **Date**: 2026-06-17
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-070 (Darwin Mode head), ADR-072 (scoring + promotion), ADR-074 (ruVector memory), ADR-011 (witness/provenance), ADR-014 (self-evolution)
 
 > Part of the Darwin Mode series (ADR-070…075). This ADR pins **the archive** — the single most important idea Darwin Mode borrows from DGM — and the **selection policy** that samples from it.
@@ -48,7 +48,7 @@ This is deliberately *not* plain hill-climbing: a branch that is not currently b
 The winner's "DNA" is its path through the tree, e.g.:
 
 ```
-Winner: harness 17
+Winner: gemini 17
 Lineage: baseline → h3 → h9 → h17
 Mutations: + test-first planner · + ruVector similar-issue retrieval · + patch critic
            · context size −38% · pass rate 42% → 61% · avg cost −21%

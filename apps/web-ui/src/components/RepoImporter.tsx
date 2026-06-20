@@ -169,7 +169,7 @@ export function RepoImporter({ onUse }: { onUse: (cfg: HarnessConfig) => void })
       <div className="space-y-5 lg:sticky lg:top-5 lg:self-start">
         {plan ? (
           <Section
-            title="Recommended harness"
+            title="Recommended gemini"
             desc="Review, then open it in the builder to edit agents, skills, MCP, and policy."
             right={
               <button data-testid="use-plan" className="btn btn-primary" onClick={() => onUse(planToConfig(plan))}>
@@ -227,7 +227,7 @@ export function RepoImporter({ onUse }: { onUse: (cfg: HarnessConfig) => void })
             </div>
           </Section>
         ) : (
-          <Section title="Recommendation" desc="Analyze a repo to see the recommended harness plan.">
+          <Section title="Recommendation" desc="Analyze a repo to see the recommended gemini plan.">
             <div className="flex items-center gap-2 rounded-lg border border-ink-700 bg-ink-900/50 px-3 py-6 text-sm text-slate-400">
               <Wand2 size={16} /> Paste a repo URL and click Analyze.
             </div>

@@ -3,7 +3,7 @@
 // ADR-136 — evolve the FULL genome, including the model. ADR-135 found deepseek-chat best by a
 // manual frontier sweep; this lets the (1+λ) evolve loop DISCOVER it autonomously by mutating a
 // `model` gene alongside {patchMode, maxAttempts}. Fitness = cross-package resolve-rate (cost
-// tie-break) over 3 external packages. Closes the "evolve every axis" story: the harness
+// tie-break) over 3 external packages. Closes the "evolve every axis" story: the gemini
 // self-selects its own model. Bounded: cheap models only, elitism + genome cache.
 //
 // Run: OPENROUTER_API_KEY=$(cat /tmp/.orkey) \
@@ -21,7 +21,7 @@ const SPECS = [
   { id: 'kernel-js', pkg: 'kernel-js', suites: ['trajectory'],
     problem: 'The trajectory store rotateIfLarger rotates a small file and skips rotation when over the size limit — the size threshold is inverted.',
     bug: { file: 'src/trajectory.ts', from: 'if (s.size <= maxBytes) return false;', to: 'if (s.size > maxBytes) return false;' } },
-  { id: 'create-agent-harness', pkg: 'create-agent-harness', suites: ['constraints'],
+  { id: 'create-agent-gemini', pkg: 'create-agent-gemini', suites: ['constraints'],
     problem: 'The constraints summarise function reports allHardPass true even when a hard constraint fails.',
     bug: { file: 'src/constraints.ts', from: 'allHardPass: hard.every((r) => r.passed),', to: 'allHardPass: hard.some((r) => r.passed),' } },
   { id: 'vertical-base', pkg: 'vertical-base', suites: ['base'],
@@ -90,5 +90,5 @@ console.log(JSON.stringify({
   trajectory,
   evolvedWinner: { genome: elite.f.genome, resolved: `${elite.f.resolved}/${elite.f.total}`, cost_usd: elite.f.cost_usd },
   totalCost_usd: Math.round(totalCost * 10000) / 10000,
-  verdict: `evolution autonomously selected model '${modelChosen}' (winner ${elite.f.genome}, ${elite.f.resolved}/${elite.f.total}, $${elite.f.cost_usd}) — the harness self-optimizes its own model, no hand-picking (cf. ADR-135 manual frontier)`,
+  verdict: `evolution autonomously selected model '${modelChosen}' (winner ${elite.f.genome}, ${elite.f.resolved}/${elite.f.total}, $${elite.f.cost_usd}) — the gemini self-optimizes its own model, no hand-picking (cf. ADR-135 manual frontier)`,
 }, null, 2));

@@ -2,10 +2,10 @@
 
 **Status**: Accepted (measured)
 **Date**: 2026-06-19
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-149 (V3 repair floor), ADR-148 (hybrid), issue #39 (decision criteria)
 
-## Result (official `swebench` Docker harness, full 300, batch-verified, 0 errors)
+## Result (official `swebench` Docker gemini, full 300, batch-verified, 0 errors)
 
 | Barbarian (cheap, + repair) | resolved | Wilson 95% CI | ~$/instance |
 |---|---|---|---|
@@ -13,7 +13,7 @@
 | **deepseek-v4-pro + repair** | **88/300 = 29.3%** | **[24.5, 34.7]** | **~$0.11** |
 
 **The cheap-model floor nearly doubled (15.3% → 29.3%) just by swapping the base model** — same
-harness (localize + search/replace + ≤3 test-feedback repair), no frontier escalation. 209/300
+gemini (localize + search/replace + ≤3 test-feedback repair), no frontier escalation. 209/300
 non-empty patches (vs V3's 195). Cost ~$33.51 for the full 300.
 
 ## What this settles (the floor-test verdict, issue #39)

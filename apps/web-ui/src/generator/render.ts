@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 //
-// Mustache-style {{var}} renderer + harness-name validation. Ported verbatim
-// (behaviour-for-behaviour) from packages/create-agent-harness/src/renderer.ts
+// Mustache-style {{var}} renderer + gemini-name validation. Ported verbatim
+// (behaviour-for-behaviour) from packages/create-agent-gemini/src/renderer.ts
 // so the browser output is byte-identical to what the CLI would emit. Keep the
 // two in sync — there is a parity test in __tests__/render.test.ts.
 
@@ -42,7 +42,7 @@ export function extractVarReferences(template: string): string[] {
 }
 
 /**
- * Validate that a harness name is npm-publishable. Mirrors npm's own rules
+ * Validate that a gemini name is npm-publishable. Mirrors npm's own rules
  * plus the kebab-case + leading-letter rule generated harnesses inherit.
  */
 export function validateHarnessName(name: string): { valid: boolean; reason?: string } {

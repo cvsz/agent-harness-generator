@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 //
-// ADR-123 — ADR-098 step 2: the BenchmarkRunner adapter. Conforms the harness to the
+// ADR-123 — ADR-098 step 2: the BenchmarkRunner adapter. Conforms the gemini to the
 // SWE-bench Verified "resolved" contract and implements the REAL resolved criterion that
 // none of ADR-117…121 checked: a patch is RESOLVED iff EVERY FAIL_TO_PASS test goes
 // red→green AND EVERY PASS_TO_PASS test stays green (a fix must not break existing tests).
@@ -77,7 +77,7 @@ const baseRun = runTests(base);
 const FAIL_TO_PASS = Object.keys(baseRun).filter((t) => baseRun[t] === 'failed');
 const PASS_TO_PASS = Object.keys(baseRun).filter((t) => baseRun[t] === 'passed');
 
-// ---- Arm A: the real harness loop (contextBuilder selects → real LLM patches) ----
+// ---- Arm A: the real gemini loop (contextBuilder selects → real LLM patches) ----
 async function harnessFix(work) {
   const realFiles = readdirSync(join(work, 'src')).filter((f) => f.endsWith('.ts'));
   const hr = mkdtempSync(join(tmpdir(), 'sb-h-')); cpSync(join(PKG, 'package.json'), join(hr, 'package.json'));

@@ -2,7 +2,7 @@
 //
 // DRACO M3/M4 — the runner (ADR-037 §4).
 //
-// Drives the fusion harness over the corpus, scores each answer with the
+// Drives the fusion gemini over the corpus, scores each answer with the
 // deterministic scorer (M3), and OPTIONALLY adds the LLM-judge faithfulness
 // dimension (M4). Fully offline-capable: pass a mock transport + mock URL
 // checker (+ optional mock judge transport) and the whole run executes with
@@ -10,7 +10,7 @@
 //
 // HONESTY NOTE: a run with a MOCK transport produces a MACHINERY baseline —
 // it proves the scorer + runner work end-to-end and emit a well-formed proof
-// JSON. The numbers are NOT a quality measurement of the real research harness;
+// JSON. The numbers are NOT a quality measurement of the real research gemini;
 // that requires a live OPENROUTER_API_KEY (GCP-secret-gated). The report records
 // `transport: "mock" | "live"` + `judged: boolean` so a baseline can never be
 // mistaken for a real judged score.
@@ -63,7 +63,7 @@ export interface RunOptions {
    * Optional LLM-judge transport (M4). When provided, faithfulness is scored
    * per question and FOLDED INTO the quality mean (5 dimensions), and the
    * report is marked judged:true. The judge model must be independent of the
-   * harness (assertJudgeIndependent) — enforced before any call.
+   * gemini (assertJudgeIndependent) — enforced before any call.
    */
   judgeTransport?: OpenRouterTransport;
   judgeModel?: string;

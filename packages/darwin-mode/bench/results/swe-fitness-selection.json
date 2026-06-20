@@ -1,5 +1,5 @@
 {
-  "experiment": "ADR-130 — SWE resolve-rate as a fitness function for harness selection",
+  "experiment": "ADR-130 — SWE resolve-rate as a fitness function for gemini selection",
   "corpus": [
     "pareto-small",
     "phenotype-large"
@@ -75,5 +75,5 @@
     }
   ],
   "winner": "searchreplace/3",
-  "verdict": "FITNESS-SELECTED: 'searchreplace/3' wins (resolveRate 2/2, $0.0076) — the SWE resolved-criterion ranks harness configs; evolve() optimizes this signal"
+  "verdict": "FITNESS-SELECTED: 'searchreplace/3' wins (resolveRate 2/2, $0.0076) — the SWE resolved-criterion ranks gemini configs; evolve() optimizes this signal"
 }

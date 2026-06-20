@@ -8,19 +8,19 @@
 [![npm downloads](https://img.shields.io/npm/dm/@metaharness/example-slack)](https://www.npmjs.com/package/@metaharness/example-slack)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Node >=20](https://img.shields.io/badge/node-%3E%3D20-brightgreen)](https://nodejs.org/)
-[![built with metaharness](https://img.shields.io/badge/built%20with-metaharness-blueviolet)](https://github.com/ruvnet/agent-harness-generator)
+[![built with metaharness](https://img.shields.io/badge/built%20with-metaharness-blueviolet)](https://github.com/ruvnet/agent-gemini-generator)
 
 ---
 
 ## Intro
 
-`@metaharness/example-slack` scaffolds a complete agent harness wired to the official Slack Node.js SDK. It demonstrates three things:
+`@metaharness/example-slack` scaffolds a complete agent gemini wired to the official Slack Node.js SDK. It demonstrates three things:
 
 1. **Channel triage** — agents read your Slack channel history, classify messages by urgency (HIGH / MED / LOW), and produce a structured report. They never post automatically.
-2. **Scoped-token notify** — with an explicit opt-in flag, the harness posts a summary to a nominated channel using the narrowest possible `chat:write` scope.
+2. **Scoped-token notify** — with an explicit opt-in flag, the gemini posts a summary to a nominated channel using the narrowest possible `chat:write` scope.
 3. **Slash-command bot** — a `/triage` command handled by `@slack/bolt` triggers the triage pipeline on demand from inside Slack and responds ephemerally to the invoking user.
 
-**What this is not.** It is not a production Slack bot, not a Slack App Directory listing, and not a data-pipeline replacement. It is the smallest useful starting point for building a Slack-integrated agent harness.
+**What this is not.** It is not a production Slack bot, not a Slack App Directory listing, and not a data-pipeline replacement. It is the smallest useful starting point for building a Slack-integrated agent gemini.
 
 ---
 
@@ -29,7 +29,7 @@
 | metaharness capability | How this example shows it |
 |---|---|
 | **Tiered model routing** | Haiku (cheap) for message collection and notification drafts; Sonnet (frontier) for urgency classification and send/verify decisions |
-| **MCP default-deny** | `.harness/mcp-policy.json` grants only `api.test`, `conversations.list`, `conversations.history`, `users.info`, `fs_read` (harness paths only), and `audit_log`; `chat.postMessage` is behind an explicit opt-in |
+| **MCP default-deny** | `.gemini/mcp-policy.json` grants only `api.test`, `conversations.list`, `conversations.history`, `users.info`, `fs_read` (gemini paths only), and `audit_log`; `chat.postMessage` is behind an explicit opt-in |
 | **Slash command** | `/triage` — registered via `@slack/bolt`; runs the full pipeline and responds ephemerally |
 | **Specialized agents** | ChannelReader (read-only, Tier 2), TriagePlanner (classification, Tier 3), NotifyExecutor (draft + guarded send, Tier 2/3) |
 | **Verification gate** | After any `chat.postMessage`, NotifyExecutor reads back the channel with `conversations.history` and asserts the message `ts` is present before reporting done |
@@ -44,7 +44,7 @@ npx @metaharness/example-slack@latest my-slack-bot
 cd my-slack-bot && npm install && npm run doctor
 ```
 
-`npm run doctor` validates that Node is ≥ 20, that required env vars are present (or prints which ones are missing), that the `.harness/mcp-policy.json` is well-formed, and that `api.test` resolves successfully against the Slack API.
+`npm run doctor` validates that Node is ≥ 20, that required env vars are present (or prints which ones are missing), that the `.gemini/mcp-policy.json` is well-formed, and that `api.test` resolves successfully against the Slack API.
 
 To scaffold for a specific host:
 
@@ -100,7 +100,7 @@ Add this scope only when you are ready to enable sending:
 
 Slack has no separate "test-key" credential type. The recommended safe-development approach is:
 
-- Use a **dedicated free Slack workspace** created solely for development. The harness operates on whichever workspace the bot is installed in, so a dev-only workspace provides full isolation.
+- Use a **dedicated free Slack workspace** created solely for development. The gemini operates on whichever workspace the bot is installed in, so a dev-only workspace provides full isolation.
 - **Socket Mode** (`socketMode: true`) connects over an outbound WebSocket — no public URL, no ngrok, no firewall changes required. This is the default in the scaffold.
 - The **`api.test`** method (called by `npm run doctor`) verifies API connectivity without any scopes or side effects.
 - Optionally, enroll in the [Slack Developer Program](https://api.slack.com/developer-program) (free, identity-verified) to provision an **Enterprise Developer Sandbox** — an isolated org environment that mirrors all Slack Enterprise features.
@@ -154,8 +154,8 @@ Do not post anything to Slack — just show me the report.
 - **Secrets are ENV-only.** The scaffold never writes `SLACK_BOT_TOKEN`, `SLACK_SIGNING_SECRET`, or `SLACK_APP_TOKEN` into any file. `.env` is listed in the generated `.gitignore`.
 - **Signing secret verification.** Every incoming request to the Bolt listener is verified against `SLACK_SIGNING_SECRET` before dispatch. Requests with invalid or missing signatures are rejected.
 - **Least-scope OAuth.** The bot requests only the four scopes it needs: `channels:read`, `channels:history`, `users:read`, `commands`. The `chat:write` scope is not added to the app manifest until you explicitly enable sending.
-- **Verification gate.** When `--allow-send` is active, NotifyExecutor calls `conversations.history` after posting to confirm the message landed. If the read-back fails, the harness reports an error — it does not silently assume success.
-- **Rate-limit awareness.** `conversations.history` is rate-limited to 1 request per minute for new non-Marketplace apps (Slack change, May 2025). The ChannelReader agent uses cursor-based pagination with built-in exponential backoff. Do not run the harness at high frequency against large channels.
+- **Verification gate.** When `--allow-send` is active, NotifyExecutor calls `conversations.history` after posting to confirm the message landed. If the read-back fails, the gemini reports an error — it does not silently assume success.
+- **Rate-limit awareness.** `conversations.history` is rate-limited to 1 request per minute for new non-Marketplace apps (Slack change, May 2025). The ChannelReader agent uses cursor-based pagination with built-in exponential backoff. Do not run the gemini at high frequency against large channels.
 - **Not for production.** This example is a demonstrative scaffold. It is not hardened for production deployment, has not undergone a Slack security review, and is not certified for regulated industries or workspaces subject to data-retention policies.
 
 ---
@@ -190,7 +190,7 @@ Coordinator (hierarchical)
 
 ### MCP policy
 
-`.harness/mcp-policy.json` (default grant):
+`.gemini/mcp-policy.json` (default grant):
 
 ```json
 {
@@ -199,7 +199,7 @@ Coordinator (hierarchical)
   "grants": [
     { "tool": "slack_web_api_call",  "methods": ["api.test", "conversations.list", "conversations.history", "users.info"] },
     { "tool": "slack_bolt_command",  "commands": ["/triage"] },
-    { "tool": "fs_read",             "paths": [".harness/**", ".env.example"] },
+    { "tool": "fs_read",             "paths": [".gemini/**", ".env.example"] },
     { "tool": "audit_log",           "events": ["*"] }
   ]
 }
@@ -211,7 +211,7 @@ When `HARNESS_ALLOW_SEND=true`, the policy loader appends one additional grant s
 { "tool": "slack_web_api_call", "methods": ["chat.postMessage"], "channels": ["${SLACK_NOTIFY_CHANNEL}"] }
 ```
 
-All grant evaluations are written to `.harness/audit.jsonl`.
+All grant evaluations are written to `.gemini/audit.jsonl`.
 
 ---
 
@@ -224,5 +224,5 @@ All grant evaluations are written to `.harness/audit.jsonl`.
 - [Slack OAuth scopes reference](https://api.slack.com/scopes)
 - [Slack Developer Sandboxes](https://docs.slack.dev/tools/developer-sandboxes/)
 - [Socket Mode guide](https://docs.slack.dev/apis/events-api/using-socket-mode/)
-- [ADR-056: example-slack design record](https://github.com/ruvnet/agent-harness-generator/blob/main/docs/adrs/ADR-056-example-slack.md)
-- [ADR-051: Third-party SDK showcase examples program](https://github.com/ruvnet/agent-harness-generator/blob/main/docs/adrs/ADR-051-third-party-sdk-showcase-examples.md)
+- [ADR-056: example-slack design record](https://github.com/ruvnet/agent-gemini-generator/blob/main/docs/adrs/ADR-056-example-slack.md)
+- [ADR-051: Third-party SDK showcase examples program](https://github.com/ruvnet/agent-gemini-generator/blob/main/docs/adrs/ADR-051-third-party-sdk-showcase-examples.md)

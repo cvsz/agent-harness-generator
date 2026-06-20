@@ -2,10 +2,10 @@
 
 **Status**: Proposed (HEADLINE / keystone — design + evidence; implementation deferred)
 **Date**: 2026-06-18
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-070 (loop), ADR-071 (surfaces), ADR-091/092 (phenotype + steering), ADR-099 (audit), ADR-100 (Pareto). Supersedes the "future sandbox" notes scattered across 091/099/100 with one authoritative requirement.
 
-> Seventeen ADRs built a rigorously-validated evolutionary engine — clade selection, hyperbolic niches + steering, epistatic crossover, FDR-controlled promotion, curriculum, Pareto. **Two independent measurements tonight show the engine is running without fuel.** This ADR names the fuel: a sandbox that executes the harness *as an agent*, so a variant's surface files actually shape its execution trace. It is the single keystone that activates the dormant stack.
+> Seventeen ADRs built a rigorously-validated evolutionary engine — clade selection, hyperbolic niches + steering, epistatic crossover, FDR-controlled promotion, curriculum, Pareto. **Two independent measurements tonight show the engine is running without fuel.** This ADR names the fuel: a sandbox that executes the gemini *as an agent*, so a variant's surface files actually shape its execution trace. It is the single keystone that activates the dormant stack.
 
 ## The evidence (measured tonight, not asserted)
 
@@ -14,13 +14,13 @@
 
 ## Root cause (one cause, many symptoms)
 
-`sandbox.runVariantTask` scores a variant by running the **repo's test command**, which is **independent of the variant's seven harness surface files**. So:
+`sandbox.runVariantTask` scores a variant by running the **repo's test command**, which is **independent of the variant's seven gemini surface files**. So:
 
 - every variant's `RunTrace` is identical → behavioural phenotype collapses (ADR-091/092/099 dormant);
 - `finalScore` is flat at the safety-gate ceiling → clade/score/efficiency selection can't rank (ADR-086/094 dormant);
 - the only thing that differs at all is the surface *source bytes*, and the deterministic mutator perturbs those by <1% → Pareto parsimony can't discriminate (ADR-100 near-dormant).
 
-**The harness surfaces never run.** They are scored as inert files. Until they execute and influence the trace, the entire diversity/selection apparatus has nothing to act on. This is the honest "what's missing" a DeepMind/FAIR reviewer would name first.
+**The gemini surfaces never run.** They are scored as inert files. Until they execute and influence the trace, the entire diversity/selection apparatus has nothing to act on. This is the honest "what's missing" a DeepMind/FAIR reviewer would name first.
 
 ## Decision (requirement + design; implementation deferred)
 

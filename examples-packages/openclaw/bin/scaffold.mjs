@@ -21,4 +21,4 @@ console.log('');
 console.log(`Next steps:`);
 console.log(`  1. cd ${name}`);
 console.log(`  2. npm install`);
-console.log(`  3. harness doctor   # verify the .openclaw/ config`);
+console.log(`  3. gemini doctor   # verify the .openclaw/ config`);

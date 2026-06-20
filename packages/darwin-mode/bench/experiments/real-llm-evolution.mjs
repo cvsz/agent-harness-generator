@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 //
 // Capstone (ADR-110, toward ADR-098): does EVOLUTION improve a real LLM's real-
-// test pass-rate by evolving the harness? A mini evolution loop uses the REAL
+// test pass-rate by evolving the gemini? A mini evolution loop uses the REAL
 // DeterministicMutator to mutate variants; each variant is scored by the REAL
 // surface→real-LLM→real-test pipeline (ADR-109) over 3 tasks whose buggy file
 // sits at increasing rank, so solving more requires a wider contextBuilder

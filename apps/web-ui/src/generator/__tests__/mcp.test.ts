@@ -34,8 +34,8 @@ describe('MCP primitive — local', () => {
       'src/mcp/prompts.ts',
       'src/mcp/policy.ts',
       'src/mcp/audit.ts',
-      '.harness/mcp-policy.json',
-      '.harness/mcp-capabilities.json',
+      '.gemini/mcp-policy.json',
+      '.gemini/mcp-capabilities.json',
     ]) {
       expect(p).toContain(f);
     }
@@ -44,7 +44,7 @@ describe('MCP primitive — local', () => {
   });
 
   it('policy json carries the safe defaults', () => {
-    const f = file(cfg(), '.harness/mcp-policy.json')!;
+    const f = file(cfg(), '.gemini/mcp-policy.json')!;
     const policy = JSON.parse(f.content);
     expect(policy.defaultDeny).toBe(true);
     expect(policy.allowNetwork).toBe(false);
@@ -79,12 +79,12 @@ describe('MCP primitive — off', () => {
     const c = cfg({ primitives: { ...DEFAULT_PRIMITIVES, mcp: 'off' } });
     const p = paths(c);
     expect(p.some((x) => x.startsWith('src/mcp/'))).toBe(false);
-    expect(p).not.toContain('.harness/mcp-policy.json');
+    expect(p).not.toContain('.gemini/mcp-policy.json');
     const settings = JSON.parse(file(c, '.claude/settings.json')!.content);
     expect(settings.mcpServers).toBeUndefined();
     expect(settings.permissions.allow).not.toContain('mcp__acme-bot__*');
     // manifest records the disabled state.
-    const manifest = JSON.parse(file(c, '.harness/manifest.json')!.content);
+    const manifest = JSON.parse(file(c, '.gemini/manifest.json')!.content);
     expect(manifest.primitives.mcp).toBe('off');
     expect(manifest.mcpPolicy).toBeNull();
   });

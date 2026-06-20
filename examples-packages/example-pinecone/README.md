@@ -1,12 +1,12 @@
 # MetaHarness x Pinecone — RAG memory agent
 
-Scaffold a production-pattern RAG memory harness pre-wired to Pinecone's serverless vector database — across every MetaHarness host — with one command.
+Scaffold a production-pattern RAG memory gemini pre-wired to Pinecone's serverless vector database — across every MetaHarness host — with one command.
 
-> **Illustrative output.** The scaffolded harness, all code samples in this README, and any agent responses shown are illustrative. They demonstrate integration patterns, not verified production behaviour. Pinecone API responses depend on your live data and index state.
+> **Illustrative output.** The scaffolded gemini, all code samples in this README, and any agent responses shown are illustrative. They demonstrate integration patterns, not verified production behaviour. Pinecone API responses depend on your live data and index state.
 
 [![npm version](https://img.shields.io/npm/v/@metaharness/example-pinecone?label=%40metaharness%2Fexample-pinecone)](https://www.npmjs.com/package/@metaharness/example-pinecone)
 [![npm downloads](https://img.shields.io/npm/dm/@metaharness/example-pinecone)](https://www.npmjs.com/package/@metaharness/example-pinecone)
-[![license](https://img.shields.io/npm/l/@metaharness/example-pinecone)](https://github.com/ruvnet/agent-harness-generator/blob/main/LICENSE)
+[![license](https://img.shields.io/npm/l/@metaharness/example-pinecone)](https://github.com/ruvnet/agent-gemini-generator/blob/main/LICENSE)
 [![node](https://img.shields.io/node/v/@metaharness/example-pinecone)](https://nodejs.org)
 [![built with metaharness](https://img.shields.io/badge/built%20with-metaharness-6366f1)](https://www.npmjs.com/package/metaharness)
 
@@ -14,7 +14,7 @@ Scaffold a production-pattern RAG memory harness pre-wired to Pinecone's serverl
 
 ## Introduction
 
-This package scaffolds a MetaHarness agent harness that uses **Pinecone** as a persistent vector memory namespace. The harness can upsert text documents into a serverless Pinecone index (via Pinecone's integrated inference — no separate embedding model required), retrieve semantically similar chunks by natural-language query, rerank results, and verify that the memory namespace contains what the agent wrote.
+This package scaffolds a MetaHarness agent gemini that uses **Pinecone** as a persistent vector memory namespace. The gemini can upsert text documents into a serverless Pinecone index (via Pinecone's integrated inference — no separate embedding model required), retrieve semantically similar chunks by natural-language query, rerank results, and verify that the memory namespace contains what the agent wrote.
 
 **What this is:** a runnable, one-command starting point for building RAG-enabled agents that store and retrieve knowledge from Pinecone, with tiered model routing, MCP default-deny policy, and a verification gate.
 
@@ -27,7 +27,7 @@ This package scaffolds a MetaHarness agent harness that uses **Pinecone** as a p
 | MetaHarness capability | How this example implements it |
 |---|---|
 | **Tiered model routing** (ADR-026) | Haiku-class model for intent parsing, record chunking, and read-back comparison; frontier model for multi-document planning and error recovery |
-| **MCP default-deny** (ADR-022) | `.harness/mcp-policy.json` grants exactly 9 Pinecone MCP tools; all other tools denied; writes require `PINECONE_ALLOW_WRITE=true` and explicit approval |
+| **MCP default-deny** (ADR-022) | `.gemini/mcp-policy.json` grants exactly 9 Pinecone MCP tools; all other tools denied; writes require `PINECONE_ALLOW_WRITE=true` and explicit approval |
 | **Slash command** | `/rag-memory` drives the full loop: parse intent, optionally upsert, search, rerank, verify |
 | **Specialized agents** | `pinecone-planner` (decompose + batch), `pinecone-executor` (SDK calls), `pinecone-verifier` (read-back check + stats assertion) |
 | **Verification gate** (ADR-050) | After every upsert the verifier runs `searchRecords` with the original text and asserts inserted IDs appear in top-K results; `describeIndexStats` confirms namespace vector count |
@@ -36,7 +36,7 @@ This package scaffolds a MetaHarness agent harness that uses **Pinecone** as a p
 Pinecone-specific capabilities showcased:
 
 - **Serverless index with integrated inference** — `createIndexForModel` using `multilingual-e5-large`; no embedding service to operate
-- **Namespace isolation** — each harness instance writes to its own namespace (`harness-dev` by default); queries never cross namespace boundaries
+- **Namespace isolation** — each gemini instance writes to its own namespace (`gemini-dev` by default); queries never cross namespace boundaries
 - **Semantic search with reranking** — `searchRecords` with `bge-reranker-v2-m3` for two-stage retrieval
 - **Multi-index cascading search** — `cascading-search` across multiple indexes with deduplication
 
@@ -49,7 +49,7 @@ npx @metaharness/example-pinecone@latest my-bot
 cd my-bot && npm install && npm run doctor
 ```
 
-`npm run doctor` checks that your Node version is >= 20, that `PINECONE_API_KEY` is set, that the `.harness/mcp-policy.json` is well-formed, and that the Pinecone index specified by `PINECONE_INDEX_NAME` exists (or reports that it will be created on first run).
+`npm run doctor` checks that your Node version is >= 20, that `PINECONE_API_KEY` is set, that the `.gemini/mcp-policy.json` is well-formed, and that the Pinecone index specified by `PINECONE_INDEX_NAME` exists (or reports that it will be created on first run).
 
 To scaffold for a specific host:
 
@@ -72,8 +72,8 @@ npx @metaharness/example-pinecone@latest my-bot --host all
 | Variable | Required | Default | Description |
 |---|---|---|---|
 | `PINECONE_API_KEY` | Yes | — | Your Pinecone API key. Get it from [app.pinecone.io](https://app.pinecone.io) under API Keys. Never commit this value. |
-| `PINECONE_INDEX_NAME` | No | `harness-memory` | Name of the serverless index. Created on first run if it does not exist. |
-| `PINECONE_NAMESPACE` | No | `harness-dev` | Namespace within the index. Isolates dev data from other namespaces. |
+| `PINECONE_INDEX_NAME` | No | `gemini-memory` | Name of the serverless index. Created on first run if it does not exist. |
+| `PINECONE_NAMESPACE` | No | `gemini-dev` | Namespace within the index. Isolates dev data from other namespaces. |
 | `PINECONE_CLOUD` | No | `aws` | Cloud provider for the serverless index (`aws`, `gcp`, `azure`). |
 | `PINECONE_REGION` | No | `us-east-1` | Region for the serverless index. |
 | `PINECONE_ALLOW_WRITE` | No | unset | Set to `true` to enable upsert and index-creation operations. Unset = read-only mode. |
@@ -89,7 +89,7 @@ The free tier includes one project, one index, and 100 000 vectors — sufficien
 
 ### No sandbox mode
 
-Pinecone does not offer a sandbox API endpoint or test keys. Every API call reaches the live Pinecone service. The harness defaults to **read-only** (no `PINECONE_ALLOW_WRITE`) and targets the `harness-dev` namespace so that development activity is isolated from any production data you may have in the same project. Use a dedicated development project in the Pinecone console for maximum isolation.
+Pinecone does not offer a sandbox API endpoint or test keys. Every API call reaches the live Pinecone service. The gemini defaults to **read-only** (no `PINECONE_ALLOW_WRITE`) and targets the `gemini-dev` namespace so that development activity is isolated from any production data you may have in the same project. Use a dedicated development project in the Pinecone console for maximum isolation.
 
 ### Setting variables securely
 
@@ -133,11 +133,11 @@ The planner parses the question, the executor calls `searchRecords` on the confi
 ```
 "Store these three paragraphs about our API design in the Pinecone memory namespace, then confirm they are retrievable."
 
-"Search the harness memory for anything related to authentication and summarise the top 3 results."
+"Search the gemini memory for anything related to authentication and summarise the top 3 results."
 
-"How many vectors are currently in the harness-dev namespace?"
+"How many vectors are currently in the gemini-dev namespace?"
 
-"Run a cascading search across the harness-memory and product-docs indexes for information about rate limits."
+"Run a cascading search across the gemini-memory and product-docs indexes for information about rate limits."
 ```
 
 ---
@@ -145,10 +145,10 @@ The planner parses the question, the executor calls `searchRecords` on the confi
 ## Safety
 
 - **Secrets via environment only.** `PINECONE_API_KEY` is never written to any scaffolded file. The `npm run doctor` step warns if it is absent.
-- **Read-only by default.** Upsert and index-creation calls are guarded by `PINECONE_ALLOW_WRITE=true`. Without that flag the harness cannot modify your Pinecone data.
-- **Namespace isolation.** The default namespace `harness-dev` keeps scaffolded-harness data separate from any other namespaces in your index. Change `PINECONE_NAMESPACE` to further isolate.
-- **MCP default-deny.** The `.harness/mcp-policy.json` grants exactly the Pinecone tools needed and nothing else. Shell access, file writes, and arbitrary network calls are all denied.
-- **Verification gate.** The harness does not report a write as successful until the verifier has confirmed the data is retrievable. This catches partial failures and silent errors.
+- **Read-only by default.** Upsert and index-creation calls are guarded by `PINECONE_ALLOW_WRITE=true`. Without that flag the gemini cannot modify your Pinecone data.
+- **Namespace isolation.** The default namespace `gemini-dev` keeps scaffolded-gemini data separate from any other namespaces in your index. Change `PINECONE_NAMESPACE` to further isolate.
+- **MCP default-deny.** The `.gemini/mcp-policy.json` grants exactly the Pinecone tools needed and nothing else. Shell access, file writes, and arbitrary network calls are all denied.
+- **Verification gate.** The gemini does not report a write as successful until the verifier has confirmed the data is retrievable. This catches partial failures and silent errors.
 - **No PII guidance.** Do not upsert personally identifiable information, health records, or payment data into the example index without independently reviewing Pinecone's compliance posture (SOC 2 Type II certified; HIPAA add-on available on Standard/Enterprise plans) and your own data-handling obligations.
 - **Not for production without review.** This scaffold is a learning and prototyping tool. It does not implement access-token scoping, row-level security, audit logging beyond the MCP policy log, or disaster recovery. Review and harden before any production use.
 
@@ -172,7 +172,7 @@ pinecone-verifier  (Tier 2 — Haiku)
 
 **`pinecone-executor`** makes the Pinecone SDK calls. For writes (`PINECONE_ALLOW_WRITE=true`): checks whether the index exists via `listIndexes`; calls `createIndexForModel` if needed (idempotent, `waitUntilReady: true`); calls `upsertRecords` in the planned batches. For reads: calls `searchRecords` with optional reranking. Calls `describeIndexStats` for namespace summaries.
 
-**`pinecone-verifier`** re-issues a `searchRecords` call with the original input text after every upsert and asserts that the inserted record IDs appear in the top-K results. It also calls `describeIndexStats` and confirms the namespace vector count has increased. If either assertion fails, the harness surfaces an explicit verification error rather than silently reporting success.
+**`pinecone-verifier`** re-issues a `searchRecords` call with the original input text after every upsert and asserts that the inserted record IDs appear in the top-K results. It also calls `describeIndexStats` and confirms the namespace vector count has increased. If either assertion fails, the gemini surfaces an explicit verification error rather than silently reporting success.
 
 ### Routing tiers
 
@@ -184,7 +184,7 @@ pinecone-verifier  (Tier 2 — Haiku)
 
 ### MCP policy — granted tools
 
-The harness mounts the official `pinecone-io/pinecone-mcp` server (GA, 2026) and grants exactly these tools:
+The gemini mounts the official `pinecone-io/pinecone-mcp` server (GA, 2026) and grants exactly these tools:
 
 | Tool | Purpose | Write-gated |
 |---|---|---|
@@ -210,5 +210,5 @@ All other MCP tools are denied. Shell, file-write, and arbitrary-network tools a
 - [Pinecone MCP server (`pinecone-io/pinecone-mcp`)](https://github.com/pinecone-io/pinecone-mcp)
 - [Pinecone integrated inference guide](https://github.com/pinecone-io/pinecone-ts-client/blob/main/guides/inference/integrated-inference.md)
 - [Pinecone authentication](https://docs.pinecone.io/reference/api/authentication)
-- [ADR-062 (this example's design record)](https://github.com/ruvnet/agent-harness-generator/blob/main/docs/adrs/ADR-062-example-pinecone.md)
-- [ADR-051 (examples program)](https://github.com/ruvnet/agent-harness-generator/blob/main/docs/adrs/ADR-051-third-party-sdk-showcase-examples.md)
+- [ADR-062 (this example's design record)](https://github.com/ruvnet/agent-gemini-generator/blob/main/docs/adrs/ADR-062-example-pinecone.md)
+- [ADR-051 (examples program)](https://github.com/ruvnet/agent-gemini-generator/blob/main/docs/adrs/ADR-051-third-party-sdk-showcase-examples.md)

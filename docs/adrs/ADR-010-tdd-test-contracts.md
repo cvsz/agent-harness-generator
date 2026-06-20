@@ -2,7 +2,7 @@
 
 **Status**: Proposed
 **Date**: 2026-06-13
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: every other ADR
 
 ## Context
@@ -68,7 +68,7 @@ Two kinds; we keep them separate.
 
 #### Integration tests
 
-Real package boundaries; mocked external dependencies (network, model API, filesystem outside a sandbox). Example: a test that the generator (a real instance of `create-agent-harness`) calls the renamer (a real instance), which calls the manifest writer (a real instance), and the resulting tree on a sandboxed tmpdir is correct.
+Real package boundaries; mocked external dependencies (network, model API, filesystem outside a sandbox). Example: a test that the generator (a real instance of `create-agent-gemini`) calls the renamer (a real instance), which calls the manifest writer (a real instance), and the resulting tree on a sandboxed tmpdir is correct.
 
 Tooling: `vitest`. Real filesystem via `node:fs/promises` against a `os.tmpdir()` directory. Network mocks via MSW (https://mswjs.io/) for HTTP and a stub stdio MCP server for MCP.
 
@@ -106,8 +106,8 @@ Tooling: `vitest` invoking the real CLIs via `execa`. Reference fixtures in `tes
 
 The outer ring includes ADR-001 §Test Contract canaries:
 
-- The trivial harness ("3 agents, Claude Code, no plugins").
-- The exotic harness ("federation + multi-host + custom DISTILL").
+- The trivial gemini ("3 agents, Claude Code, no plugins").
+- The exotic gemini ("federation + multi-host + custom DISTILL").
 
 Both run on the outer ring nightly.
 
@@ -117,10 +117,10 @@ Each phase from ADR-001 has its own contract. Quick cross-reference:
 
 | Phase | Test surface introduced | Lives in |
 |---|---|---|
-| Phase 0 — Kernel extraction | Static checks (import-boundary, API-surface freeze); London-school units for every kernel subsystem; the test harness as integration canary | `packages/kernel/test/`, `packages/test-harness/` |
-| Phase 1 — Generator MVP | Composer state machine units; renamer round-trips; trivial-harness end-to-end; smoke contract | `packages/create-agent-harness/test/`, `tests/e2e/trivial-harness/` |
+| Phase 0 — Kernel extraction | Static checks (import-boundary, API-surface freeze); London-school units for every kernel subsystem; the test gemini as integration canary | `packages/kernel/test/`, `packages/test-gemini/` |
+| Phase 1 — Generator MVP | Composer state machine units; renamer round-trips; trivial-gemini end-to-end; smoke contract | `packages/create-agent-gemini/test/`, `tests/e2e/trivial-gemini/` |
 | Phase 2 — Multi-host | Per-host contract test kit; real-host smoke nightly; capability-gating UI snapshot | `packages/host-*/test/`, `tests/e2e/multi-host/` |
-| Phase 3 — Composer | Catalogue-picker integration; `--from-existing` end-to-end | `packages/create-agent-harness/test/composer/`, `tests/e2e/from-existing/` |
+| Phase 3 — Composer | Catalogue-picker integration; `--from-existing` end-to-end | `packages/create-agent-gemini/test/composer/`, `tests/e2e/from-existing/` |
 | Phase 4 — Marketplace | Plugin scaffold/publish end-to-end; signature verification; signal refresh | `packages/kernel/test/marketplace/`, `tests/e2e/publish-flow/` |
 | Phase 5 — Self-evolution + federation | Cross-host memory continuity; federated multi-instance; learning-loop convergence on a fixed corpus | `tests/e2e/federation/`, `tests/e2e/self-evolution/` |
 | Phase 6 — Vertical packs | Vertical pack contract test (every pack passes the kernel's intelligence-pipeline contract test); pack scenario tests | `packages/vertical-packs/*/test/`, `tests/e2e/verticals/` |
@@ -148,7 +148,7 @@ The coverage targets are minimums:
 | Package | Statement coverage | Branch coverage |
 |---|---|---|
 | `@metaharness/kernel/*` | 85% | 80% |
-| `@metaharness/create-agent-harness` | 80% | 75% |
+| `@metaharness/create-agent-gemini` | 80% | 75% |
 | `@metaharness/host-*` | 75% | 70% |
 | `@metaharness/catalogue` | 70% (content-heavy) | 65% |
 | `@metaharness/vertical-packs/*` | 70% | 65% |
@@ -226,7 +226,7 @@ This ADR is satisfied when the following exist:
 ### Tooling
 
 1. **A `vitest` configuration** for each package, all sharing `vitest.workspace.ts` so a single `npm test` runs the union.
-2. **`fast-check` available** in the packages that use property-based tests (kernel/memory, create-agent-harness/renamer).
+2. **`fast-check` available** in the packages that use property-based tests (kernel/memory, create-agent-gemini/renamer).
 3. **MSW configured** for HTTP mocking; a stub stdio MCP server fixture for MCP mocking; a stub Claude Code CLI / Codex CLI fixtures for host smoke tests.
 
 ### Coverage gates

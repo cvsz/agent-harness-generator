@@ -2,7 +2,7 @@
 
 **Status**: Accepted (measured)
 **Date**: 2026-06-18
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-102 (live manifold), ADR-094 (clade), ADR-091 (phenotype), ADR-097 (curriculum), ADR-073 (archive)
 
 > ADR-102 made the manifold live (traces depend on surfaces). The decisive question remained: does the loop actually *self-improve*? This ADR answers it with reproducible numbers — yes, when the fitness gradient is reachable by the mutator — and is equally explicit about the cases where it does **not**.
@@ -16,7 +16,7 @@ gen 0: 0.765   gen 1: 0.875   gen 3: 0.985  (then stable)
 baseline contextWindow 30  →  winner contextWindow 70
 ```
 
-Both `selection: 'clade'` and `'behavioral-diversity'` reproduce it: the loop **evolves the `contextBuilder` surface** (window 30 → 70) to solve more rungs of the ladder, climbing `finalScore` from **0.765 to 0.985** (the gate ceiling) by generation 3. That is the full chain working end-to-end: mutation → surface-dependent evaluation (ADR-102) → scoring → promotion → selection → a measurably better harness. (`bench/results/self-improvement-demo.json`.)
+Both `selection: 'clade'` and `'behavioral-diversity'` reproduce it: the loop **evolves the `contextBuilder` surface** (window 30 → 70) to solve more rungs of the ladder, climbing `finalScore` from **0.765 to 0.985** (the gate ceiling) by generation 3. That is the full chain working end-to-end: mutation → surface-dependent evaluation (ADR-102) → scoring → promotion → selection → a measurably better gemini. (`bench/results/self-improvement-demo.json`.)
 
 ## Where it does NOT climb (reported honestly)
 

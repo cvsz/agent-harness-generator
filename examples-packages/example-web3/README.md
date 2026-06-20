@@ -1,6 +1,6 @@
 # @metaharness/example-web3
 
-**A MetaHarness scaffold that wires a multi-agent harness to the Ethereum ecosystem via viem — reading balances, streaming events, and simulating transactions on a testnet, safely by default.**
+**A MetaHarness scaffold that wires a multi-agent gemini to the Ethereum ecosystem via viem — reading balances, streaming events, and simulating transactions on a testnet, safely by default.**
 
 > **Illustrative output disclaimer.** The agents scaffolded by this package
 > demonstrate MetaHarness capabilities against public blockchain testnets.
@@ -14,14 +14,14 @@
 [![npm downloads](https://img.shields.io/npm/dm/@metaharness/example-web3)](https://www.npmjs.com/package/@metaharness/example-web3)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Node >=20](https://img.shields.io/badge/node-%3E%3D20-brightgreen)](https://nodejs.org/)
-[![Built with MetaHarness](https://img.shields.io/badge/built%20with-metaharness-blueviolet)](https://github.com/ruvnet/agent-harness-generator)
+[![Built with MetaHarness](https://img.shields.io/badge/built%20with-metaharness-blueviolet)](https://github.com/ruvnet/agent-gemini-generator)
 
 ---
 
 ## Intro
 
 `@metaharness/example-web3` scaffolds a MetaHarness project pre-wired to
-the **viem** Ethereum TypeScript library. It shows how a multi-agent harness
+the **viem** Ethereum TypeScript library. It shows how a multi-agent gemini
 can:
 
 - read live on-chain data (balances, block number, event logs) in parallel,
@@ -44,7 +44,7 @@ scaffolded files.
 | **Event stream replay** | Fetches and parses ERC-20 `Transfer` logs for any address using `parseAbiItem` + `getLogs`; `event-analyst` agent summarises them |
 | **Simulate transaction** | `tx-verifier` agent calls `publicClient.simulateContract` — a genuine dry-run; no gas, no broadcast |
 | **Tiered model routing** | Cheap tier for data extraction and simulation; frontier tier for natural-language analysis and go/no-go decisions |
-| **MCP default-deny** | `.harness/mcp-policy.json` grants only the six web3 tools needed; all others are denied; every call is audit-logged |
+| **MCP default-deny** | `.gemini/mcp-policy.json` grants only the six web3 tools needed; all others are denied; every call is audit-logged |
 | **Verification gate** | `simulateContract` must return `{ ok: true }` before the optional send is unlocked |
 | **Guarded send (opt-in)** | `walletClient.sendTransaction` on Sepolia only; requires `--allow-send` flag AND `WEB3_PRIVATE_KEY` set to a testnet key |
 | **All-host scaffold** | `--host all` emits config for claude-code, codex, copilot, github-actions, hermes, openclaw, opencode, pi-dev, rvm |
@@ -100,7 +100,7 @@ or the [Infura faucet](https://www.infura.io/faucet/sepolia).
 
 | Env var | Default | Description |
 |---|---|---|
-| `WEB3_CHAIN` | `sepolia` | Chain name recognised by viem/chains (`sepolia`, `holesky`, `hoodi`). If set to `mainnet` the harness emits a prominent warning and `--allow-send` is still required for any write. |
+| `WEB3_CHAIN` | `sepolia` | Chain name recognised by viem/chains (`sepolia`, `holesky`, `hoodi`). If set to `mainnet` the gemini emits a prominent warning and `--allow-send` is still required for any write. |
 
 ---
 
@@ -152,13 +152,13 @@ Safety posture summary:
 - **Read-only by default.** `createWalletClient` is never constructed unless
   `--allow-send` is explicitly passed at scaffold time.
 - **Testnet by default.** Chain defaults to Sepolia (chain ID 11155111).
-  The harness logs a warning if `WEB3_RPC_URL` resolves to a mainnet node
+  The gemini logs a warning if `WEB3_RPC_URL` resolves to a mainnet node
   (chain ID 1).
 - **Simulation before any send.** `simulateContract` must succeed and return
   `{ ok: true }` before `sendTransaction` is invoked.
 - **Secrets in ENV only.** No key or credential is written to any scaffolded
   file. `.env` is added to `.gitignore` automatically.
-- **MCP audit log.** Every tool call is appended to `.harness/audit.jsonl`.
+- **MCP audit log.** Every tool call is appended to `.gemini/audit.jsonl`.
 - **No mainnet keys.** The generated `.env.example` contains a warning comment
   on every key field.
 
@@ -176,7 +176,7 @@ Safety posture summary:
 
 ### Routing tiers (ADR-026)
 
-| Tier | Examples in this harness |
+| Tier | Examples in this gemini |
 |---|---|
 | Tier 1 — WASM booster | ABI hex encoding, wei-to-ether unit conversion |
 | Tier 2 — cheap (Haiku-class) | `chain-reader` fan-out, `tx-verifier` simulation call, raw data extraction |
@@ -184,7 +184,7 @@ Safety posture summary:
 
 ### MCP policy — granted tools
 
-`.harness/mcp-policy.json` applies **default-deny** (ADR-022) and grants
+`.gemini/mcp-policy.json` applies **default-deny** (ADR-022) and grants
 exactly:
 
 | Tool | Purpose |
@@ -196,7 +196,7 @@ exactly:
 | `web3_call` | Low-level call simulation |
 | `web3_sendTransaction` | GUARDED — active only with `--allow-send` |
 
-All calls are appended to `.harness/audit.jsonl` with timestamp, agent
+All calls are appended to `.gemini/audit.jsonl` with timestamp, agent
 ID, tool name, and a SHA-256 of the parameters.
 
 ### viem usage pattern
@@ -260,4 +260,4 @@ const balance = await provider.getBalance('0x...')
 - **Hoodi testnet announcement**: https://blog.ethereum.org/2025/03/18/hoodi-holesky
 - **ADR-065** (this design): `docs/adrs/ADR-065-example-web3.md`
 - **ADR-051** (examples program): `docs/adrs/ADR-051-third-party-sdk-showcase-examples.md`
-- **MetaHarness GitHub**: https://github.com/ruvnet/agent-harness-generator
+- **MetaHarness GitHub**: https://github.com/ruvnet/agent-gemini-generator

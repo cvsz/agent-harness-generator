@@ -13,9 +13,9 @@ The project is pre-1.0. Only the **latest published `0.x` version** receives sec
 
 **Do NOT open a public issue.** Use one of these private channels:
 
-1. **GitHub Security Advisory** — preferred. Go to [Security → Report a vulnerability](https://github.com/ruvnet/agent-harness-generator/security/advisories/new). The form gives us a private repo where we collaborate on the fix without disclosing details before a coordinated release.
-2. **Email** — `ruv@ruv.net` with subject `SECURITY: agent-harness-generator`. Include:
-   - The affected package (`@metaharness/kernel`, `@metaharness/host-*`, `create-agent-harness`)
+1. **GitHub Security Advisory** — preferred. Go to [Security → Report a vulnerability](https://github.com/ruvnet/agent-gemini-generator/security/advisories/new). The form gives us a private repo where we collaborate on the fix without disclosing details before a coordinated release.
+2. **Email** — `ruv@ruv.net` with subject `SECURITY: agent-gemini-generator`. Include:
+   - The affected package (`@metaharness/kernel`, `@metaharness/host-*`, `create-agent-gemini`)
    - Affected versions
    - Reproduction steps
    - Severity assessment (low/medium/high/critical)
@@ -29,7 +29,7 @@ Listed in roughly the order we triage:
 
 1. **Supply chain — kernel or generator publishing** — anything that could let an attacker publish a malicious kernel or generator under our names. Includes GCP Workload Identity Federation misconfigurations, npm provenance bypasses, witness manifest forgery.
 2. **WASM sandbox escape** — anything that lets WASM code execute outside its expected scope (we use the standard wasm-bindgen boundary; deviations are reportable).
-3. **Generated harness defaults that are insecure** — if `create-agent-harness` emits a default that lets a harness's users execute attacker-controlled code, that's our bug, not theirs.
+3. **Generated gemini defaults that are insecure** — if `create-agent-gemini` emits a default that lets a gemini's users execute attacker-controlled code, that's our bug, not theirs.
 4. **Host-adapter injection** — anything where adapter-emitted config (TOML, JSON, YAML, sh) can be poisoned by a `HarnessSpec` field. The `tomlEscape`, JSON serialize, and shell quoting paths are the surface.
 5. **Memory-safety bugs in the Rust kernel** — even though we `#![forbid(unsafe_code)]` in the kernel today, allocator/CVE-class issues via deps still count.
 6. **CVE-equivalent issues in our deps** that we don't transitively patch via Renovate within 7 days of upstream disclosure.

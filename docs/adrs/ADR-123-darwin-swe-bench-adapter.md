@@ -2,10 +2,10 @@
 
 **Status**: Accepted (measured) — implements ADR-098 step 2
 **Date**: 2026-06-18
-**Project**: `ruvnet/agent-harness-generator`
-**Related**: ADR-098 (external-benchmark strategy — step 2 = runner adapter), ADR-120/121 (real-code loop), ADR-122 (validation harness, step 1)
+**Project**: `ruvnet/agent-gemini-generator`
+**Related**: ADR-098 (external-benchmark strategy — step 2 = runner adapter), ADR-120/121 (real-code loop), ADR-122 (validation gemini, step 1)
 
-> ADR-098 step 2: "Conform the harness to a standard runner contract (SWE-bench Verified task format) so results are apples-to-apples." This ships the adapter — and, crucially, the **real** SWE-bench "resolved" criterion that ADR-117…121 did not check: a patch counts only if **every `FAIL_TO_PASS` test goes red→green AND every `PASS_TO_PASS` test stays green**.
+> ADR-098 step 2: "Conform the gemini to a standard runner contract (SWE-bench Verified task format) so results are apples-to-apples." This ships the adapter — and, crucially, the **real** SWE-bench "resolved" criterion that ADR-117…121 did not check: a patch counts only if **every `FAIL_TO_PASS` test goes red→green AND every `PASS_TO_PASS` test stays green**.
 
 ## Experiment
 
@@ -16,7 +16,7 @@ A `SweBenchTask`-shaped instance is synthesized from this package (`instance_id`
 3. Applies a candidate patch, re-runs, and computes `resolved ⇔ all FAIL_TO_PASS green ∧ all PASS_TO_PASS stay green`.
 
 Two candidate patches validate the adapter (`bench/experiments/swe-bench-adapter.mjs`):
-- **Arm A — the real harness loop:** real contextBuilder selects → real LLM patches.
+- **Arm A — the real gemini loop:** real contextBuilder selects → real LLM patches.
 - **Arm B — a deterministic test-gaming patch:** type-safe, correct only for ≤2-item inputs but still buggy for >2 — designed to pass *some* target tests but not all.
 
 ## Result (real, 2026-06-18)
@@ -27,7 +27,7 @@ Arm A  real LLM fix:        F2P 4/4   P2P 18/18  → RESOLVED      $0.002–0.00
 Arm B  test-gaming patch:   F2P 1/4   P2P 18/18  → UNRESOLVED
 ```
 
-The real harness loop produces a patch that resolves the instance under the true criterion; the test-gaming patch — which passes one target test — is correctly rejected because **all four** `FAIL_TO_PASS` must pass. The all-must-pass rule has teeth against patches that game a subset of tests.
+The real gemini loop produces a patch that resolves the instance under the true criterion; the test-gaming patch — which passes one target test — is correctly rejected because **all four** `FAIL_TO_PASS` must pass. The all-must-pass rule has teeth against patches that game a subset of tests.
 
 ## Significance
 
@@ -40,8 +40,8 @@ This is the conformance layer ADR-098 step 3 was waiting on. A real external cor
 
 ## Consequences
 
-- ADR-098 roadmap: step 1 (validation harness, ADR-122) ✅ → **step 2 (runner adapter, ADR-123) ✅** → step 3 (external SWE-bench Verified corpus — user-gated: dataset + token budget + `git apply` patch primitive).
-- The harness is now apples-to-apples-conformant and resolved-criterion-correct; step 3 is pure data + budget, no new mechanism.
+- ADR-098 roadmap: step 1 (validation gemini, ADR-122) ✅ → **step 2 (runner adapter, ADR-123) ✅** → step 3 (external SWE-bench Verified corpus — user-gated: dataset + token budget + `git apply` patch primitive).
+- The gemini is now apples-to-apples-conformant and resolved-criterion-correct; step 3 is pure data + budget, no new mechanism.
 
 ## Validation
 

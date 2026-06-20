@@ -41,10 +41,10 @@ All notable changes to this project are documented here. Format follows [Keep a 
   iter 98 (export-config), iter 101 (--wizard):
   - **README day-to-day commands** — new row:
     `Share npm-audit findings for a vuln review (machine-parseable)` →
-    `harness audit <path> --bundle > audit.json`
+    `gemini audit <path> --bundle > audit.json`
   - **`docs/USAGE.md` section 11 (Troubleshooting)** — new row:
     "Want to share npm-audit findings (machine-parseable, for grep /
-    CI / vuln review)" → `harness audit <path> --bundle > audit.json`
+    CI / vuln review)" → `gemini audit <path> --bundle > audit.json`
     with bundle-shape inline (`schema/level/total/counts/offenders/
     failCount/exitCode`) and error-path callout.
   - **`scripts/dev-toolkit.mjs`** — audit subcommand summary updated
@@ -61,7 +61,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ### Added — Iter 102 (2026-06-14)
 
-- **`harness audit --bundle`** — JSON snapshot of the iter-51 audit
+- **`gemini audit --bundle`** — JSON snapshot of the iter-51 audit
   output. Same pattern as iter-90 `diag --bundle` and iter-97
   `export-config`: bundle the full diagnostic state for sharing /
   pasting into a security review without manually grabbing `npm audit
@@ -71,7 +71,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
   {
     "schema": 1,
     "generatedAt": "2026-06-14T…",
-    "harnessDir": "/path/to/harness",
+    "harnessDir": "/path/to/gemini",
     "level": "high",
     "total": 5,
     "counts": { "info": 0, "low": 1, "moderate": 2, "high": 2, "critical": 0 },
@@ -87,11 +87,11 @@ All notable changes to this project are documented here. Format follows [Keep a 
   `no-lockfile`, `unknown-level`, `non-json-audit-output` all return a
   schema-1 JSON with an `error` field so CI scripts gating on
   `failCount` don't crash on a malformed-input case.
-- **Exit code follows audit verdict** — `harness audit --bundle > b.json`;
+- **Exit code follows audit verdict** — `gemini audit --bundle > b.json`;
   `[ $? -eq 0 ]` works the same way it does for the text mode.
 - **Non-bundle (default) text mode unchanged** — existing scripts that
   parse the human text or grep for `PASS:` / `FAIL:` keep working.
-- **`__tests__/harness-audit-bundle.test.ts`** — 4 cases:
+- **`__tests__/gemini-audit-bundle.test.ts`** — 4 cases:
   - no-package-json error path emits parseable JSON
   - no-lockfile error path emits parseable JSON
   - unknown-level error path emits parseable JSON
@@ -109,23 +109,23 @@ All notable changes to this project are documented here. Format follows [Keep a 
   - **`docs/USAGE.md` section 1 (Install)** — 3 entrypoint commands
     listed side-by-side:
     ```
-    npx create-agent-harness my-bot     # arg-driven
-    npx create-agent-harness --wizard   # iter 100 — interactive picker
-    npx create-agent-harness --list     # browse all 19 templates
+    npx create-agent-gemini my-bot     # arg-driven
+    npx create-agent-gemini --wizard   # iter 100 — interactive picker
+    npx create-agent-gemini --list     # browse all 19 templates
     ```
     Plus a callout: "Don't know what to pick? Run `--wizard` …" with
     the 4-question summary + the "next time skip with" hint mention.
   - **README day-to-day commands** — new row:
-    `First scaffold — don't know what to pick?` → `npx create-agent-harness --wizard`
+    `First scaffold — don't know what to pick?` → `npx create-agent-gemini --wizard`
 - **No dev-toolkit / plugin.json updates** — `--wizard` is a flag on
-  `npx create-agent-harness`, not a `harness` subcommand. Per
+  `npx create-agent-gemini`, not a `gemini` subcommand. Per
   ADR-030's triage table, "user-facing CLI flag on a different
   binary" gets README + USAGE only.
 - **No code changes** — docs only.
 
 ### Added — Iter 100 (MILESTONE) (2026-06-14)
 
-- **`npx create-agent-harness --wizard`** — interactive picker for
+- **`npx create-agent-gemini --wizard`** — interactive picker for
   users who don't yet know the 19 vertical IDs or 6 host IDs. iter
   100 is the third "user-facing tool" milestone after iter 50 (SBOM)
   and iter 90 (diag --bundle). 4-question flow: name → template
@@ -144,7 +144,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
     pass `--wizard` see a `exit 2` with the arg-driven equivalent,
     not a hang.
   - **"Next time, skip the wizard with:"** hint prints the equivalent
-    `npx create-agent-harness ...` command so the user learns the
+    `npx create-agent-gemini ...` command so the user learns the
     fast path. `answersToInvocation()` omits defaults (no
     `--template minimal`, no `--host claude-code`) for terse output.
 - **Re-prompt loops** for invalid inputs (bad name, out-of-range
@@ -152,7 +152,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
   in `renderer.ts` so the wizard's verdict matches the scaffolder's.
 - **No-args usage block** updated to advertise `--wizard` + `--list`
   as the two interactive entrypoints.
-- **`__tests__/harness-wizard.test.ts`** — 7 cases:
+- **`__tests__/gemini-wizard.test.ts`** — 7 cases:
   - happy path (numeric name + template + host + description)
   - template can be pasted as id, not just numeric
   - host defaults to `claude-code` on empty Enter
@@ -176,19 +176,19 @@ All notable changes to this project are documented here. Format follows [Keep a 
   catalog has grown 1 → 19 templates, and 4 new ADRs (027-030) shipped.
 - **Section 5 (Test locally)** gained a "Sanity-check before you ship"
   block listing the release-readiness umbrella:
-  - `harness validate` (iter 20 — 6-check umbrella)
-  - `harness diag` (iter 66)
-  - `harness audit` (iter 51)
-  - `harness sbom > sbom.json` (iter 51)
-  - `harness mcp-scan` (iter 55)
+  - `gemini validate` (iter 20 — 6-check umbrella)
+  - `gemini diag` (iter 66)
+  - `gemini audit` (iter 51)
+  - `gemini sbom > sbom.json` (iter 51)
+  - `gemini mcp-scan` (iter 55)
 - **Section 11 (Troubleshooting)** gained 3 new rows:
-  - `harness doctor` reports issues you don't understand → run
-    `harness diag --bundle > bundle.json` and attach to an issue
+  - `gemini doctor` reports issues you don't understand → run
+    `gemini diag --bundle > bundle.json` and attach to an issue
     (the bundle is sanitised; iter 90)
-  - `harness diag` says MAJOR skew → `npm install @metaharness/kernel@<v>`
+  - `gemini diag` says MAJOR skew → `npm install @metaharness/kernel@<v>`
     with ADR-028 link
   - Share MCP/Bash/claims config for a security review →
-    `harness export-config` (iter 97)
+    `gemini export-config` (iter 97)
 - **New section** — "When to use which subcommand" — 16-row table
   mapping user intent (e.g. "Smoke-check a fresh scaffold", "File a
   useful support ticket") → CLI command with iter attribution.
@@ -197,7 +197,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
 - **Stale fixes**:
   - "17 ADRs" → "21 ADRs" (ADR-018 added iter 35; ADR-027 iter 55;
     ADR-028/029/030 iters 79/92/95)
-  - "Check `npx create-agent-harness` (no args)" → "Check
+  - "Check `npx create-agent-gemini` (no args)" → "Check
     `--list`" with current count "19 verticals at iter 96"
 - **No code changes** — pure docs.
 
@@ -207,7 +207,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
   per ADR-030 steps 2 + 3:
   - **README day-to-day commands** — new row:
     `Share MCP + Bash + claims config for a security review` →
-    `harness export-config <path> > config.json`
+    `gemini export-config <path> > config.json`
   - **`scripts/dev-toolkit.mjs`** — `HARNESS_SUBCOMMANDS` gains an
     `export-config` entry (iter 97) with one-line "Emit MCP + claims +
     permissions as single JSON for sharing/auditing (sanitised)"
@@ -230,7 +230,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ### Added — Iter 97 (2026-06-14)
 
-- **`harness export-config` — 16th subcommand**. Real new feature
+- **`gemini export-config` — 16th subcommand**. Real new feature
   that complements iter-90's `diag --bundle`. Where the bundle
   captures *diagnostic state* for triage, export-config captures
   *security-relevant config* for sharing/auditing.
@@ -241,7 +241,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
   - `codexConfig` — `.codex/config.toml` as a string with secret-shaped
     TOML values inline-replaced (`api_key = "<redacted>"`)
   - `manifestMeta` — iter 56/58 meta block
-  - `host` + `hosts` — what this harness targets
+  - `host` + `hosts` — what this gemini targets
 - **Sanitisation regex is broader than iter-90's bundle** —
   `(secret|token|key|password|passphrase)` (case-insensitive, no
   anchor). Where the bundle's `^anchor` matched `secret_token` etc.
@@ -250,18 +250,18 @@ All notable changes to this project are documented here. Format follows [Keep a 
   appears at the end or middle. False positives (a key literally
   named `notakey` redacts) are acceptable for an audit-share artefact:
   cost of over-redaction is low; cost of leaking is high.
-- **Exit code contract**: 0 on success, 2 if `.harness/manifest.json`
+- **Exit code contract**: 0 on success, 2 if `.gemini/manifest.json`
   missing (with FAIL message — same shape as iter 66 diag).
 - **Use case**: a user asks "is my MCP allowlist reasonable?" or "are
-  my Bash permissions too tight?" — they paste `harness export-config`
+  my Bash permissions too tight?" — they paste `gemini export-config`
   output into a security discussion without zipping their whole
-  harness. Reviewers see the security surface, not the agent prompts.
+  gemini. Reviewers see the security surface, not the agent prompts.
 - **Sites updated** (ADR-030 step 2 + 3):
   - `subcommands.ts` dispatcher + help text (15 → 16 subcommands)
   - `completions-cmd.ts` SUBCOMMANDS + zsh `_describe` block
   - `__tests__/cli-flags-completions.test.ts` 15 → 16 in both
     assertions (help text + all-three-shells)
-- **`__tests__/harness-export-config.test.ts`** — 3 cases:
+- **`__tests__/gemini-export-config.test.ts`** — 3 cases:
   - emits parseable JSON for fresh scaffold (claudeSettings + meta
     + hosts all populated)
   - redacts secret-like keys in claude settings (synthetic
@@ -319,7 +319,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
   the next user-facing feature ships with the same discipline.
 - **5 steps documented**:
   1. **Build** — implement + tests pin shape (iter 90)
-  2. **Surface** — README + codex skill + harness help (iter 91)
+  2. **Surface** — README + codex skill + gemini help (iter 91)
   3. **Catalog** — dev-toolkit + plugin.json (iter 91)
   4. **Discover** — contextual "Next:" suggestion on FAIL (iters 93+94)
   5. **Test the propagation** — assert suggestion appears on FAIL AND
@@ -346,8 +346,8 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ### Changed — Iter 94 (2026-06-14)
 
-- **`harness validate` umbrella FAIL message now recommends
-  `harness diag --bundle`** — symmetric with iter 93's doctor fix.
+- **`gemini validate` umbrella FAIL message now recommends
+  `gemini diag --bundle`** — symmetric with iter 93's doctor fix.
   The umbrella aggregates 6 checks (doctor + verify + path-guard +
   mcp + secrets + diag); any of them failing should surface the
   bundle as the next user action, not just the doctor sub-check.
@@ -356,15 +356,15 @@ All notable changes to this project are documented here. Format follows [Keep a 
   Result: N checks FAILED — fix before publish
 
   Next: capture the full diagnostic state for a support ticket:
-    harness diag /path/to/harness --bundle > bundle.json
+    gemini diag /path/to/gemini --bundle > bundle.json
   (then attach bundle.json to a GitHub issue at
-   https://github.com/ruvnet/agent-harness-generator/issues — the
+   https://github.com/ruvnet/agent-gemini-generator/issues — the
    bundle is sanitised; secret_/token_/key_/password_ fields are redacted)
   ```
 - **HEALTHY output is unchanged** — the bundle suggestion would be
   noise on a successful release-readiness check. iter-94 pins both
   paths in the test.
-- **`packages/create-agent-harness/__tests__/validate.test.ts`**
+- **`packages/create-agent-gemini/__tests__/validate.test.ts`**
   8 → **10** cases (+2):
   - umbrella FAIL message recommends diag --bundle (iter 94) — pins
     Next: block + bundle command + URL + redaction reassurance
@@ -377,19 +377,19 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ### Changed — Iter 93 (2026-06-14)
 
-- **`harness doctor` failure message now recommends
-  `harness diag --bundle`**. Closes the discovery loop opened by
+- **`gemini doctor` failure message now recommends
+  `gemini diag --bundle`**. Closes the discovery loop opened by
   iter 90: when doctor finds problems, the most common user next
   action is "what do I report?" — iter 93 points them straight at
   the iter-90 bundle.
 - **New "Next:" block** on FAIL only (HEALTHY output unchanged):
   ```
-  Result: N issues (/path/to/harness)
+  Result: N issues (/path/to/gemini)
 
   Next: capture the full diagnostic state for a support ticket:
-    harness diag /path/to/harness --bundle > bundle.json
+    gemini diag /path/to/gemini --bundle > bundle.json
   (then attach bundle.json to a GitHub issue at
-   https://github.com/ruvnet/agent-harness-generator/issues — the
+   https://github.com/ruvnet/agent-gemini-generator/issues — the
    bundle is sanitised; secret_/token_/key_/password_ fields are redacted)
   ```
 - **Sanitisation reassurance is load-bearing** — users hitting their
@@ -442,12 +442,12 @@ All notable changes to this project are documented here. Format follows [Keep a 
   vertical:education:
   - **README day-to-day commands table** — new row:
     `File a support ticket — bundle everything the maintainer needs`
-    → `harness diag <path> --bundle > bundle.json`
-  - **`.codex/skills/diag-harness/README.md`** — Equivalent CLI block
+    → `gemini diag <path> --bundle > bundle.json`
+  - **`.codex/skills/diag-gemini/README.md`** — Equivalent CLI block
     gains `--bundle` line + a one-paragraph callout explaining the
     sanitisation invariant (`secret|token|key|password|api_key` keys
     redacted so the bundle is safe for public GitHub issues)
-  - **`.claude-plugin/plugin.json`** — `diag-harness` command's
+  - **`.claude-plugin/plugin.json`** — `diag-gemini` command's
     `description` updated to mention `--bundle` alongside `--json`
   - **`scripts/dev-toolkit.mjs`** — diag subcommand summary updated
     to flag both `--json` (CI gating) and `--bundle` (support tickets)
@@ -461,27 +461,27 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ### Added — Iter 90 (MILESTONE) (2026-06-14)
 
-- **`harness diag --bundle`** — real new user-facing feature. One
+- **`gemini diag --bundle`** — real new user-facing feature. One
   command produces all the diagnostic context users need to file a
   useful issue. Pastes cleanly into a GitHub issue; maintainers get
   every load-bearing fact in one block.
 - **Bundle contents** (`SupportBundle` interface):
   - `diag` — full DiagReport with `exitCode` (verdict + kernel + generator)
-  - `harness.packageName / packageVersion` — what was scaffolded
-  - `harness.rufloDeps` — only `@metaharness/*` + `create-agent-harness` entries
-    (no third-party noise that's irrelevant to the harness's own state)
+  - `gemini.packageName / packageVersion` — what was scaffolded
+  - `gemini.rufloDeps` — only `@metaharness/*` + `create-agent-gemini` entries
+    (no third-party noise that's irrelevant to the gemini's own state)
   - `manifest.present` + `manifest.content` — the full manifest, but
     **sanitised**: any object key matching `/^(secret|token|key|password|api[-_]?key)/i`
     is replaced with `"<redacted>"` so the bundle is safe to paste
-  - `harnessFiles` — `.harness/*` enumeration (proves which lifecycle
+  - `harnessFiles` — `.gemini/*` enumeration (proves which lifecycle
     steps have run: `manifest.json` only → freshly scaffolded;
     `+ witness.json` → signed; `+ federation.json` → federated)
   - `env.nodeVersion / platform / arch` — cross-OS bug reproducer
 - **Exit code follows diag verdict** — so CI scripts can do
-  `harness diag --bundle > bundle.json` and gate on `$?`. Bundle is
+  `gemini diag --bundle > bundle.json` and gate on `$?`. Bundle is
   emitted even on exit 2 (no manifest) so the user can see "you ran
   this in the wrong directory" structurally.
-- **`__tests__/harness-diag.test.ts`** 20 → **23** (+3):
+- **`__tests__/gemini-diag.test.ts`** 20 → **23** (+3):
   - emits a complete SupportBundle JSON for a fresh scaffold (all
     fields populated, including the iter-90 readdirSync ESM fix)
   - sanitises secret-like keys in the manifest (synthetic
@@ -588,9 +588,9 @@ All notable changes to this project are documented here. Format follows [Keep a 
 - **`scripts/healthcheck.mjs catalogCount` — new 8th check** that
   closes the cross-language assertion drift iter 85 documented. The
   template count is asserted in THREE places that must agree:
-  1. `packages/create-agent-harness/templates/catalog.json` →
+  1. `packages/create-agent-gemini/templates/catalog.json` →
      `.templates.length`
-  2. `packages/create-agent-harness/__tests__/generated-templates.test.ts`
+  2. `packages/create-agent-gemini/__tests__/generated-templates.test.ts`
      → `templates.length).toBe(N)` and `loaded.length).toBe(N)`
   3. `crates/template-catalog/src/lib.rs` →
      `assert_eq!(c.templates.len(), N, "expected N templates")`
@@ -672,7 +672,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
 ### Added — Iter 83 (2026-06-14)
 
 - **`dev-toolkit.mjs` now lists the 4 runnable example demos**. iter 55
-  shipped the orientation map listing scripts/, harness subcommands,
+  shipped the orientation map listing scripts/, gemini subcommands,
   entry points, CI jobs — but the runnable demos in `examples/` were
   invisible. New contributors running `node scripts/dev-toolkit.mjs`
   for orientation couldn't discover the 4 single-script demos that
@@ -680,7 +680,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
 - **New section** in default text output:
   ```
   ## Runnable example demos (examples/) — 4 listed
-    quickstart  (iter 32, ~50ms ) — Scaffold minimal harness → validate
+    quickstart  (iter 32, ~50ms ) — Scaffold minimal gemini → validate
       $ node examples/quickstart/quickstart.mjs
     federation  (iter 40, ~20ms ) — Two-instance federation handshake demo
       $ node examples/federation/federation.mjs
@@ -711,7 +711,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
   1. scaffold `my-tutor` from `vertical:education` (host selectable)
   2. surface the 4 agents + 2 commands + 2 skills the iter-80
      catalog promised
-  3. run `harness validate --skip-gcp` and assert HEALTHY
+  3. run `gemini validate --skip-gcp` and assert HEALTHY
   Exits non-zero if any of the 4 expected agents (tutor / explainer /
   quiz-master / grader) is missing, OR validate doesn't HEALTHY.
 - **`examples/education/README.md`** — how to run + sample output +
@@ -737,7 +737,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
 - **README templates table surfaces `vertical:education`** with one-line
   pedagogy summary. The new vertical shipped in iter 80 needed a
   README signal so users browsing the README catalog see it without
-  having to run `npx create-agent-harness --list`.
+  having to run `npx create-agent-gemini --list`.
 - **Heading bumped 16 → 17 verticals**.
 - **Per-template categorisation**: `vertical:education` sits in the
   "Knowledge" row alongside `vertical:research` and `vertical:ruview` —
@@ -751,9 +751,9 @@ All notable changes to this project are documented here. Format follows [Keep a 
   surface for the first time since iter 6's vertical:research (60+ iters
   ago). The recent iter run has been infrastructure (CI, security,
   diag, ADR); iter 80 is the milestone iter that ships a usable
-  vertical-specific harness end-users can scaffold today:
+  vertical-specific gemini end-users can scaffold today:
   ```
-  npx create-agent-harness my-tutor --template vertical:education --host claude-code
+  npx create-agent-gemini my-tutor --template vertical:education --host claude-code
   ```
 - **Four bespoke agents** with grade-aware system prompts:
   - **Tutor** (sonnet) — reads the learner's mastery map, picks the
@@ -791,7 +791,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
   .claude/skills/teach-next/SKILL.md
   src/agents/{tutor.ts, explainer.ts, quiz-master.ts, grader.ts}
   ```
-- **Tests** — `packages/create-agent-harness/__tests__/generated-templates.test.ts`
+- **Tests** — `packages/create-agent-gemini/__tests__/generated-templates.test.ts`
   16 → 17 expected count + new pin for `vertical:education` in the
   round-trip output.
 - TS suite: **568/568** (count unchanged; the existing 2 tests were
@@ -800,7 +800,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
 ### Added — Iter 79 (2026-06-14)
 
 - **ADR-028 — Skew Detection and Liveness — One Probe, Many Surfaces**.
-  Iters 66-78 built a complete skew + liveness fabric (`harness diag`,
+  Iters 66-78 built a complete skew + liveness fabric (`gemini diag`,
   `--probe-pages`, validate umbrella chain, release.mjs gate,
   pages.yml verify) without an ADR explaining the design rationale.
   iter 79 captures it before the knowledge fragments into 13
@@ -884,7 +884,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ### Added — Iter 76 (2026-06-14)
 
-- **`harness validate` umbrella now chains `diag` as a 6th
+- **`gemini validate` umbrella now chains `diag` as a 6th
   informational check** — closes the "iter 66 diag exists but
   release-prep doesn't surface kernel state" gap. The umbrella verdict
   (HEALTHY / FAILED) is **unchanged** for any kernel-skew scenario —
@@ -894,7 +894,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
   (don't block the umbrella) while displaying `PASS` / `WARN` / `SKIP`
   in the per-line output. Default code-based mapping unchanged.
 - **`runDiag()` returns three states**:
-  - `SKIP` — no `.harness/manifest.json`, or manifest is pre-iter-58
+  - `SKIP` — no `.gemini/manifest.json`, or manifest is pre-iter-58
     (no `kernel_version`), or `@metaharness/kernel` not installed locally
   - `PASS` — `match` or `patch-diff` between manifest + local kernel
   - `WARN` — `minor-diff` / `major-diff` / `unparseable`
@@ -909,7 +909,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
   Result: HEALTHY (release-ready)
   ```
-- **`packages/create-agent-harness/__tests__/validate.test.ts`**
+- **`packages/create-agent-gemini/__tests__/validate.test.ts`**
   7 → 8 cases — pins `SKIP diag — manifest pre-iter-58` on a
   hand-rolled manifest with no meta block, AND that the umbrella
   verdict stays HEALTHY despite the SKIP.
@@ -920,16 +920,16 @@ All notable changes to this project are documented here. Format follows [Keep a 
 - **README day-to-day commands table refreshed** — was frozen at iter 62.
   Five new rows added:
   - `Is the deployed Studio alive?` → `healthcheck --probe-pages` (iter 72)
-  - `Is THIS local kernel compatible with this harness?` → `harness diag` (iter 66)
-  - `Same, for a CI script` → `harness diag --json` (iter 73)
+  - `Is THIS local kernel compatible with this gemini?` → `gemini diag` (iter 66)
+  - `Same, for a CI script` → `gemini diag --json` (iter 73)
   - `Preview the v0.1.0 GH release body` → `release-notes.mjs --version=0.1.0` (iter 36)
   - `Same, tweet-length summary` → `release-notes.mjs --summary` (iter 74)
 - **Tests badge** refreshed 529 → **563** passing.
 - **Status table** test-suite row 529/529 → **563/563** and 64 → 66
   test files.
-- **New row** for "15 `harness` subcommands" with the full inline list,
+- **New row** for "15 `gemini` subcommands" with the full inline list,
   bolding `diag` as the freshly-shipped one (ADR-027).
-- The `create-agent-harness` CLI row now points down to that subcommand
+- The `create-agent-gemini` CLI row now points down to that subcommand
   row rather than re-listing 4 of the 15 by hand.
 
 ### Added — Iter 74 (2026-06-14)
@@ -947,14 +947,14 @@ All notable changes to this project are documented here. Format follows [Keep a 
   node scripts/release-notes.mjs --version=0.1.0 \
     --from-iter=66 --to-iter=73 --summary
 
-  - **Iter 66** — `harness diag` — 15th subcommand, the ADR-027 diagnostic UX loop
+  - **Iter 66** — `gemini diag` — 15th subcommand, the ADR-027 diagnostic UX loop
   - **Iter 67** — Shell completions catch up with the dispatcher
-  - **Iter 68** — `harness diag` chained into the iter-52 e2e lifecycle
+  - **Iter 68** — `gemini diag` chained into the iter-52 e2e lifecycle
   - **Iter 69** — `scripts/dev-toolkit.mjs` currency
-  - **Iter 70** — 7th Codex skill — `diag-harness`
-  - **Iter 71** — `harness diag` now also surfaces generator-version skew
+  - **Iter 70** — 7th Codex skill — `diag-gemini`
+  - **Iter 71** — `gemini diag` now also surfaces generator-version skew
   - **Iter 72** — `scripts/healthcheck.mjs --probe-pages`
-  - **Iter 73** — `harness diag --json`
+  - **Iter 73** — `gemini diag --json`
   ```
 - **`__tests__/release-notes.test.ts`** 9 → **15** (+6):
   - shows total count + per-kind breakdown
@@ -967,15 +967,15 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ### Added — Iter 73 (2026-06-14)
 
-- **`harness diag --json`** — machine-readable output for CI scripts
+- **`gemini diag --json`** — machine-readable output for CI scripts
   that want to gate on the structured verdict rather than parse the
   human text.
 - **One source of truth for exit codes** — `formatDiagReportJson`
   delegates to `formatDiagReport` for the verdict→exit-code mapping
   so both surfaces stay in lockstep forever. The JSON output appends
   an `exitCode` field for callers that only have the JSON in hand.
-- **Position-independent flag** — `harness diag --json ./path` and
-  `harness diag ./path --json` produce identical output.
+- **Position-independent flag** — `gemini diag --json ./path` and
+  `gemini diag ./path --json` produce identical output.
 - **Sample output**:
   ```json
   {
@@ -990,7 +990,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
     "exitCode": 0
   }
   ```
-- **`__tests__/harness-diag.test.ts`** 17 → **20** (+3):
+- **`__tests__/gemini-diag.test.ts`** 17 → **20** (+3):
   - emits parseable JSON with the full DiagReport + exitCode
   - position-independent flag (both orderings produce identical output)
   - missing manifest emits JSON with `exitCode: 2`
@@ -999,12 +999,12 @@ All notable changes to this project are documented here. Format follows [Keep a 
 ### Added — Iter 72 (2026-06-14)
 
 - **`scripts/healthcheck.mjs --probe-pages`** — opt-in HTTP probe of
-  the live Studio at <https://ruvnet.github.io/agent-harness-generator/>.
+  the live Studio at <https://ruvnet.github.io/agent-gemini-generator/>.
   iter-42 healthcheck was deliberately offline (file-system only); the
   Pages site has become a primary distribution surface so the daily
   driver should know how to verify it's alive.
 - **Two-stage probe** (catches more than "is the index 200?"):
-  1. Fetch the index HTML, assert `200` + contains the "Agent Harness
+  1. Fetch the index HTML, assert `200` + contains the "Agent Gemini
      Generator" title
   2. Parse out the Vite bundle reference (`<script src="…/assets/index-<hash>.js">`)
      and HEAD-check it — proves the deploy isn't a 200-but-empty index
@@ -1015,7 +1015,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
   live-site verification one flag away.
 - New live output with `--probe-pages`:
   ```
-  PASS pages       https://ruvnet.github.io/agent-harness-generator/ OK + Vite bundle 200
+  PASS pages       https://ruvnet.github.io/agent-gemini-generator/ OK + Vite bundle 200
   ```
 - `__tests__/healthcheck.test.ts` 7 → 9 cases (+2):
   - pages check is SKIP by default (no network)
@@ -1026,15 +1026,15 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ### Added — Iter 71 (2026-06-14)
 
-- **`harness diag` now also surfaces generator-version skew.** iter 66
+- **`gemini diag` now also surfaces generator-version skew.** iter 66
   reported kernel skew only. The manifest has always recorded
-  `generator` (the create-agent-harness version at scaffold time);
+  `generator` (the create-agent-gemini version at scaffold time);
   iter 71 makes that visible alongside the kernel block.
 - **Implementation in `diag.ts`**:
   - `DiagReport` gained `manifestGeneratorVersion`, `localGeneratorVersion`,
     `generatorVerdict`
   - new `resolveLocalGeneratorVersion()` reads the running
-    create-agent-harness's own `package.json` (workspace + installed
+    create-agent-gemini's own `package.json` (workspace + installed
     fallback)
   - `buildDiagReport()` reads `m.generator` directly (top-level
     manifest field, present since iter 4) and runs the same
@@ -1043,11 +1043,11 @@ All notable changes to this project are documented here. Format follows [Keep a 
     `installed generator:`) and a per-verdict generator-skew tag:
     `PASS` (match) / `INFO` (patch / minor / unparseable) / `WARN`
     (major). On MAJOR generator skew the WARN says "re-run
-    `harness upgrade` to preview drift".
+    `gemini upgrade` to preview drift".
 - **Generator skew is INFORMATIONAL — never changes the exit code.**
-  Templates evolve, but the generated harness is self-contained;
+  Templates evolve, but the generated gemini is self-contained;
   generator skew doesn't break anything, it just tells the user
-  what `harness upgrade` would surface.
+  what `gemini upgrade` would surface.
 - **CLI smoke output**:
   ```
   surface:              cli
@@ -1059,7 +1059,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
   PASS kernel versions match exactly
   PASS generator versions match exactly
   ```
-- **Tests** — `harness-diag.test.ts` 14 → 17 (+3):
+- **Tests** — `gemini-diag.test.ts` 14 → 17 (+3):
   - `formatDiagReport surfaces a manifest generator line even on match`
   - `generator-skew is INFORMATIONAL — never changes exit code`
   - end-to-end fresh scaffold shows both PASS lines
@@ -1067,26 +1067,26 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ### Added — Iter 70 (2026-06-14)
 
-- **7th Codex skill — `diag-harness`** wrapping the iter-66 `harness
+- **7th Codex skill — `diag-gemini`** wrapping the iter-66 `gemini
   diag` subcommand. Closes the "every user-facing subcommand has a
   matching codex skill" parity:
-  - `create-harness`, `publish-harness`, `validate-harness`,
-    `harness-secrets` (iter 22)
+  - `create-gemini`, `publish-gemini`, `validate-gemini`,
+    `gemini-secrets` (iter 22)
   - `verify-witness` (iter 28)
-  - `upgrade-harness` (iter 49)
-  - `diag-harness` (iter 70) ← new
-- **`.codex/skills/diag-harness/skill.toml`** — name, dispatch via
-  the `agent-harness-generator` MCP tool `diag_harness`, single `path`
+  - `upgrade-gemini` (iter 49)
+  - `diag-gemini` (iter 70) ← new
+- **`.codex/skills/diag-gemini/skill.toml`** — name, dispatch via
+  the `agent-gemini-generator` MCP tool `diag_harness`, single `path`
   arg defaulting to cwd, catalog tags include `ADR-027`.
-- **`.codex/skills/diag-harness/README.md`** — exit code table per
+- **`.codex/skills/diag-gemini/README.md`** — exit code table per
   verdict, sample output, lifecycle-position diagram, "when to run"
-  list (clone someone else's harness, post-kernel-bump, cryptic doctor
+  list (clone someone else's gemini, post-kernel-bump, cryptic doctor
   failures, fail-fast CI).
 - **`.claude-plugin/plugin.json`** updated:
-  - `skills` array grew 6 → 7 (`diag-harness` appended)
-  - `commands` array gained a `diag-harness` entry with description
+  - `skills` array grew 6 → 7 (`diag-gemini` appended)
+  - `commands` array gained a `diag-gemini` entry with description
 - **`__tests__/codex-skills.test.ts`** new case (7 → 8 tests): "all 7
-  codex skills are present (iter 70: + diag-harness)" — pinned with
+  codex skills are present (iter 70: + diag-gemini)" — pinned with
   per-skill iter attribution so removing one is visible in code review.
 - **`scripts/marketplace-entry.mjs`** auto-picks up `plugin.json`'s
   `skills` array, so the IPFS marketplace entry generator now ships
@@ -1097,9 +1097,9 @@ All notable changes to this project are documented here. Format follows [Keep a 
 - **`scripts/dev-toolkit.mjs` currency** — the iter-55 contributor
   orientation map was frozen at 12 subcommands. Added the 3 that
   landed since:
-  - `mcp-scan` (PR #1 / iter 55) — Security-scan the harness MCP
+  - `mcp-scan` (PR #1 / iter 55) — Security-scan the gemini MCP
     surface (policy + perms + deps)
-  - `analyze-repo` (PR #1 / iter 55) — Recommend a harness from a
+  - `analyze-repo` (PR #1 / iter 55) — Recommend a gemini from a
     local repo (`--embed` for ruvllm)
   - `diag` (iter 66) — Kernel-version skew check (ADR-027 diagnostic)
 - `node scripts/dev-toolkit.mjs` now reports `15 total — 15 listed`
@@ -1114,11 +1114,11 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ### Added — Iter 68 (2026-06-14)
 
-- **`harness diag` chained into the iter-52 e2e lifecycle test** as
+- **`gemini diag` chained into the iter-52 e2e lifecycle test** as
   the 11th subcommand step. Before iter 68 the lifecycle pinned that
   10 subcommands (doctor / verify / sbom / audit / upgrade / publish /
   federate / etc.) all worked end-to-end on a single scaffolded
-  harness — but iter 66's diag was added after iter 52 and was never
+  gemini — but iter 66's diag was added after iter 52 and was never
   chained in. iter 68 closes that gap.
 - The new step asserts:
   - `diagCmd` exits 0 on a fresh scaffold (matches manifest +
@@ -1137,7 +1137,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
   `bash`, `zsh`, and `fish` completion scripts were missing 5
   subcommands the dispatcher had been honouring for weeks:
   - `sbom` + `audit` (iter 51) — slipped past the iter-48 completions
-    when the per-harness security subcommands landed
+    when the per-gemini security subcommands landed
   - `mcp-scan` + `analyze-repo` (PR #1 / iter 55) — slipped past when
     the Studio web-UI tree merged
   - `diag` (iter 66) — net-new but the same gap class
@@ -1148,7 +1148,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
     zsh `_describe` format wants `'name:description'` tuples) — 5
     new entries added with one-line descriptions
 - **`__tests__/cli-flags-completions.test.ts`** updated:
-  - the `harness help` assertion lists all 15 subcommands (was 10)
+  - the `gemini help` assertion lists all 15 subcommands (was 10)
   - the all-three-shells completion assertion lists 14 (was 9)
   - guards against another silent regression
 - TS suite: **549/549** locally; the test grew teeth without growing
@@ -1162,16 +1162,16 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ### Added — Iter 66 (2026-06-14)
 
-- **`harness diag` — 15th subcommand, the ADR-027 diagnostic UX loop**.
+- **`gemini diag` — 15th subcommand, the ADR-027 diagnostic UX loop**.
   iter 56 + iter 58 wrote `manifest.meta.surface` and
   `manifest.meta.kernel_version`; iter 66 makes them *actionable*
-  from the CLI for an end user who downloaded a harness and wants to
+  from the CLI for an end user who downloaded a gemini and wants to
   know if their local kernel install is compatible.
-- **`packages/create-agent-harness/src/diag.ts`** — new module:
+- **`packages/create-agent-gemini/src/diag.ts`** — new module:
   - `skewVerdict(manifestVer, localVer)` — pure semver compare
     → `match` / `patch-diff` / `minor-diff` / `major-diff` / `unparseable`
   - `resolveLocalKernelVersion(harnessDir)` — uses `createRequire`
-    rooted at the harness's own `package.json` so it follows real Node
+    rooted at the gemini's own `package.json` so it follows real Node
     resolution; falls back to the workspace kernel when running
     uninstalled in the monorepo
   - `buildDiagReport(dir)` + `formatDiagReport(report)` — splits data
@@ -1181,19 +1181,19 @@ All notable changes to this project are documented here. Format follows [Keep a 
   1 on minor/major (action needed), 2 on no manifest at path.
 - **CLI smoke (end-to-end against a real scaffold)**:
   ```
-  harness diag /tmp/some-harness
+  gemini diag /tmp/some-gemini
     surface:              cli
     manifest kernel:      0.1.0
     installed kernel:     0.1.0
     PASS kernel versions match exactly
   ```
-- **`__tests__/harness-diag.test.ts`** — 14 cases:
+- **`__tests__/gemini-diag.test.ts`** — 14 cases:
   - `skewVerdict` (6) — match / patch / minor / major / unparseable / prerelease
   - `formatDiagReport` (5) — exit codes per verdict + actionable line content
   - `diagCmd` e2e (3) — fresh scaffold → PASS, no manifest → exit 2,
     synthesized skew manifest → exit 1
 - TS suite: **549/549** (was 535).
-- `harness help` updated to list the new subcommand.
+- `gemini help` updated to list the new subcommand.
 
 ### Added — Iter 65 (2026-06-14)
 
@@ -1264,16 +1264,16 @@ All notable changes to this project are documented here. Format follows [Keep a 
 ### Changed — Iter 62 (2026-06-14)
 
 - **README.md rewritten end-user-first** — the previous version led with
-  "meta-harness" architecture which is what *contributors* want to read.
+  "meta-gemini" architecture which is what *contributors* want to read.
   End users want "what can I make in 30 seconds?". New top:
   - Live Studio URL prominent in the badge row
   - "⚡ Try it in 30 seconds" callout at the very top with browser +
     `npx` paths side by side
   - Big linkable screenshot of the live Studio under the callout
-  - Architecture / meta-harness sections moved BELOW the try-it path
+  - Architecture / meta-gemini sections moved BELOW the try-it path
 - Status table refreshed:
   - Tests: 412 → **529** (was stale, behind by ~5 iters)
-  - 5 Codex skills → 6 (upgrade-harness from iter 49 added)
+  - 5 Codex skills → 6 (upgrade-gemini from iter 49 added)
   - 3 new shipped rows: Studio (live Pages URL), perf-regression gate,
     SPDX SBOM emitter
 - `docs/web-ui/screenshot-desktop.png` (417 KB, ships with the repo)
@@ -1350,14 +1350,14 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 - **`manifest.meta.kernel_version` populated at scaffold time** —
   iter 56 added the field; iter 58 makes it load-bearing. New
-  `resolveKernelVersion()` helper in `packages/create-agent-harness/src/index.ts`
+  `resolveKernelVersion()` helper in `packages/create-agent-gemini/src/index.ts`
   reads `@metaharness/kernel`'s package.json (3 lookup paths: workspace,
   installed sibling, top-level node_modules) and stamps the version
   into every scaffolded manifest. Never throws — a broken kernel
   install soft-passes to `kernel_version: undefined` (the doctor
   WARN path already handles that).
 - **`__tests__/manifest-kernel-version.test.ts`** (2 cases) —
-  scaffold a real harness against a tmpdir, read the manifest back,
+  scaffold a real gemini against a tmpdir, read the manifest back,
   assert `meta.surface === 'cli'` and `meta.kernel_version` matches
   the resolved kernel version, plus a semver-shape sanity check.
 - TS suite: **524/524** (up from 522).
@@ -1387,7 +1387,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
   CLI vs web-UI parity test (ADR-027) has a load-bearing diagnostic
   field for skew. Default surface is `'cli'`; web-UI's renderer port
   sets `'web-ui'`.
-- **`harness doctor` reports the surface** — PASS line when present,
+- **`gemini doctor` reports the surface** — PASS line when present,
   WARN line when missing (graceful for pre-iter-56 manifests).
 - Merged cleanly with the PR #1 additions to `subcommands.ts`
   (`mcpScanCmd` + `analyzeRepoCmd`).
@@ -1397,12 +1397,12 @@ All notable changes to this project are documented here. Format follows [Keep a 
 - **`scripts/dev-toolkit.mjs`** — single-command repo orientation map.
   Lists the 6 entry-point scripts (healthcheck / preflight / release /
   sbom / audit-deps / bench-baseline), the 18 `scripts/*.mjs` helpers,
-  the 12 `harness` subcommands, and the 6 CI matrix job groups.
+  the 12 `gemini` subcommands, and the 6 CI matrix job groups.
   Modes: default text, `--json`, `--filter=<topic>`, `--check-health`.
   Designed for new contributors who shouldn't have to spelunk 50+
   CHANGELOG iter entries to find the right tool for a task.
 - **`__tests__/dev-toolkit.test.ts`** (8 cases) — default exits 0 with
-  4 sections, lists every harness subcommand, every entry point,
+  4 sections, lists every gemini subcommand, every entry point,
   `--json` is parseable, `--filter` narrows correctly, `--check-health`
   verifies, every listed script exists on disk.
 - **`CONTRIBUTING.md`** refreshed with the "Orientation map" section
@@ -1416,11 +1416,11 @@ All notable changes to this project are documented here. Format follows [Keep a 
   tag-driven vs Pages push-driven), and the 6 required tests.
 - **PR #1 merge** — combined the web-UI Studio (188 files, +15977 /
   -23) into main: `apps/web-ui/` (Vite + React + TS + Tailwind),
-  `crates/template-catalog/`, `harness mcp-scan` + `analyze-repo`
+  `crates/template-catalog/`, `gemini mcp-scan` + `analyze-repo`
   subcommands, 7 new ADRs (020-026), gated Pages workflow. Test
   suite grew 486 → 522 cases on the merged tree.
 - **`examples/host-tour/`** — single script scaffolds and validates
-  one harness for each of all 6 hosts (claude-code, codex, pi-dev,
+  one gemini for each of all 6 hosts (claude-code, codex, pi-dev,
   hermes, openclaw, rvm), prints a markdown summary table + per-host
   file tree. 6/6 HEALTHY in ~190ms; non-zero exit if any host fails.
   Demonstrates the multi-host parity story (iter 2/4/11/12) end-to-end.
@@ -1479,8 +1479,8 @@ All notable changes to this project are documented here. Format follows [Keep a 
 ### Added — Iter 52 (2026-06-13)
 
 - **`__tests__/e2e-lifecycle.test.ts`** — strongest cross-iter
-  regression net we have. Scaffolds ONE harness and runs every
-  `harness` subcommand against it in a single chain:
+  regression net we have. Scaffolds ONE gemini and runs every
+  `gemini` subcommand against it in a single chain:
   1. `scaffold()` (iter 4) → produces files + manifest
   2. `doctor()` (iter 8) → structural sanity
   3. `validate()` (iter 20) → 5-check umbrella (--skip-gcp)
@@ -1496,35 +1496,35 @@ All notable changes to this project are documented here. Format follows [Keep a 
   openclaw / rvm) — catches host-specific regressions in the chain.
 - If ANY subcommand breaks the contract, this test fires before
   publish. The chain mirrors what a real user does between
-  `create-agent-harness <name>` and `harness publish --confirm`.
+  `create-agent-gemini <name>` and `gemini publish --confirm`.
 - TS suite: **467/467** (up from 465).
 
 ### Added — Iter 51 (2026-06-13)
 
-- **2 new `harness` subcommands** brining the binary to **12 total**,
-  surfacing the iter-38 + iter-50 security work at the per-harness layer:
-  - **`harness sbom [path] [--out=<file>] [--include-dev] [--validate-only]`**
-    — emits SPDX-2.3 SBOM for the harness at `<path>`. Reads
+- **2 new `gemini` subcommands** brining the binary to **12 total**,
+  surfacing the iter-38 + iter-50 security work at the per-gemini layer:
+  - **`gemini sbom [path] [--out=<file>] [--include-dev] [--validate-only]`**
+    — emits SPDX-2.3 SBOM for the gemini at `<path>`. Reads
     `package-lock.json` when present (precise versions + integrity);
     falls back to `package.json dependencies` (declared ranges) with
     caveat. Prints JSON to stdout or writes to `--out`.
-  - **`harness audit [path] [--level=high|critical|moderate|low|info]
+  - **`gemini audit [path] [--level=high|critical|moderate|low|info]
     [--include-dev]`** — wraps `npm audit --json` against the
-    harness's lockfile and reports structured per-severity counts +
+    gemini's lockfile and reports structured per-severity counts +
     advisory IDs. Exits 1 on advisories ≥ level. Requires
     `package-lock.json` (CLI prompts for `npm install --package-lock-only`
     if missing).
-- **`harness completions` updated** to include `sbom` + `audit` in all
+- **`gemini completions` updated** to include `sbom` + `audit` in all
   3 shells (bash/zsh/fish) — the cross-shell parity test catches the
   regression class where a new subcommand ships but the completions
   forget to update.
-- **`__tests__/harness-sbom-audit.test.ts`** (8 cases):
+- **`__tests__/gemini-sbom-audit.test.ts`** (8 cases):
   - `sbom`: no package.json (fail), package-lock present (use it),
     no lockfile (fall back to manifest), `--out=` writes file with
     valid SPDX-2.3 shape
   - `audit`: no package.json (fail), no lockfile (prompts), unknown
     `--level=` (exit 2), tiny lockfile runs cleanly (PASS or no-output)
-- Full harness CLI surface: **12 subcommands** (sign / verify / doctor /
+- Full gemini CLI surface: **12 subcommands** (sign / verify / doctor /
   federate / secrets / validate / mcp / publish / upgrade / completions
   / **sbom** / **audit**) + 4 standard CLI flags.
 - TS suite: **465/465** (up from 457).
@@ -1567,9 +1567,9 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ### Added — Iter 49 (2026-06-13)
 
-- **6th Codex skill: `upgrade-harness`** — wraps the iter-47 `harness
-  upgrade` CLI command. Mirrors the pattern of iter-22 (validate-harness,
-  harness-secrets) and iter-28 (verify-witness):
+- **6th Codex skill: `upgrade-gemini`** — wraps the iter-47 `gemini
+  upgrade` CLI command. Mirrors the pattern of iter-22 (validate-gemini,
+  gemini-secrets) and iter-28 (verify-witness):
   - args: `path` (default `.`), `apply` (default false; choices
     true/false), `conflict` (default inline; choices inline/rej)
   - dispatch: `mcp_tool` against the `upgrade_harness` MCP tool
@@ -1582,67 +1582,67 @@ All notable changes to this project are documented here. Format follows [Keep a 
 - **Marketplace entry regenerated**: now reports `6 skills, 6
   commands` from the live plugin.json.
 - Codex skill catalog: **create / publish / validate / secrets /
-  verify-witness / upgrade-harness** — 6 surfaces (was 5).
+  verify-witness / upgrade-gemini** — 6 surfaces (was 5).
 - All 20 schema tests still pass (`codex-skills.test.ts` +
   `claude-marketplace-plugin.test.ts` + `marketplace-entry.test.ts`):
   no orphan skill, no orphan plugin entry, no shape drift.
 
 ### Added — Iter 48 (2026-06-13)
 
-- **CLI conventional flags on the `harness` binary**:
-  - `harness --help` and `harness -h` — aliases for `harness help`
-  - `harness --version` and `harness -v` — prints `harness <version>`
+- **CLI conventional flags on the `gemini` binary**:
+  - `gemini --help` and `gemini -h` — aliases for `gemini help`
+  - `gemini --version` and `gemini -v` — prints `gemini <version>`
     and exits
   Standard CLI conventions (gh, npm, cargo etc.) — users coming from
   any other CLI tool now get the expected behaviour without RTFM.
-- **`harness completions <bash|zsh|fish>` subcommand (10th)** —
+- **`gemini completions <bash|zsh|fish>` subcommand (10th)** —
   emits shell completion scripts for the three major shells. Each
   knows the 9 top-level subcommands plus the sub-subcommand sets
   (secrets check/fetch/validate-token, mcp ls/invoke, federate
   init/add/remove/list/status, completions bash/zsh/fish). Users
   source the output:
   ```bash
-  harness completions bash >> ~/.bash_completion
-  harness completions zsh  >  ~/.zsh/_harness
-  harness completions fish >  ~/.config/fish/completions/harness.fish
+  gemini completions bash >> ~/.bash_completion
+  gemini completions zsh  >  ~/.zsh/_harness
+  gemini completions fish >  ~/.config/fish/completions/gemini.fish
   ```
 - Help text expanded with a Flags section documenting `--help/-h` +
   `--version/-v`.
 - **`__tests__/cli-flags-completions.test.ts`** (11 cases):
   - `--help` and `-h` route to help (exit 0 with Usage line)
-  - `--version` and `-v` print `harness <semver>`
+  - `--version` and `-v` print `gemini <semver>`
   - help text lists all 10 subcommands + the new Flags section
   - bash completion contains `_harness_completion` function + `complete -F`
-  - zsh completion starts with `#compdef harness`
-  - fish completion uses `complete -c harness` + `__fish_use_subcommand`
+  - zsh completion starts with `#compdef gemini`
+  - fish completion uses `complete -c gemini` + `__fish_use_subcommand`
   - unknown shell exits 2 with explanatory error
   - no shell shows help (exit 0 with usage)
   - **all three shells** list every subcommand in their completion
     output (cross-shell parity check)
-- Full harness CLI surface: **10 subcommands** + 4 standard flags.
+- Full gemini CLI surface: **10 subcommands** + 4 standard flags.
 - TS suite: **446/446** (up from 435).
 
 ### Added — Iter 47 (2026-06-13)
 
-- **`harness upgrade [path] [--apply] [--conflict=<inline|rej>]` CLI
+- **`gemini upgrade [path] [--apply] [--conflict=<inline|rej>]` CLI
   subcommand** — wires the iter-4 `planUpgrade()` + `applyPlan()` into
-  the `harness` binary as the **9th** user-facing subcommand. Closes
-  the harness lifecycle:
+  the `gemini` binary as the **9th** user-facing subcommand. Closes
+  the gemini lifecycle:
   ```
-  scaffold (create-agent-harness)
+  scaffold (create-agent-gemini)
       ↓
    edit (user)
       ↓
-   upgrade (harness upgrade [--apply])     <- this iter
+   upgrade (gemini upgrade [--apply])     <- this iter
       ↓
-   sign (harness sign)
+   sign (gemini sign)
       ↓
-   verify (harness verify)
+   verify (gemini verify)
       ↓
-   publish (harness publish [--confirm])
+   publish (gemini publish [--confirm])
   ```
 - Default mode is **dry-run** — re-renders the template that produced
-  the harness with the same vars, computes a 3-bucket plan (added /
+  the gemini with the same vars, computes a 3-bucket plan (added /
   removed / changed), and reports per-file disposition (clean / conflict).
 - `--apply` writes the plan. Conflicts are surfaced via:
   - `--conflict=inline` (default) — Git-style `<<<<<<<` markers in-place
@@ -1651,29 +1651,29 @@ All notable changes to this project are documented here. Format follows [Keep a 
 - Exit codes signal CI gating: `0` on clean apply or no drift, `1`
   on unresolved conflicts (so CI can flag them).
 - **`__tests__/upgrade-cmd.test.ts`** (6 cases):
-  - exits 1 if `<dir>` isn't a generated harness
+  - exits 1 if `<dir>` isn't a generated gemini
   - reports `No drift` on a fresh scaffold (no false positives)
   - tampered file shows up in the plan in dry-run
   - `--apply` runs the apply path, exits 0 or 1 based on conflict
     resolution
   - unknown `--conflict=` value rejected with exit 2
   - manifest pointing at a non-existent template fails cleanly
-- Full harness binary surface: **9 subcommands** —
+- Full gemini binary surface: **9 subcommands** —
   sign / verify / doctor / federate / secrets / validate / mcp /
   publish / upgrade.
 - TS suite: **435/435** (up from 429).
 
 ### Added — Iter 46 (2026-06-13)
 
-- **`harness publish [path] [--confirm]` CLI subcommand** — wires the
-  iter-5 `publishHarness()` function into the `harness` binary as
+- **`gemini publish [path] [--confirm]` CLI subcommand** — wires the
+  iter-5 `publishHarness()` function into the `gemini` binary as
   the 8th user-facing subcommand (sign / verify / doctor / federate
   / secrets / validate / mcp / **publish**):
   - default mode is **dry-run** — validates manifest exists, witness
     verifies (if present), reports what WOULD be pinned. Safe to run
     without Pinata creds.
   - `--confirm` actually pins to IPFS via Pinata. Requires
-    `PINATA_JWT` env var (CLI prints the `harness secrets fetch
+    `PINATA_JWT` env var (CLI prints the `gemini secrets fetch
     PINATA_JWT` command if missing).
   - `--name=<override>` overrides the manifest's name field.
   - Output reports: manifest CID, size, confirmed status, next-step
@@ -1682,7 +1682,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
   - dry-run doesn't require `PINATA_JWT`
   - dry-run reports CID + size + `confirmed: false` + next-step hint
   - missing manifest fails cleanly with explanatory error
-  - `--confirm` without `PINATA_JWT` exits 1 with `harness secrets
+  - `--confirm` without `PINATA_JWT` exits 1 with `gemini secrets
     fetch` pointer (load-bearing for the CLI's discoverability)
   - `--name=<override>` flows through
 - CI milestone: iter-44 commit `c99e0f1` ran to **CI conclusion =
@@ -1691,15 +1691,15 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ### Added — Iter 45 (2026-06-13)
 
-- **`harness mcp <ls|invoke>` subcommand** — surfaces the iter-10/13/34
+- **`gemini mcp <ls|invoke>` subcommand** — surfaces the iter-10/13/34
   MCP dispatch layer to the CLI. Closes the loop between the Rust
   kernel dispatcher, the TS wrapper, and the user-facing command line:
-  - `harness mcp ls [path]` — list MCP servers + tools declared in
+  - `gemini mcp ls [path]` — list MCP servers + tools declared in
     `<path>/.mcp/servers.json`. Reports cleanly when the file is absent
     or empty.
-  - `harness mcp invoke <server> <tool> [--args=<json>] [path]` —
+  - `gemini mcp invoke <server> <tool> [--args=<json>] [path]` —
     dispatches a tool through the kernel's claim-checked dispatcher
-    using the harness's local `.harness/claims.json`. Prints the
+    using the gemini's local `.gemini/claims.json`. Prints the
     structured `outcome.kind`: `result` / `denied` / `not-found` /
     `bad-args`. Exit codes follow: 0 on result, 1 on denied/not-found,
     2 on bad-args / malformed input.
@@ -1789,7 +1789,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
   (after the iter-32 quickstart). 7-step bidirectional handshake that
   exercises the federation transport from iter 9 without a real
   network:
-  1. provision two harness tmpdirs (host-A, host-B)
+  1. provision two gemini tmpdirs (host-A, host-B)
   2. initialise federation state on each
   3. each side adds the other as a trusted peer
   4. round-trip both states through disk + reload
@@ -1884,16 +1884,16 @@ All notable changes to this project are documented here. Format follows [Keep a 
   - truncated `signature` (64 hex chars instead of 128) rejected
   - missing `public_key` field rejected
   - `entries` as string instead of array rejected
-  - missing `harness` / `version` fields rejected
+  - missing `gemini` / `version` fields rejected
   - `findWitness` locates both `<dir>/witness.json` and
-    `<dir>/.harness/witness.json`
+    `<dir>/.gemini/witness.json`
   - `findWitness` returns null on empty dir
   - `readAndVerify` reads + validates a well-shaped file
   - `readAndVerify` on a tampered signature reports the failure reason
   - `readAndVerify` throws on missing file (no silent success)
   - `readAndVerify` throws on invalid JSON
 - This locks the publish-time gate that prevents an unsigned or
-  shape-malformed harness from reaching npm. If the wrapper ever
+  shape-malformed gemini from reaching npm. If the wrapper ever
   silently accepts a malformed manifest, the test fires immediately.
 - TS suite: **390/390** (up from 374).
 
@@ -2011,7 +2011,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
   the `examples/` directory had three READMEs but no executable code.
   Now there's a single-script demo:
   - `node examples/quickstart/quickstart.mjs` — scaffolds a `demo-bot`
-    harness from the `minimal` template, runs the full `harness validate`
+    gemini from the `minimal` template, runs the full `gemini validate`
     umbrella against the output, prints a summary, cleans up. ~50ms.
   - Flags: `--host=<id>` (any of 6 hosts), `--template=<id>`,
     `--name=<n>`, `--keep` (don't auto-clean).
@@ -2050,7 +2050,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
 - **Verified locally**: 11/11 packages install cleanly (was 4/11
   before the fix). Includes the cross-deps (`host-rvm` finds its
   `@metaharness/kernel`, `vertical-trading` finds its `@metaharness/vertical-base`,
-  `create-agent-harness` finds its `@metaharness/kernel`).
+  `create-agent-gemini` finds its `@metaharness/kernel`).
 - This is the regression class iter 16's pack-install job was
   designed to catch — and now actually does.
 
@@ -2059,7 +2059,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
 - **e2e validate-per-host sweep** added to
   `__tests__/e2e-scaffold-validate.test.ts`. Iter 23's "scaffolds for
   every host" only checked the scaffolder didn't throw — this new case
-  runs the full `harness validate` umbrella against the output of every
+  runs the full `gemini validate` umbrella against the output of every
   host (claude-code / codex / pi-dev / hermes / openclaw / rvm).
   Catches host-specific artifact regressions: a host adapter that emits
   a malformed `.codex/config.toml`, a host-specific MCP config that
@@ -2124,7 +2124,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
      output `marketplace_cid` for downstream registry-update workflows.
   5. Pin failure is non-fatal — the npm publish has already succeeded.
 - **5th Codex skill: `verify-witness`** — distinct from the iter-22
-  `validate-harness` umbrella because it only checks the Ed25519
+  `validate-gemini` umbrella because it only checks the Ed25519
   signature:
   - Use case: federation handshake / multi-signer workflow / CI mirror
     where you don't need the full release-readiness sweep.
@@ -2156,8 +2156,8 @@ All notable changes to this project are documented here. Format follows [Keep a 
 - **`__tests__/marketplace-entry.test.ts`** (6 cases) — pins the entry
   shape against the live plugin.json:
   - well-formed entry from live data
-  - skills match iter-22 (`create-harness, publish-harness,
-    validate-harness, harness-secrets`) — catches codex↔marketplace
+  - skills match iter-22 (`create-gemini, publish-gemini,
+    validate-gemini, gemini-secrets`) — catches codex↔marketplace
     drift in either direction
   - tags include 6-host catalog (`openclaw`, `rvm`, `claude-code`)
   - witness/ipfs slots present only when input provides them
@@ -2175,13 +2175,13 @@ All notable changes to this project are documented here. Format follows [Keep a 
   exposed them. Root cause: `scripts/path-guard.mjs` is the scanner
   that flags hardcoded `/tmp/`, `C:\`, `/Users/`, `/home/` references,
   but it itself contains those very strings as the regex literals it's
-  scanning for. Same for `packages/create-agent-harness/src/validate.ts`
+  scanning for. Same for `packages/create-agent-gemini/src/validate.ts`
   (iter 20's path-guard sub-check embeds the same regex) and
   `crates/kernel/src/hooks.rs` (test fixture `Bash(rm -rf /tmp)`).
   CI: 11 self-flagged regressions per run.
 - **Fix**: added a `SKIP_FILES` set listing the three known-meta paths:
   - `scripts/path-guard.mjs` (the scanner)
-  - `packages/create-agent-harness/src/validate.ts` (the umbrella that
+  - `packages/create-agent-gemini/src/validate.ts` (the umbrella that
     embeds the same regex)
   - `crates/kernel/src/hooks.rs` (the hook-matcher fixture)
 - After the fix: `path-guard: clean (scanned packages, crates, scripts
@@ -2195,9 +2195,9 @@ All notable changes to this project are documented here. Format follows [Keep a 
   README + exports promise:
   - `@metaharness/kernel` ships README + LICENSE + `dist/`
   - every host adapter (×6) ships README + LICENSE + `dist/`
-  - `create-agent-harness` ships `dist/`, `templates/`, AND both bin
-    entrypoints (`dist/bin.js`, `dist/harness-bin.js`) — the exact
-    bug class that hit create-agent-harness@0.1.0 when npm auto-
+  - `create-agent-gemini` ships `dist/`, `templates/`, AND both bin
+    entrypoints (`dist/bin.js`, `dist/gemini-bin.js`) — the exact
+    bug class that hit create-agent-gemini@0.1.0 when npm auto-
     corrected the broken bin paths
   - vertical packs ship `dist/`
   - `@metaharness/sdk` ships `dist/` + README
@@ -2231,8 +2231,8 @@ All notable changes to this project are documented here. Format follows [Keep a 
   - 6-host description (was 4)
   - tags: added `openclaw`, `rvm`, `ed25519`, `witness`,
     `gcp-secret-manager` (5 new keywords for marketplace discoverability)
-  - skills: dropped non-existent `list-templates`, added `validate-harness`
-    + `harness-secrets` from iter 22
+  - skills: dropped non-existent `list-templates`, added `validate-gemini`
+    + `gemini-secrets` from iter 22
   - commands: now 4 entries (was 2), all backed by real codex skills
 
 ### Fixed — Iter 24 (2026-06-13)
@@ -2266,7 +2266,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
   scaffolder → validate pipeline without mocks. This is the strongest
   cross-iter regression net we have; if any of these layers breaks,
   the test fires before publish:
-  - `minimal/claude-code scaffolds, then 'harness validate' reports
+  - `minimal/claude-code scaffolds, then 'gemini validate' reports
     HEALTHY` — exercises scaffolder (iter 4), witness shape (iter 3+8),
     path-guard (iter 16), MCP config (iter 8), validate umbrella
     (iter 20) in one chain
@@ -2276,7 +2276,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
     catalog drift, this catches actual generator regressions per-host
   - `scaffold output passes path-guard` — pins that the SCAFFOLDER
     itself doesn't emit hardcoded `/tmp/`, `C:\`, `/Users/` paths —
-    if it did, every user-generated harness inherits the original
+    if it did, every user-generated gemini inherits the original
     iter-1 /tmp Windows bug
   - `subsequent scaffold with same name and force=true is idempotent` —
     catches non-deterministic generation (timestamps in templates,
@@ -2289,16 +2289,16 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 - **2 new Codex skills** that surface iter-18 and iter-20 features to
   Codex installations (`.codex/skills/<name>/{skill.toml,README.md}`):
-  - **`validate-harness`** — wraps `harness validate`; runs all 5
+  - **`validate-gemini`** — wraps `gemini validate`; runs all 5
     release-readiness gates (doctor + verify + path-guard + mcp +
     secrets) and reports per-check PASS/FAIL
-  - **`harness-secrets`** — wraps `harness secrets`; modes are
+  - **`gemini-secrets`** — wraps `gemini secrets`; modes are
     `check` (validate GCP setup), `fetch` (pipe secret value), and
     `validate-token` (fetch NPM_TOKEN + `npm whoami` confirm)
-- **`create-harness` skill expanded to all 6 hosts** — previously the
+- **`create-gemini` skill expanded to all 6 hosts** — previously the
   `host` arg only listed `claude-code, codex, pi-dev, hermes`. Added
   `openclaw` and `rvm` so Codex users see the full host catalog.
-- **`publish-harness` README** added (it was the only skill missing one
+- **`publish-gemini` README** added (it was the only skill missing one
   — the cross-skill test caught it).
 - **`__tests__/codex-skills.test.ts`** (6 cases) — schema validation
   for every `.codex/skills/*/skill.toml`. Pins:
@@ -2308,8 +2308,8 @@ All notable changes to this project are documented here. Format follows [Keep a 
     `[dispatch].type=mcp_tool|server`, `[command].name`
   - dir name == `[skill].name` == `[command].name`
   - per-`[[args]]`: `name` + `prompt` present
-  - the 4 expected skills (create / publish / validate / harness-secrets)
-  - create-harness lists all 6 hosts
+  - the 4 expected skills (create / publish / validate / gemini-secrets)
+  - create-gemini lists all 6 hosts
 - Cumulative TS suite: **302/302** (up from 296).
 
 ### Added — Iter 21 (2026-06-13)
@@ -2335,14 +2335,14 @@ All notable changes to this project are documented here. Format follows [Keep a 
   - 6 host adapters (`host-claude-code`, `host-codex`, `host-pi-dev`,
     `host-hermes`, `host-openclaw`, `host-rvm`)
   - 2 vertical packs (`vertical-base`, `vertical-trading`)
-  - `create-agent-harness`
+  - `create-agent-gemini`
 - **`docs/RELEASE.md` updated** with the two new gates and the 11-package
   publish list, plus the rationale: this is the "validation using keys
   from gcp secrets" directive realised as an actual pipeline.
 
 ### Added — Iter 20 (2026-06-13)
 
-- **`harness validate` umbrella command** — single release-readiness
+- **`gemini validate` umbrella command** — single release-readiness
   gate that fans out to 5 sub-checks and reports per-check PASS/FAIL:
   - `doctor`     — file-shape + manifest hash + ≥1 host artifact
   - `verify`     — witness manifest signature (skipped if no witness)
@@ -2387,8 +2387,8 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ### Added — Iter 18 (2026-06-13)
 
-- **`harness secrets` subcommand** — long-requested GCP Secret Manager
-  integration delivered as `harness secrets <check|fetch|validate-token>`:
+- **`gemini secrets` subcommand** — long-requested GCP Secret Manager
+  integration delivered as `gemini secrets <check|fetch|validate-token>`:
   - `check` validates the full setup (gcloud on PATH, active project,
     auth principal, secret exists, WIF pool present)
   - `fetch <name>` prints a secret value to stdout (for `eval`/pipe use)
@@ -2492,13 +2492,13 @@ All notable changes to this project are documented here. Format follows [Keep a 
     description + host — host choices include all 6 host adapters,
     including the new RVM)
   - `load()` returns `{ manifest, templateRoot }` for the
-    create-agent-harness external-template loader to consume
+    create-agent-gemini external-template loader to consume
   - README documents the 5-agent pipeline + paper-mode-default + circuit
     breakers + Kelly multiplier + risk disclosure
   - 5 new TS test cases (templateRoot non-empty, manifest exists, load()
     returns valid, file-presence check, host choices include all 6)
 - **External-template loader in CLI**
-  (`packages/create-agent-harness/src/external-template.ts`):
+  (`packages/create-agent-gemini/src/external-template.ts`):
   - `loadExternalTemplate(packageName)` dynamic-imports the pack package,
     calls its `.load()`, returns `{ manifest, templateRoot }`
   - Actionable error messages on missing package (`Did you forget to
@@ -2510,7 +2510,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ### Added — Iter 14 (2026-06-13)
 
-- **`@metaharness/sdk` convenience helpers** for harness authors:
+- **`@metaharness/sdk` convenience helpers** for gemini authors:
   - `defineAgent` / `defineSkill` / `defineTool` / `defineHook` /
     `defineMcpServer` / `defineHarness`
   - Every helper returns a frozen object (immutable post-definition)
@@ -2537,11 +2537,11 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ### Changed — Iter 13 (2026-06-13)
 
-- **Repositioned as a META-HARNESS** in README + USAGE.md + GitHub
-  description. agent-harness-generator is now explicitly positioned as
-  *a harness that builds other harnesses* — the level above ruflo /
+- **Repositioned as a META-GEMINI** in README + USAGE.md + GitHub
+  description. agent-gemini-generator is now explicitly positioned as
+  *a gemini that builds other harnesses* — the level above ruflo /
   Claude Code / etc. Architecture diagram updated to show the meta-
-  harness layer above the harness-the-user-ships layer.
+  gemini layer above the gemini-the-user-ships layer.
 
 ### Added — Iter 13 (2026-06-13)
 
@@ -2590,9 +2590,9 @@ All notable changes to this project are documented here. Format follows [Keep a 
 - **ADR-018** documents RVM as the deployment target tier, the claim→
   capability mapping, the tier picture, trade-offs (AArch64-only, rvm-
   loader not on crates.io yet)
-- `HOSTS` const in `create-agent-harness` now lists 6 hosts
+- `HOSTS` const in `create-agent-gemini` now lists 6 hosts
 - README badge added, host table extended with the hardware-isolated tier
-- USAGE.md + create-agent-harness/README.md host tables updated
+- USAGE.md + create-agent-gemini/README.md host tables updated
 - Topics updated on GitHub
 
 ### Added — Iter 11 (2026-06-13)
@@ -2612,7 +2612,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
     configJson shape + valid-JSON + trailing-newline, skillMarkdown
     frontmatter + quote escaping + agent listing, installScript shebang
     + onboard cmd + workspace path, adapter export contract
-- `HOSTS` const in `create-agent-harness` now includes `openclaw` (5 total)
+- `HOSTS` const in `create-agent-gemini` now includes `openclaw` (5 total)
 - README, USAGE.md, package READMEs updated with `openclaw` row
 - OpenClaw badge added to README header
 - Comparison table in `host-openclaw/README.md` highlights what's
@@ -2634,7 +2634,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
   - `check_budget()` returns Ok(remaining) or Err(over-by)
   - `success_rate()` and `avg_cost()` derivers
   - 5 new Rust tests
-- **AST-aware identifier rename** (`packages/create-agent-harness/src/
+- **AST-aware identifier rename** (`packages/create-agent-gemini/src/
   rename.ts`):
   - Token-boundary-aware regex (no Babel dependency)
   - Skips partial-word matches (`oldName` doesn't touch `oldNameXY`)
@@ -2643,7 +2643,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
     reference identifiers by name)
   - `renameFileMap()` helper for bulk transforms
   - 13 new TS tests including rule-chain ordering (a -> b -> c)
-- **Tarball builder for IPFS** (`packages/create-agent-harness/src/
+- **Tarball builder for IPFS** (`packages/create-agent-gemini/src/
   tarball.ts`):
   - POSIX ustar format with FIXED metadata (mode 0644, mtime 0, uid 0,
     gid 0, ustar version "00") for deterministic sha256 across CI
@@ -2656,7 +2656,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
     declares @metaharness/host-<n>
   - Scaffolds every template for claude-code -> validates artifact
     presence
-  - mcpServers config contains the harness name
+  - mcpServers config contains the gemini name
 
 ### Added — Iter 9 (2026-06-13)
 
@@ -2668,11 +2668,11 @@ All notable changes to this project are documented here. Format follows [Keep a 
   - `is_read_only_capability()` recognises `*.read`, `*.list`, `*.search`
     plus a small allowlist
   - 11 new Rust tests pinning the admit-decision matrix
-- **`harness federate` subcommand** (`packages/create-agent-harness/src/
+- **`gemini federate` subcommand** (`packages/create-agent-gemini/src/
   federate.ts`):
   - 5 subactions: `init`, `add`, `remove`, `list [--trusted]`, `status`,
     `help`
-  - State persisted at `.harness/federation.json`
+  - State persisted at `.gemini/federation.json`
   - Immutable state operations (test-friendly)
   - 11 new TS tests
 - **Real intelligence pipeline orchestration** (`crates/kernel/src/intel.rs`):
@@ -2691,29 +2691,29 @@ All notable changes to this project are documented here. Format follows [Keep a 
     label)
   - lockFileMaintenance enabled
 - **Examples directory** (`examples/`):
-  - `multi-host/` walkthrough showing one harness targeting Claude Code +
+  - `multi-host/` walkthrough showing one gemini targeting Claude Code +
     Codex
   - `federation/` walkthrough showing 2-peer trust-tier coordination
 
 ### Added — Iter 8 (2026-06-13)
 
-- **`harness` CLI binary** (`packages/create-agent-harness/src/harness-bin.ts`)
+- **`gemini` CLI binary** (`packages/create-agent-gemini/src/gemini-bin.ts`)
   with three subcommands:
-  - `harness sign [path]` — produce/update witness manifest; reads
+  - `gemini sign [path]` — produce/update witness manifest; reads
     `WITNESS_SIGNING_KEY` env (64-char hex), refuses on missing/malformed
     keys, delegates to kernel signing when available, emits a shape-valid
     placeholder otherwise (so doctor + verify report the gap explicitly)
-  - `harness verify [path]` — read + verify witness.json, prints harness
+  - `gemini verify [path]` — read + verify witness.json, prints gemini
     name + version + entry count + public key prefix
-  - `harness doctor [path]` — smoke checks: package.json, @metaharness/kernel
-    dep, .harness/manifest.json + .sha256, manifest hash consistency,
+  - `gemini doctor [path]` — smoke checks: package.json, @metaharness/kernel
+    dep, .gemini/manifest.json + .sha256, manifest hash consistency,
     at least one host artifact (.claude/, .codex/, AGENTS.md, or
     cli-config.yaml)
-  - `harness help` — usage summary
+  - `gemini help` — usage summary
 - 11 new TS test cases for the subcommands (help, verify with/without
   witness, doctor healthy/missing-host/hash-mismatch, sign with/without
   key/with malformed key)
-- Package bin map adds `harness` binary alongside `create-agent-harness`
+- Package bin map adds `gemini` binary alongside `create-agent-gemini`
 - **MCP tool registry in Rust kernel** (`crates/kernel/src/mcp.rs`):
   - `ToolSpec` (name, server, description, JSON-schema input)
   - `ToolRegistry` with register/get/list/for_server, replaces on same
@@ -2724,7 +2724,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
     for-server filter)
 - **Per-package READMEs** for the 6 npm-published packages:
   - `@metaharness/kernel` — kernel API + memory subpath usage
-  - `create-agent-harness` — scaffold quick start + template + host matrix
+  - `create-agent-gemini` — scaffold quick start + template + host matrix
   - `@metaharness/host-claude-code` — hooks three-level shape, 3 settings scopes
   - `@metaharness/host-codex` — TOML quirks (trusted-project gate, no hooks)
   - `@metaharness/host-pi-dev` — no-MCP design clarification, badlogic Pi (NOT
@@ -2773,13 +2773,13 @@ All notable changes to this project are documented here. Format follows [Keep a 
 - Full ruflo-eject pipeline (`--from-existing`)
 - Real 3-tier routing heuristics in Rust kernel
 - `vertical:support` template
-- `harness publish` IPFS subcommand (Pinata)
+- `gemini publish` IPFS subcommand (Pinata)
 
 ### Added — Iter 4 (2026-06-13)
 
 - End-to-end scaffold pipeline (template walker + atomic writer)
 - `vertical:devops` template
-- `harness upgrade` drift detection
+- `gemini upgrade` drift detection
 - `--from-existing` ruflo-eject detection
 
 ### Added — Iter 3 (2026-06-13)
@@ -2792,18 +2792,18 @@ All notable changes to this project are documented here. Format follows [Keep a 
   - 8 new tests pinning sign/verify, sort-invariance, tamper detection
   - Criterion bench (`benches/witness_sign.rs`): sign-10, sign-100, verify-50
 - **Codex skills** (`.codex/skills/`):
-  - `create-harness/skill.toml` + `README.md` — invoked as `/create-harness` in Codex
-  - `publish-harness/skill.toml` — smoke-test + witness-sign + publish gate
+  - `create-gemini/skill.toml` + `README.md` — invoked as `/create-gemini` in Codex
+  - `publish-gemini/skill.toml` — smoke-test + witness-sign + publish gate
   - `config.toml.example` — drop-in for `~/.codex/config.toml` MCP registration
 - **GCP Workload Identity Federation setup** (`docs/setup/gcp-secrets.md`)
   - 6-step gcloud walkthrough + Terraform equivalent
   - Variable wiring (`GCP_PROJECT_ID`, `GCP_WIF_PROVIDER`, `GCP_WIF_SERVICE_ACCOUNT`)
   - Rotation instructions
-- **Template engine** (`packages/create-agent-harness/src/renderer.ts`)
+- **Template engine** (`packages/create-agent-gemini/src/renderer.ts`)
   - Mustache-style `{{var}}` interpolation with unresolved-var reporting
   - `extractVarReferences()` for template lint
   - `validateHarnessName()` mirroring npm's rules
-- **`.harness/manifest.json` schema** (`packages/create-agent-harness/src/manifest.ts`)
+- **`.gemini/manifest.json` schema** (`packages/create-agent-gemini/src/manifest.ts`)
   - Mirrors copier's `.copier-answers.yml` for drift detection (ADR-008)
   - sha256-based file fingerprinting
   - `diffFingerprints()` returns added/removed/changed paths
@@ -2823,7 +2823,7 @@ All notable changes to this project are documented here. Format follows [Keep a 
 - 7-subsystem Rust kernel stubs with serde round-trip tests
 - WASM bindings (wasm-bindgen) + NAPI-RS bindings
 - `@metaharness/kernel` runtime resolver (native → wasm fallback)
-- `create-agent-harness` CLI entry point
+- `create-agent-gemini` CLI entry point
 - CI matrix (Rust × 3 platforms, wasm validate + 500 KB budget, Node 20/22 × 3 platforms)
 - Publish workflow (GCP Workload Identity Federation → Secret Manager → npm provenance)
 - Security workflow (cargo-audit, cargo-deny, npm-audit, CodeQL, weekly cron)

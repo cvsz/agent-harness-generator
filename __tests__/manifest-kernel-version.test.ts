@@ -5,7 +5,7 @@
 // optional field that nobody ever fills in).
 //
 // The test runs the real scaffold() against a tmpdir, reads back the
-// .harness/manifest.json that was written, and asserts:
+// .gemini/manifest.json that was written, and asserts:
 //
 //   1. meta.surface === 'cli' (default — only the web-UI port sets 'web-ui')
 //   2. meta.kernel_version === @metaharness/kernel's package.json version
@@ -29,9 +29,9 @@ const KERNEL_PKG = resolve(REPO_ROOT, 'packages', 'kernel-js', 'package.json');
 let scaffold: (opts: any) => Promise<any>;
 
 beforeAll(async () => {
-  const distPath = resolve(REPO_ROOT, 'packages', 'create-agent-harness', 'dist', 'index.js');
+  const distPath = resolve(REPO_ROOT, 'packages', 'create-agent-gemini', 'dist', 'index.js');
   if (!existsSync(distPath)) {
-    throw new Error(`create-agent-harness dist missing — run npm run build first (${distPath})`);
+    throw new Error(`create-agent-gemini dist missing — run npm run build first (${distPath})`);
   }
   const mod = await import(`file://${distPath}`);
   scaffold = mod.scaffold;
@@ -51,7 +51,7 @@ describe('manifest.meta.kernel_version (iter 58 — ADR-027 diagnostic)', () => 
         generatorVersion: '0.1.0',
       });
 
-      const manifestPath = join(dir, '.harness', 'manifest.json');
+      const manifestPath = join(dir, '.gemini', 'manifest.json');
       expect(existsSync(manifestPath)).toBe(true);
 
       const manifest = JSON.parse(await readFile(manifestPath, 'utf-8'));
@@ -87,7 +87,7 @@ describe('manifest.meta.kernel_version (iter 58 — ADR-027 diagnostic)', () => 
         generatorVersion: '0.1.0',
       });
       const manifest = JSON.parse(
-        await readFile(join(dir, '.harness', 'manifest.json'), 'utf-8'),
+        await readFile(join(dir, '.gemini', 'manifest.json'), 'utf-8'),
       );
       expect(typeof manifest.meta.kernel_version).toBe('string');
       expect(manifest.meta.kernel_version.length).toBeGreaterThan(0);

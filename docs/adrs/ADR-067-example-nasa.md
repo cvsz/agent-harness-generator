@@ -2,7 +2,7 @@
 
 **Status**: Proposed
 **Date**: 2026-06-17
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-051 (examples program), ADR-022 (MCP default-deny), ADR-026 (tiered routing), ADR-050 (verification-gated output)
 
 ---
@@ -22,7 +22,7 @@ Two-Line Element (TLE) sets from CelesTrak and compute satellite positions,
 ground-track, and observer look-angles (azimuth / elevation / range) in pure
 JavaScript without a server.
 
-Together these two surfaces give an agent harness three concrete, verifiable
+Together these two surfaces give an agent gemini three concrete, verifiable
 capabilities that span retrieval, computation, and event monitoring — exactly
 the kind of multi-step workflow that exercises metaharness's tiered routing,
 MCP default-deny gate, skill design, and verification primitives.
@@ -56,7 +56,7 @@ The choice of direct `fetch` over a wrapper package is deliberate: the NASA
 Open APIs are stable REST endpoints, the response shapes are simple JSON, and
 avoiding a wrapper eliminates a maintenance dependency. The `NASA_API_KEY`
 environment variable is read at runtime and appended as the `api_key` query
-parameter on every request; if unset the harness transparently falls back to
+parameter on every request; if unset the gemini transparently falls back to
 `DEMO_KEY` (30 req/hr / 50 req/day) and logs a warning. Registered keys
 allow 1 000 req/hr with no daily cap.
 
@@ -103,7 +103,7 @@ One slash command is defined:
 
 ### MCP policy (ADR-022 default-deny)
 
-The scaffolded `.harness/mcp-policy.json` grants exactly the following tools
+The scaffolded `.gemini/mcp-policy.json` grants exactly the following tools
 and denies all others:
 
 ```json
@@ -120,10 +120,10 @@ and denies all others:
 }
 ```
 
-`write_file` is granted only to the TLE cache path (`.harness/cache/tle/`)
-and the pass-log path (`.harness/logs/passes.jsonl`). All network access is
+`write_file` is granted only to the TLE cache path (`.gemini/cache/tle/`)
+and the pass-log path (`.gemini/logs/passes.jsonl`). All network access is
 restricted to the two whitelisted origins; MCP network tool calls to any other
-host are denied. Every tool invocation is appended to `.harness/audit.jsonl`.
+host are denied. Every tool invocation is appended to `.gemini/audit.jsonl`.
 
 ### Auth model
 
@@ -146,11 +146,11 @@ the variable names only; `.env` is always gitignored.
   awareness.
 - **Rate-limit guard**: the executor agent checks the `X-RateLimit-Remaining`
   response header after each NASA API call and backs off (with logged warning)
-  if the value falls below 10. When `DEMO_KEY` is in use, the harness enforces
+  if the value falls below 10. When `DEMO_KEY` is in use, the gemini enforces
   a soft cap of 25 requests per session and prompts the user to register a key.
 - **TLE freshness warning**: if the cached TLE epoch is more than 48 hours old
   the planner logs a staleness warning, because SGP4 accuracy degrades with
-  TLE age. The harness does not auto-refresh large groups more than once per
+  TLE age. The gemini does not auto-refresh large groups more than once per
   2 hours to respect CelesTrak's rate policy.
 
 ---
@@ -176,16 +176,16 @@ the variable names only; `.env` is always gitignored.
 ### Honest limitations
 
 - `satellite.js` v7 is ESM-only; consumers on older CommonJS toolchains must
-  use a bundler or dynamic `import()`. The scaffolded harness targets Node
+  use a bundler or dynamic `import()`. The scaffolded gemini targets Node
   >=20 which handles ESM natively.
 - APOD returns one image per day; date-range queries return at most ~100 items
   per call. EONET does not require a NASA API key, so the key is only strictly
   necessary for APOD and NeoWs.
 - CelesTrak imposes a 2-hour cooldown per IP for bulk group downloads; the
-  harness caches TLE files locally to avoid repeated downloads within the
+  gemini caches TLE files locally to avoid repeated downloads within the
   cooldown window.
 - SGP4 propagation accuracy degrades for objects in highly eccentric orbits
-  or for very old TLEs. The harness is illustrative, not suitable for safety-
+  or for very old TLEs. The gemini is illustrative, not suitable for safety-
   critical orbital operations.
 - `DEMO_KEY` is rate-limited to 30 requests per hour and 50 per day by IP
   address. Users running batch scenarios should register a free NASA API key.

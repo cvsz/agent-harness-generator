@@ -11,7 +11,7 @@ A minimal scaffold that wires up GitHub Copilot in VSCode with MCP (Model Contex
 
 ```bash
 npx @metaharness/copilot@latest my-bot
-cd my-bot && npm install && harness doctor
+cd my-bot && npm install && gemini doctor
 ```
 
 Then open `my-bot/` in VSCode. Copilot Chat will detect `mcp.json` and offer to enable the configured servers on first launch.
@@ -20,8 +20,8 @@ Then open `my-bot/` in VSCode. Copilot Chat will detect `mcp.json` and offer to 
 
 - `.vscode/mcp.json` — Copilot-compatible MCP server registry with sensible defaults (filesystem, fetch, memory)
 - `.github/copilot-instructions.md` — repo-scoped instructions Copilot Chat reads automatically
-- `harness.config.json` — MetaHarness manifest declaring the host, template, and validation rules
-- `package.json` with `harness` CLI wired up for doctor/validate/sync workflows
+- `gemini.config.json` — MetaHarness manifest declaring the host, template, and validation rules
+- `package.json` with `gemini` CLI wired up for doctor/validate/sync workflows
 - `agents/` directory with one starter agent definition and a README on how to add more
 - `.gitignore` and `.vscodeignore` tuned for MCP server logs and local secrets
 
@@ -30,7 +30,7 @@ Then open `my-bot/` in VSCode. Copilot Chat will detect `mcp.json` and offer to 
 Run the built-in health check after scaffolding to confirm Copilot can see the config:
 
 ```bash
-$ harness doctor
+$ gemini doctor
 [ok] VSCode detected (1.95.0+)
 [ok] .vscode/mcp.json valid (3 servers declared)
 [ok] copilot-instructions.md present
@@ -40,7 +40,7 @@ $ harness doctor
 Validate your `mcp.json` against the Copilot schema before committing:
 
 ```bash
-$ harness validate --strict
+$ gemini validate --strict
 validating .vscode/mcp.json...
   servers.filesystem    ok
   servers.fetch         ok
@@ -51,7 +51,7 @@ all checks passed
 Inspect the resolved config that Copilot will actually load (useful when diagnosing why a server is silently disabled):
 
 ```bash
-$ harness sync --dry-run
+$ gemini sync --dry-run
 would write: .vscode/mcp.json
 would write: .github/copilot-instructions.md
 no changes (config in sync)

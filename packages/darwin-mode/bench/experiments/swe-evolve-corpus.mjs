@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 //
-// ADR-133 — the capstone: EVOLVE the harness against a real cross-package SWE fitness. Unites
+// ADR-133 — the capstone: EVOLVE the gemini against a real cross-package SWE fitness. Unites
 // all four pillars — evolutionary engine + SWE runner + multi-package corpus (ADR-132) +
-// fitness function (ADR-130). A harness genome {patchMode, maxAttempts, selectK} is scored by
+// fitness function (ADR-130). A gemini genome {patchMode, maxAttempts, selectK} is scored by
 // the resolved-criterion over 3 external packages; a (1+λ) evolutionary loop (elitism +
 // single-gene mutation) climbs the fitness (resolve-rate primary, cost tie-break) over
 // generations. This is the literal "evolve it, optimize" deliverable, end-to-end on real code.
@@ -24,7 +24,7 @@ const SPECS = [
   { id: 'kernel-js__rotate', pkg: 'kernel-js', suites: ['trajectory'],
     problem: 'The trajectory store rotateIfLarger rotates a small file and skips rotation when over the size limit — the size threshold is inverted.',
     bug: { file: 'src/trajectory.ts', from: 'if (s.size <= maxBytes) return false;', to: 'if (s.size > maxBytes) return false;' } },
-  { id: 'create-agent-harness__constraints', pkg: 'create-agent-harness', suites: ['constraints'],
+  { id: 'create-agent-gemini__constraints', pkg: 'create-agent-gemini', suites: ['constraints'],
     problem: 'The constraints summarise function reports allHardPass true even when a hard constraint fails.',
     bug: { file: 'src/constraints.ts', from: 'allHardPass: hard.every((r) => r.passed),', to: 'allHardPass: hard.some((r) => r.passed),' } },
   { id: 'vertical-base__validate', pkg: 'vertical-base', suites: ['base'],
@@ -94,7 +94,7 @@ for (let gen = 0; gen < 3; gen++) {
 
 const totalCost = [...cache.values()].reduce((s, f) => s + f.cost_usd, 0);
 console.log(JSON.stringify({
-  experiment: 'ADR-133 — evolve the harness against a real cross-package SWE fitness',
+  experiment: 'ADR-133 — evolve the gemini against a real cross-package SWE fitness',
   model, corpus: SPECS.map((s) => s.id), genome: 'patchMode × maxAttempts × selectK',
   generations: trajectory.length, configsEvaluated: cache.size,
   trajectory: trajectory.map((t) => ({ gen: t.gen, bestGenome: t.best.genome, bestResolved: `${t.best.resolved}/${t.best.total}`, bestCost: t.best.cost_usd })),

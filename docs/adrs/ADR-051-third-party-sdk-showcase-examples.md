@@ -2,29 +2,29 @@
 
 **Status**: Proposed
 **Date**: 2026-06-17
-**Project**: `ruvnet/agent-harness-generator`
-**Related**: ADR-001 (Goals/Non-Goals), ADR-015 (Naming + branding), ADR-022 (MCP default-deny gate), ADR-044/045/046 (host coverage + real-install verification), ADR-050 (harness intelligence — verification-gated output)
+**Project**: `ruvnet/agent-gemini-generator`
+**Related**: ADR-001 (Goals/Non-Goals), ADR-015 (Naming + branding), ADR-022 (MCP default-deny gate), ADR-044/045/046 (host coverage + real-install verification), ADR-050 (gemini intelligence — verification-gated output)
 **Series**: ADR-052…ADR-069 (one per platform — see catalog below)
 
 ---
 
 ## Context
 
-`metaharness` scaffolds an agent harness from any repo, and the existing
+`metaharness` scaffolds an agent gemini from any repo, and the existing
 `examples-packages/*` show **host** integrations (Claude Code, Codex, …) and
 **vertical** pods (research, trading, …). What they do *not* show is the other
-half of the value proposition: an agent harness is only useful when it can
+half of the value proposition: an agent gemini is only useful when it can
 **act on real third-party systems** — cloud, payments, comms, data, ML, health,
 and the long tail of trending/exotic platforms.
 
-Prospective users ask a concrete question: *"If I generate a harness, can it
+Prospective users ask a concrete question: *"If I generate a gemini, can it
 actually drive Stripe / AWS / a FHIR server / Hugging Face, safely, across the
 host I already use?"* Today the answer is "yes, but you wire it yourself." That
 is exactly the weekend of work `metaharness` exists to delete.
 
 This ADR defines a **series of example packages** — one per third-party
 platform — each runnable as `npx @metaharness/example-<slug> <name>`, that
-scaffolds a harness pre-wired to that platform's SDK, on **all supported hosts**,
+scaffolds a gemini pre-wired to that platform's SDK, on **all supported hosts**,
 showcasing both metaharness capabilities (tiered routing, MCP default-deny,
 skills/commands, verification gates, swarm coordination) and the third party's
 capabilities. Each example is documented by its own ADR (the "why this design"
@@ -57,7 +57,7 @@ emits every host's config. Supported hosts (ADR-044/045/046): `claude-code`,
 | metaharness capability | How the example shows it |
 |---|---|
 | **Tiered model routing** (ADR-026) | cheap tier for fan-out/extraction, frontier tier for reasoning/decisions |
-| **MCP default-deny** (ADR-022) | a scoped `.harness/mcp-policy.json` granting only the platform's needed tools + audit log |
+| **MCP default-deny** (ADR-022) | a scoped `.gemini/mcp-policy.json` granting only the platform's needed tools + audit log |
 | **Skills / slash commands** | at least one `/<verb>` command driving the platform's headline capability |
 | **Agents/pods** | ≥2 specialized agents (e.g. planner + executor + verifier) |
 | **Verification gate** (ADR-050) | a `verify` step that re-checks agent output against the platform (dry-run / read-back) before it is presented as done |
@@ -122,7 +122,7 @@ space, quantum, bio). Additional platforms append as ADR-070+.
 
 ## Consequences
 
-- **Positive**: turns "can a generated harness really *do* things?" into 18
+- **Positive**: turns "can a generated gemini really *do* things?" into 18
   one-command proofs across every host; each is a copy-paste starting point;
   the catalog doubles as living integration tests for the host adapters and the
   capability primitives; showcases third-party + metaharness value together.

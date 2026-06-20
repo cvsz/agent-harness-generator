@@ -2,7 +2,7 @@
 
 **Status**: Proposed
 **Date**: 2026-06-13
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-002 (Kernel boundary), ADR-006 (Memory + learning, the emergent-time consumption), ADR-007 (CI guards, the publish-time matrix), ADR-011 (Witness, the determinism rationale)
 
 > This ADR is part of the kernel decision, split from ADR-002 for depth. ADR-002 specifies WHAT lives in the kernel and WHY it ships as Rust → wasm + native. This ADR specifies HOW the Cargo workspace is laid out, HOW the publishing matrix is wired, and WHICH gates protect the lockstep version contract between `@metaharness/kernel` and the per-platform `@metaharness/kernel-<platform>` packages.
@@ -26,7 +26,7 @@ This ADR exists because the publishing pipeline is non-trivial and load-bearing:
 ### Cargo workspace layout
 
 ```
-ruvnet/agent-harness-generator/
+ruvnet/agent-gemini-generator/
   crates/
     kernel/                  # Rust kernel — the substrate. Pure-rust crate. No JS bindings.
       Cargo.toml             # [lib] crate-type = ["rlib"]
@@ -241,7 +241,7 @@ The lockstep contract is enforced at three checkpoints:
 
 1. **Publish time (in `publish-all-or-none.mjs`).** Every tarball's `package.json` `version` is read and asserted equal before any `npm publish` runs. Any skew aborts the publish.
 2. **Install time (in `loader.js`).** When the umbrella loads a native peer, the peer's `__VERSION` constant is compared to the umbrella's `package.json` `version`. Any skew throws.
-3. **Drift-check time (per ADR-008).** The harness's `drift check` reads the umbrella's `package.json` and verifies every installed native peer is at the same version.
+3. **Drift-check time (per ADR-008).** The gemini's `drift check` reads the umbrella's `package.json` and verifies every installed native peer is at the same version.
 
 Three checkpoints means three chances to catch the contract breaking. The runtime check (point 2) is the only one that runs in user-land; the others are CI / build-time. We rely on the runtime check most heavily because it is the only one that survives a partial install or a tampered package.
 
@@ -280,7 +280,7 @@ ADR-006 documents how the kernel **consumes** `@ruvector/emergent-time@0.1.0` (m
 
 - The `@metaharness/kernel` umbrella package's public API surface is the contract (ADR-002 §Public API surface). Whether it is served from wasm or native is an implementation detail invisible to consumers.
 - The subpath-export contract is unchanged. ADR-002's eight subpaths (`./mcp`, `./hooks`, `./memory`, `./routing`, `./marketplace`, `./witness`, `./init`, `./hosts`) work the same way regardless of target.
-- The harness's `package.json` `peerDependencies.@metaharness/kernel` is unchanged. The harness consumer does not know or care about wasm vs native.
+- The gemini's `package.json` `peerDependencies.@metaharness/kernel` is unchanged. The gemini consumer does not know or care about wasm vs native.
 
 ## Alternatives Considered
 
@@ -290,11 +290,11 @@ Ship `@metaharness/kernel` as a wasm bundle, no native binding. Rejected because
 
 ### Alternative 2: Native-only (no wasm fallback)
 
-Ship five-to-six per-platform native peers, no wasm. Rejected because Cloudflare Workers / Deno / Bun / browser cannot load native `.node` files. The whole "cross-platform independence" promise of ADR-002 §Why WASM-centric depends on wasm being the fallback. Without it, a harness running in Cloudflare Workers cannot use the kernel.
+Ship five-to-six per-platform native peers, no wasm. Rejected because Cloudflare Workers / Deno / Bun / browser cannot load native `.node` files. The whole "cross-platform independence" promise of ADR-002 §Why WASM-centric depends on wasm being the fallback. Without it, a gemini running in Cloudflare Workers cannot use the kernel.
 
 ### Alternative 3: Two completely separate packages
 
-`@metaharness/kernel-wasm` and `@metaharness/kernel-native`, both published independently, harness picks one. Rejected because the choice forces the harness author to make a decision they do not have enough information to make at install time. The umbrella + runtime triage moves the decision to runtime, where the host's actual capabilities are known.
+`@metaharness/kernel-wasm` and `@metaharness/kernel-native`, both published independently, gemini picks one. Rejected because the choice forces the gemini author to make a decision they do not have enough information to make at install time. The umbrella + runtime triage moves the decision to runtime, where the host's actual capabilities are known.
 
 ### Alternative 4: Build the wasm bundle from JavaScript (no Rust)
 

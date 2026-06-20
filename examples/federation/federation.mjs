@@ -3,7 +3,7 @@
 //
 // examples/federation/federation.mjs
 //
-// Runnable end-to-end federation demo. Spins up TWO harness instances
+// Runnable end-to-end federation demo. Spins up TWO gemini instances
 // inside tmpdirs, has them exchange peer info, and proves the federation
 // state survives serialization/deserialization across both sides.
 //
@@ -25,7 +25,7 @@ import {
   listPeers,
   saveState,
   loadState,
-} from '../../packages/create-agent-harness/dist/federate.js';
+} from '../../packages/create-agent-gemini/dist/federate.js';
 
 const args = process.argv.slice(2);
 const KEEP = args.includes('--keep');
@@ -36,11 +36,11 @@ function log(msg) { process.stderr.write(`  ${msg}\n`); }
 async function main() {
   const t0 = Date.now();
 
-  step(1, 'Provision two harness dirs (host-A, host-B)');
+  step(1, 'Provision two gemini dirs (host-A, host-B)');
   const dirA = await mkdtemp(join(tmpdir(), 'ahg-fed-A-'));
   const dirB = await mkdtemp(join(tmpdir(), 'ahg-fed-B-'));
-  await mkdir(join(dirA, '.harness'), { recursive: true });
-  await mkdir(join(dirB, '.harness'), { recursive: true });
+  await mkdir(join(dirA, '.gemini'), { recursive: true });
+  await mkdir(join(dirB, '.gemini'), { recursive: true });
   log(`A: ${dirA}`);
   log(`B: ${dirB}`);
 

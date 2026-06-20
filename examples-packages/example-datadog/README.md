@@ -8,7 +8,7 @@
 [![npm downloads](https://img.shields.io/npm/dm/@metaharness/example-datadog)](https://www.npmjs.com/package/@metaharness/example-datadog)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Node >=20](https://img.shields.io/badge/node-%3E%3D20-brightgreen)](https://nodejs.org/)
-[![Built with MetaHarness](https://img.shields.io/badge/built--with-MetaHarness-blue)](https://github.com/ruvnet/agent-harness-generator)
+[![Built with MetaHarness](https://img.shields.io/badge/built--with-MetaHarness-blue)](https://github.com/ruvnet/agent-gemini-generator)
 
 ---
 
@@ -121,7 +121,7 @@ Recommended next step: review connection pool settings and recent deploy history
 
 ## Safety
 
-- **Read-only by default.** The generated `.harness/mcp-policy.json` grants only: `metrics.queryTimeseries`, `logs.listLogs`, `monitors.listMonitors`, `monitors.getMonitor`, `incidents.listIncidents`, `incidents.getIncident`, `auditLogs.listAuditLogs`. All other Datadog tools are denied.
+- **Read-only by default.** The generated `.gemini/mcp-policy.json` grants only: `metrics.queryTimeseries`, `logs.listLogs`, `monitors.listMonitors`, `monitors.getMonitor`, `incidents.listIncidents`, `incidents.getIncident`, `auditLogs.listAuditLogs`. All other Datadog tools are denied.
 - **No secrets in source.** `DD_API_KEY` and `DD_APP_KEY` are read from environment variables only. The scaffold adds `.env` to `.gitignore` automatically.
 - **Mutation opt-in.** To enable monitor muting, incident creation, or event posting, pass `--allow-mutations` at scaffold time. This appends a clearly labeled mutation grant block to the MCP policy and emits a warning.
 - **Verification gate.** `dd-verifier` re-queries before finalising any finding. A mismatch triggers up to two re-analysis iterations before output is surfaced.
@@ -181,5 +181,5 @@ All other Datadog MCP tools: **denied** (default-deny per ADR-022).
 - [Datadog TypeScript client — GitHub](https://github.com/DataDog/datadog-api-client-typescript)
 - [Datadog TypeScript client — npm](https://www.npmjs.com/package/@datadog/datadog-api-client)
 - [Datadog Authentication docs](https://docs.datadoghq.com/api/latest/authentication/)
-- [ADR-059: example-datadog](https://github.com/ruvnet/agent-harness-generator/blob/main/docs/adrs/ADR-059-example-datadog.md)
-- [MetaHarness — agent-harness-generator](https://github.com/ruvnet/agent-harness-generator)
+- [ADR-059: example-datadog](https://github.com/ruvnet/agent-gemini-generator/blob/main/docs/adrs/ADR-059-example-datadog.md)
+- [MetaHarness — agent-gemini-generator](https://github.com/ruvnet/agent-gemini-generator)

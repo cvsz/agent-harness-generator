@@ -2,17 +2,17 @@
 
 **Status**: Proposed
 **Date**: 2026-06-13
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-002 (Kernel boundary), ADR-003 (Generator architecture), ADR-008 (Drift detection), ADR-009 (Anti-slop), ADR-010 (TDD test contracts), ADR-011 (Witness)
 
 ## Context
 
 Two repos publish things to the world:
 
-1. **`ruvnet/agent-harness-generator`** — publishes the kernel (`@metaharness/kernel`), the generator (`@metaharness/create-agent-harness` and its marketplace plugin), the host adapters (`@metaharness/host-*`), the catalogue (`@metaharness/catalogue`), the test harness, and the vertical packs (`@metaharness/vertical-*`).
-2. **Each generated harness** — publishes its own npm package and, optionally, its own plugins to the marketplace.
+1. **`ruvnet/agent-gemini-generator`** — publishes the kernel (`@metaharness/kernel`), the generator (`@metaharness/create-agent-gemini` and its marketplace plugin), the host adapters (`@metaharness/host-*`), the catalogue (`@metaharness/catalogue`), the test gemini, and the vertical packs (`@metaharness/vertical-*`).
+2. **Each generated gemini** — publishes its own npm package and, optionally, its own plugins to the marketplace.
 
-Both need CI guards. They are different guards because the failure modes are different. The generator's risks are: a kernel breaking change ships before adapters are ready; a malformed template lands; a marketplace publish flow leaks credentials. A generated harness's risks are: it publishes without provenance; it ships a plugin that fails its smoke test; its kernel-engines range drifted from what it actually runs against; it forgot to regenerate the witness manifest.
+Both need CI guards. They are different guards because the failure modes are different. The generator's risks are: a kernel breaking change ships before adapters are ready; a malformed template lands; a marketplace publish flow leaks credentials. A generated gemini's risks are: it publishes without provenance; it ships a plugin that fails its smoke test; its kernel-engines range drifted from what it actually runs against; it forgot to regenerate the witness manifest.
 
 This ADR pins down both gate sets. The gates are concrete enough that a CI engineer can read them and write the GitHub Actions YAML without guessing.
 
@@ -20,14 +20,14 @@ This ADR pins down both gate sets. The gates are concrete enough that a CI engin
 
 ### Two gate suites
 
-- **Generator-side gates** (run on `ruvnet/agent-harness-generator` PRs and releases) — Section A below.
-- **Harness-side gates** (scaffolded into every generated harness's `.github/workflows/`) — Section B below.
+- **Generator-side gates** (run on `ruvnet/agent-gemini-generator` PRs and releases) — Section A below.
+- **Gemini-side gates** (scaffolded into every generated gemini's `.github/workflows/`) — Section B below.
 
 Each gate has: a name, a trigger, what it asserts, the failure mode, and the recovery action.
 
 ## Section A — Generator-side CI gates
 
-These run in `.github/workflows/` of the `ruvnet/agent-harness-generator` repo.
+These run in `.github/workflows/` of the `ruvnet/agent-gemini-generator` repo.
 
 ### A1. `build-and-lint` — every PR
 
@@ -48,21 +48,21 @@ This is the ADR-002 §Test Contract §3 gate, made executable.
 ### A3. `kernel-import-boundary` — every PR
 
 - **Triggers on**: PRs touching `packages/kernel/`.
-- **Asserts**: the kernel's source does not `import` from outside `@metaharness/kernel/*` or its direct dependencies. Enforced by ESLint rule `import/no-restricted-paths`. No file under `packages/kernel/src/` may resolve a path to `ruflo`, `@claude-flow/*`, or any harness package.
+- **Asserts**: the kernel's source does not `import` from outside `@metaharness/kernel/*` or its direct dependencies. Enforced by ESLint rule `import/no-restricted-paths`. No file under `packages/kernel/src/` may resolve a path to `ruflo`, `@claude-flow/*`, or any gemini package.
 - **Failure mode**: PR blocked.
 - **Recovery**: factor the import out of the kernel.
 
 ### A4. `unit-tests` — every PR
 
 - **Triggers on**: every PR.
-- **Asserts**: `vitest run` across all packages. Coverage on `packages/kernel/` ≥ 85%, on `packages/create-agent-harness/` ≥ 80%, on `packages/host-*/` ≥ 75%.
+- **Asserts**: `vitest run` across all packages. Coverage on `packages/kernel/` ≥ 85%, on `packages/create-agent-gemini/` ≥ 80%, on `packages/host-*/` ≥ 75%.
 - **Failure mode**: PR blocked.
 - **Recovery**: write the tests, fix the code.
 
 ### A5. `integration-generate-trivial` — every PR
 
 - **Triggers on**: every PR.
-- **Asserts**: a trivial-tier scaffold (`create-agent-harness ci-trivial --hosts claude-code --no-interactive`) builds, passes its bundled smoke test, and `npm pack` produces a tarball that resolves.
+- **Asserts**: a trivial-tier scaffold (`create-agent-gemini ci-trivial --hosts claude-code --no-interactive`) builds, passes its bundled smoke test, and `npm pack` produces a tarball that resolves.
 - **Failure mode**: PR blocked.
 - **Recovery**: fix the template OR the generator.
 
@@ -90,7 +90,7 @@ This is the ADR-002 §Test Contract §3 gate, made executable.
 ### A9. `kernel-version-drift-check` — main only
 
 - **Triggers on**: pushes to `main` and pre-release.
-- **Asserts**: every host adapter's `peerDependencies.@metaharness/kernel` includes the current kernel version. The catalogue's `engines.kernel` includes the current kernel version. The test harness's `dependencies.@metaharness/kernel` is the exact current kernel version.
+- **Asserts**: every host adapter's `peerDependencies.@metaharness/kernel` includes the current kernel version. The catalogue's `engines.kernel` includes the current kernel version. The test gemini's `dependencies.@metaharness/kernel` is the exact current kernel version.
 - **Failure mode**: pre-release blocked.
 - **Recovery**: bump the offending package's peer range; commit.
 
@@ -118,7 +118,7 @@ This is the ADR-002 §Test Contract §3 gate, made executable.
 ### A13. `dep-audit` — every PR
 
 - **Triggers on**: every PR.
-- **Asserts**: `npm audit --audit-level=high` returns zero high+critical advisories. **Renovate** (https://docs.renovatebot.com/) — the recommended dependency-drift bot for this generator's scale — has not raised an unaddressed advisory older than 14 days. Renovate is chosen over Dependabot (`.github/dependabot.yml`) for the generator and `@metaharness/*` packages because: (a) preset inheritance lets one config drive every repo we publish from; (b) grouped updates reduce CI churn (one PR for related kernel-version bumps rather than N); (c) configurable scheduling lets us batch updates outside business hours. Generated harnesses are scaffolded with a Renovate preset by default; harness authors can switch to Dependabot if they prefer the GitHub-native simpler model.
+- **Asserts**: `npm audit --audit-level=high` returns zero high+critical advisories. **Renovate** (https://docs.renovatebot.com/) — the recommended dependency-drift bot for this generator's scale — has not raised an unaddressed advisory older than 14 days. Renovate is chosen over Dependabot (`.github/dependabot.yml`) for the generator and `@metaharness/*` packages because: (a) preset inheritance lets one config drive every repo we publish from; (b) grouped updates reduce CI churn (one PR for related kernel-version bumps rather than N); (c) configurable scheduling lets us batch updates outside business hours. Generated harnesses are scaffolded with a Renovate preset by default; gemini authors can switch to Dependabot if they prefer the GitHub-native simpler model.
 - **Failure mode**: PR blocked.
 - **Recovery**: bump the dep, mitigate, or document a CVE override (`.audit-overrides.json` with reasoning).
 
@@ -167,22 +167,22 @@ This mirrors ruflo's existing witness CI gate (ADR-103 §3).
 ### A16. `kernel-template-coherence` — main only
 
 - **Triggers on**: pushes to `main` and pre-release.
-- **Asserts**: the bundled templates in `packages/create-agent-harness/templates/` are coherent with the current `@metaharness/kernel` version. Specifically: every `import` in the templates resolves to an exported symbol in the kernel at the version pinned in `_base/package.json.hbs`.
+- **Asserts**: the bundled templates in `packages/create-agent-gemini/templates/` are coherent with the current `@metaharness/kernel` version. Specifically: every `import` in the templates resolves to an exported symbol in the kernel at the version pinned in `_base/package.json.hbs`.
 - **Failure mode**: pre-release blocked.
 - **Recovery**: fix the template OR fix the kernel export.
 
 This is the load-bearing gate that catches the failure mode "kernel was upgraded but templates were forgotten."
 
-## Section B — Harness-side CI gates (scaffolded into every generated harness)
+## Section B — Gemini-side CI gates (scaffolded into every generated gemini)
 
-Every generated harness ships `.github/workflows/` files. These are templates the generator writes; the harness author can modify them but should not delete the required gates.
+Every generated gemini ships `.github/workflows/` files. These are templates the generator writes; the gemini author can modify them but should not delete the required gates.
 
-### B1. `harness-ci.yml` — every PR
+### B1. `gemini-ci.yml` — every PR
 
-Scaffolded as `.github/workflows/ci.yml` in the harness.
+Scaffolded as `.github/workflows/ci.yml` in the gemini.
 
 ```yaml
-name: Harness CI
+name: Gemini CI
 on:
   pull_request:
   push:
@@ -198,21 +198,21 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm test
-      - run: npx <harness-name> doctor --strict       # built-in self-check
-      - run: npx <harness-name> smoke --offline       # offline smoke contract
-      - run: npx <harness-name> witness verify        # ADR-011 verification
+      - run: npx <gemini-name> doctor --strict       # built-in self-check
+      - run: npx <gemini-name> smoke --offline       # offline smoke contract
+      - run: npx <gemini-name> witness verify        # ADR-011 verification
 ```
 
 What this asserts:
 - TypeScript compile clean.
 - Unit tests pass.
-- The harness's own doctor command (built from the kernel's doctor + harness-specific checks) reports green.
-- The smoke contract (the same contract the kernel's test harness runs, parameterised for this harness) passes.
+- The gemini's own doctor command (built from the kernel's doctor + gemini-specific checks) reports green.
+- The smoke contract (the same contract the kernel's test gemini runs, parameterised for this gemini) passes.
 - The witness manifest verifies against the live tree.
 
-### B2. `harness-multi-host-smoke.yml` — every PR
+### B2. `gemini-multi-host-smoke.yml` — every PR
 
-For every host the harness declares in its `harness.config.json` `hosts[]`, run that host's adapter smoke test against an installed copy of that host. Matrix job.
+For every host the gemini declares in its `gemini.config.json` `hosts[]`, run that host's adapter smoke test against an installed copy of that host. Matrix job.
 
 ```yaml
 jobs:
@@ -226,14 +226,14 @@ jobs:
         with: { node-version: '20' }
       - run: npm ci
       - run: npm run install:host-${{ matrix.host }}
-      - run: npx <harness-name> smoke --host ${{ matrix.host }}
+      - run: npx <gemini-name> smoke --host ${{ matrix.host }}
 ```
 
-### B3. `harness-anti-slop.yml` — every PR
+### B3. `gemini-anti-slop.yml` — every PR
 
 Runs the marketplace-publish smoke contract (the anti-slop gate from ADR-009). What this asserts is detailed in ADR-009 §4 Smoke contract.
 
-### B4. `harness-publish.yml` — release tags only
+### B4. `gemini-publish.yml` — release tags only
 
 Scaffolded as `.github/workflows/release.yml`. The publish flow:
 
@@ -241,28 +241,28 @@ Scaffolded as `.github/workflows/release.yml`. The publish flow:
 2. `npm version <new-version>` if not already bumped.
 3. Regenerate the witness manifest (ADR-011).
 4. `npm publish --provenance`.
-5. If the harness has a marketplace plugin (ADR-005 §5), run the marketplace publish flow (Pinata upload, registry update, CID commit).
+5. If the gemini has a marketplace plugin (ADR-005 §5), run the marketplace publish flow (Pinata upload, registry update, CID commit).
 6. `gh release create v<version>` with the changelog excerpt.
 
 The publish step is gated by `if: success() && github.actor == 'release-bot' || contains(github.event.head_commit.message, '[publish]')`. Random commits do not trigger publishes.
 
-### B5. `harness-drift-check.yml` — weekly cron
+### B5. `gemini-drift-check.yml` — weekly cron
 
-Once a week, the harness's CI runs `npx <harness-name> drift check` (the ADR-008 drift-detection command). It opens a PR if drift is detected — the PR contains the diff against the current template and a proposed migration. The human reviews and merges.
+Once a week, the gemini's CI runs `npx <gemini-name> drift check` (the ADR-008 drift-detection command). It opens a PR if drift is detected — the PR contains the diff against the current template and a proposed migration. The human reviews and merges.
 
-This is the load-bearing gate that catches the "kernel shipped 1.3.0 but my harness is pinned to 1.2.0 and now its template is out of date" failure mode.
+This is the load-bearing gate that catches the "kernel shipped 1.3.0 but my gemini is pinned to 1.2.0 and now its template is out of date" failure mode.
 
-### B6. `harness-secret-scan.yml` — every PR
+### B6. `gemini-secret-scan.yml` — every PR
 
-Mirrors A12. Generated into the harness so the harness's own CI catches secret commits, not just the generator's CI.
+Mirrors A12. Generated into the gemini so the gemini's own CI catches secret commits, not just the generator's CI.
 
-### B7. `harness-perf-smoke.yml` — pre-release only
+### B7. `gemini-perf-smoke.yml` — pre-release only
 
-Asserts that the harness's measured boot time and memory-search latency are within budget. The budget is configurable in `harness.config.json` `perf.budgets.*`; the generator ships sensible defaults from ruflo's measured numbers (kernel startup ≤ 500 ms, memory-search ≤ 5 ms at N=20k).
+Asserts that the gemini's measured boot time and memory-search latency are within budget. The budget is configurable in `gemini.config.json` `perf.budgets.*`; the generator ships sensible defaults from ruflo's measured numbers (kernel startup ≤ 500 ms, memory-search ≤ 5 ms at N=20k).
 
 ## Branch protection rules
 
-Both repos (the generator and every generated harness) enable GitHub branch protection on `main`:
+Both repos (the generator and every generated gemini) enable GitHub branch protection on `main`:
 
 - Require PR before merging.
 - Require ≥1 reviewer (≥2 for the generator's `packages/kernel/` paths via CODEOWNERS).
@@ -271,7 +271,7 @@ Both repos (the generator and every generated harness) enable GitHub branch prot
 - Require signed commits (Ed25519 / GPG).
 - Restrict who can push to `main` (no one; PR-only).
 
-The generator ships scripts to apply these rules to a new harness on first push (`gh api -X PUT /repos/{owner}/{repo}/branches/main/protection` calls).
+The generator ships scripts to apply these rules to a new gemini on first push (`gh api -X PUT /repos/{owner}/{repo}/branches/main/protection` calls).
 
 ## Required external secrets
 
@@ -283,25 +283,25 @@ The generator's CI uses, with one repository-level secret each:
 
 Each is a GitHub Actions secret, never a `.env` commit, never logged. ADR-011 specifies how the witness seed rotates.
 
-Generated harnesses are scaffolded with the same secret names; the harness author provisions their own values.
+Generated harnesses are scaffolded with the same secret names; the gemini author provisions their own values.
 
 ## Required CODEOWNERS
 
-`.github/CODEOWNERS` ships into both the generator repo and (templated) every generated harness:
+`.github/CODEOWNERS` ships into both the generator repo and (templated) every generated gemini:
 
 ```
 # Generator repo
 packages/kernel/             @ruflo-kernel-team
-packages/create-agent-harness/  @ruflo-generator-team
+packages/create-agent-gemini/  @ruflo-generator-team
 packages/host-*/             @ruflo-host-team
 packages/vertical-packs/legal/    @ruflo-vertical-legal
 packages/vertical-packs/trading/  @ruflo-vertical-trading
 scripts/registry/            @ruflo-marketplace-team
 
-# Generated harness (template)
+# Generated gemini (template)
 .github/workflows/release.yml    @{{ author }}
 src/                          @{{ author }}
-.harness/                     @{{ author }}
+.gemini/                     @{{ author }}
 ```
 
 Reviewers are scoped narrowly so a PR touching kernel needs kernel team sign-off, etc.
@@ -316,25 +316,25 @@ An alternative-providers path (GitLab Pipelines, CircleCI) is **out of scope for
 
 The full generator-side suite (A1-A16) on a single PR runs in ≤ 15 minutes wall-clock on standard GitHub-hosted runners. Each matrix shard ≤ 8 minutes. If we cross either ceiling we revisit.
 
-The harness-side suite (B1-B3 on PR; B4 on release) runs in ≤ 10 minutes wall-clock for a default harness. Larger harnesses (more plugins, more hosts) scale linearly; the budget is enforced per-harness via `harness.config.json` `ci.budgetMinutes`.
+The gemini-side suite (B1-B3 on PR; B4 on release) runs in ≤ 10 minutes wall-clock for a default gemini. Larger harnesses (more plugins, more hosts) scale linearly; the budget is enforced per-gemini via `gemini.config.json` `ci.budgetMinutes`.
 
 ## Consequences
 
 ### What gets easier
 
 - **The "is it safe to merge?" answer is a button.** All required gates green = safe to merge. No human judgement required for the routine cases.
-- **A new harness inherits sane CI from day one.** The author does not have to know how to wire branch protection or npm provenance.
+- **A new gemini inherits sane CI from day one.** The author does not have to know how to wire branch protection or npm provenance.
 - **The publish path is hard to misuse.** Every gate that could leak a secret, ship an unverified plugin, or skip the witness regen is automated.
 
 ### What gets harder
 
 - **CI minutes have a real cost.** Every matrix job, every host adapter, every nightly run is billable. The 15/10-minute budgets are tight. ADR-007 §Performance budget commits us to maintaining them.
-- **Gate maintenance is real work.** Sixteen generator-side gates + seven harness-side gates is a non-trivial CI codebase. Each gate has a `.github/workflows/*.yml` file + a `scripts/ci/*.mjs` it invokes. We commit to keeping them small and well-tested.
+- **Gate maintenance is real work.** Sixteen generator-side gates + seven gemini-side gates is a non-trivial CI codebase. Each gate has a `.github/workflows/*.yml` file + a `scripts/ci/*.mjs` it invokes. We commit to keeping them small and well-tested.
 - **The first generator release will trip every gate.** Bootstrapping the gates onto a green starting point is part of phase 1 (ADR-001).
 
 ### What does not change
 
-- The harness author still chooses what tests they write beyond the smoke contract. The gates we scaffold are the minimum; everything above that is theirs.
+- The gemini author still chooses what tests they write beyond the smoke contract. The gates we scaffold are the minimum; everything above that is theirs.
 - The CI provider can be swapped out — only the YAML changes, not the assertions.
 
 ## Alternatives Considered
@@ -351,9 +351,9 @@ Rejected because the witness manifest is supposed to be deterministic from the c
 
 Rejected because the real-host smoke involves installing Claude Code CLI / Codex CLI / Hermes runtime in CI, which is expensive in time and credentials. Nightly is the right cadence for "the world hasn't shifted under us" — PR gates run against stubs (fast) and nightly gates run against the real thing (thorough).
 
-### Alternative 4: Make `npm-provenance` mandatory on all harness releases
+### Alternative 4: Make `npm-provenance` mandatory on all gemini releases
 
-Reject any harness publish without `--provenance`. Rejected per ADR-005 §Alternative 5 — gating absolutely on provenance excludes non-GitHub CI users. Anti-slop (ADR-009) treats provenance as a quality signal, not a gate.
+Reject any gemini publish without `--provenance`. Rejected per ADR-005 §Alternative 5 — gating absolutely on provenance excludes non-GitHub CI users. Anti-slop (ADR-009) treats provenance as a quality signal, not a gate.
 
 ### Alternative 5: No anti-slop gate at PR time (run it only at publish)
 
@@ -366,7 +366,7 @@ This ADR is satisfied when the following exist:
 ### Gate-as-code
 
 1. **All sixteen generator-side gates** exist as `.github/workflows/*.yml` files plus their `scripts/ci/*.mjs` implementations. Each runs in isolation; each can be invoked locally via `npm run ci:<gate>`.
-2. **All seven harness-side gates** are scaffolded by the generator into every produced harness. Asserted by ADR-003 §Test Contract §5 (trivial-harness end-to-end check — every generated workflow file is present and lints).
+2. **All seven gemini-side gates** are scaffolded by the generator into every produced gemini. Asserted by ADR-003 §Test Contract §5 (trivial-gemini end-to-end check — every generated workflow file is present and lints).
 
 ### Synthetic failure tests
 
@@ -374,7 +374,7 @@ This ADR is satisfied when the following exist:
 
 ### Performance test
 
-4. **CI wall-clock measurement** — a workflow-of-workflows runs the full suite against the current `main` weekly and posts to the `metrics` channel. If the wall-clock crosses 15 minutes (generator) or 10 minutes (harness, measured on a default scaffolded harness), the trend is investigated.
+4. **CI wall-clock measurement** — a workflow-of-workflows runs the full suite against the current `main` weekly and posts to the `metrics` channel. If the wall-clock crosses 15 minutes (generator) or 10 minutes (gemini, measured on a default scaffolded gemini), the trend is investigated.
 
 ### Recovery procedures
 
@@ -385,7 +385,7 @@ This ADR is satisfied when the following exist:
 ### Ruflo internals cited
 
 - `.github/workflows/v3-ci.yml` — the existing ruflo CI's structure, the basis for many of the generator's gates.
-- `v3/docs/adr/ADR-102-plugin-hook-cli-flag-regression-ci-guard.md` — the existing ruflo CI smoke harness for plugin flag regressions.
+- `v3/docs/adr/ADR-102-plugin-hook-cli-flag-regression-ci-guard.md` — the existing ruflo CI smoke gemini for plugin flag regressions.
 - `v3/docs/adr/ADR-103-witness-temporal-history.md` — the witness regen gate (A15).
 - `scripts/regen-witness.mjs` — the witness regen the gate invokes.
 

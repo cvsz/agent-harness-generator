@@ -1,6 +1,6 @@
 # Codex skill: diff two scaffolded harnesses.
 #
-# Wraps the iter-105 `harness compare a/ b/` CLI command. Answers the
+# Wraps the iter-105 `gemini compare a/ b/` CLI command. Answers the
 # question "yours and mine scaffolded different things — what changed?"
 # Reports: manifest meta drift (name, kernel, surface, host list) +
 # per-file SHA-256 fingerprints (added / removed / changed). Exit 0 on
@@ -13,12 +13,12 @@ name = "compare-harnesses"
 version = "0.1.0"
 description = "Diff two scaffolded harnesses (ADR-031). Reports manifest meta drift + host list + per-file fingerprint changes (added/removed/changed). Exits 0 IDENTICAL, 1 DRIFT, 2 missing manifest. Use --bundle for the ADR-031 schema-1 JSON envelope."
 author = "rUv <ruv@ruv.net>"
-homepage = "https://github.com/ruvnet/agent-harness-generator"
+homepage = "https://github.com/ruvnet/agent-gemini-generator"
 license = "MIT"
 
 [dispatch]
 type = "mcp_tool"
-server = "agent-harness-generator"
+server = "agent-gemini-generator"
 tool = "compare_harnesses"
 
 [command]
@@ -27,12 +27,12 @@ synopsis = "Diff two harnesses: manifest meta + host list + per-file fingerprint
 
 [[args]]
 name = "a"
-prompt = "Path to the first harness directory"
+prompt = "Path to the first gemini directory"
 required = true
 
 [[args]]
 name = "b"
-prompt = "Path to the second harness directory"
+prompt = "Path to the second gemini directory"
 required = true
 
 [[args]]

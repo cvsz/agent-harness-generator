@@ -1,8 +1,8 @@
 # education — runnable demo of `vertical:education` (iter 80)
 
-> Scaffold + validate a tutoring-pod harness in ~200ms, no network.
+> Scaffold + validate a tutoring-pod gemini in ~200ms, no network.
 >
-> _Updated in iter 128.2 — published CLI name is now `metaharness` (use `npx metaharness <name> ...` for user-facing scaffolds). Internal workspace imports below still reference the `packages/create-agent-harness/` source path._
+> _Updated in iter 128.2 — published CLI name is now `metaharness` (use `npx metaharness <name> ...` for user-facing scaffolds). Internal workspace imports below still reference the `packages/create-agent-gemini/` source path._
 
 ## Run
 
@@ -38,7 +38,7 @@ Output:
 |---|---|
 | Scaffolder (iter 4) | `scaffold()` with the iter-80 vertical |
 | Per-vertical catalog (iter 80) | 4 agent personae + 2 commands + memory skill |
-| Validate umbrella (iter 20) | `harness validate --skip-gcp` → HEALTHY |
+| Validate umbrella (iter 20) | `gemini validate --skip-gcp` → HEALTHY |
 | Diag chain (iter 76) | The umbrella includes the iter-66 diag check |
 
 The 4 agents (tutor → explainer → quiz-master → grader) and the 2 commands (`teach-next`, `mastery-report`) come from the iter-80 vertical definition. The pedagogy invariants — abstain-not-hallucinate, no teaching on unmastered prereqs, hidden rubrics — live in the system prompts so they survive any kernel update.
@@ -61,4 +61,4 @@ The script is host-aware — pass `--host=hermes` (or any of the 6) to see how t
 
 - After editing `vertical_education/` templates — quick visual confirmation
 - After bumping `@metaharness/kernel` — does the existing scaffold still pass validate?
-- In CI as a per-vertical smoke test alongside `harness validate`
+- In CI as a per-vertical smoke test alongside `gemini validate`

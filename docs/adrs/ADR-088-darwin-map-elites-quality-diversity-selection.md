@@ -2,7 +2,7 @@
 
 **Status**: Accepted (implemented)
 **Date**: 2026-06-18
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-073 (archive + score-based selection), ADR-072 (scorer ceiling), ADR-077 (DGM open-endedness), ADR-086 (efficiency tie-break), ADR-087 (graded promotion)
 
 > ADR-073 selects stalled-generation parents by top `finalScore`. Because the ADR-072 scorer ceilings at 0.985, "top finalScore" is a flat tie broken by insertion order — so the two parents are routinely the *same* mutation surface, and the search collapses onto one niche. This ADR adds opt-in MAP-Elites selection: keep the elite per behaviour niche so exploration stays diverse.
@@ -25,7 +25,7 @@ The change is deterministic (no wall-clock), so even the opt-in path is reproduc
 
 ## Consequences
 
-- Opt-in runs explore all seven surfaces instead of collapsing onto the first-explored one — the diversity half of quality-diversity, which is what makes archive-based evolution find non-obvious harness improvements (DGM, ADR-077).
+- Opt-in runs explore all seven surfaces instead of collapsing onto the first-explored one — the diversity half of quality-diversity, which is what makes archive-based evolution find non-obvious gemini improvements (DGM, ADR-077).
 - `descriptorOf` is injectable, so richer niches (surface × cost-tier × generation band) are a one-line change later without touching the archive's core.
 - Promotion (ADR-087), efficiency tie-break (ADR-086), and niche diversity (this) are now three orthogonal, independently-toggled selection refinements over the same retained archive.
 

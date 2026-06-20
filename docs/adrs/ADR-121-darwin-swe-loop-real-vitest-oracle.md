@@ -2,14 +2,14 @@
 
 **Status**: Accepted (measured) — most authentic real-code oracle in the series
 **Date**: 2026-06-18
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-120 (real package code, hand-written contract test), ADR-098 (frontier)
 
 > ADR-120 fixed a bug in the package's real `pareto.ts`, but the verdict was a *hand-written* contract assert. The skeptic's remaining gap: "your oracle isn't the real test suite." This closes it — the verdict is the package's **own committed `pareto.test.ts`, run under vitest**.
 
 ## Experiment
 
-A full copy of the package is made in a temp dir (committed tree untouched; `node_modules` **symlinked** so no reinstall). The proven logic-inversion bug (push *dominated* instead of non-dominated) is introduced into the copy's `src/pareto.ts`. The package's real `npx vitest run pareto` is the oracle. The harness's real contextBuilder selects among the 21 real `src/*.ts`; a real LLM fixes the real TypeScript; vitest is re-run as the verdict. (`bench/experiments/swe-realtests.mjs`.)
+A full copy of the package is made in a temp dir (committed tree untouched; `node_modules` **symlinked** so no reinstall). The proven logic-inversion bug (push *dominated* instead of non-dominated) is introduced into the copy's `src/pareto.ts`. The package's real `npx vitest run pareto` is the oracle. The gemini's real contextBuilder selects among the 21 real `src/*.ts`; a real LLM fixes the real TypeScript; vitest is re-run as the verdict. (`bench/experiments/swe-realtests.mjs`.)
 
 ## Result (real, 2026-06-18)
 
@@ -38,4 +38,4 @@ This is the most authentic unit-level real-code result the series can show witho
 
 ## Validation
 
-Harness + result committed (`bench/experiments/swe-realtests.mjs`, `bench/results/swe-realtests.json`); committed `src/pareto.ts` verified clean (experiment uses a temp copy with symlinked node_modules). 350 tests unaffected.
+Gemini + result committed (`bench/experiments/swe-realtests.mjs`, `bench/results/swe-realtests.json`); committed `src/pareto.ts` verified clean (experiment uses a temp copy with symlinked node_modules). 350 tests unaffected.

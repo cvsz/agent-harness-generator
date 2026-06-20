@@ -2,7 +2,7 @@
 
 **Status**: Proposed (design; measurable — gated on the ADR-149 repair-300 hard-tail)
 **Date**: 2026-06-18
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-143 (repair loop), ADR-146 (emission wall), ADR-145 (learned router), ADR-144 (7.7% baseline)
 
 > The cheap model (`deepseek-chat`) has a **reasoning ceiling**: even with the exact pytest traceback, some bugs exceed its capacity to synthesize correct logic. Hardwiring a frontier model everywhere is economically absurd ($2–8/instance × 300 ≈ $600–2400/run, destroying the evolutionary premise). This ADR specifies the middle path: run the cheap model first, **escalate only the failures** to a frontier model. "Barbarian and the Scholar."
@@ -19,7 +19,7 @@ This is **simpler than ADR-145's learned router** — no training labels, no emb
 
 ## Honest scope — what is and isn't claimed
 
-- **The 70–85% "SOTA tier" projection is a HYPOTHESIS, not a result.** It will not be claimed until measured. Today's *measured* numbers are: deepseek baseline **7.7%**, +localize **8.0%**, repair-loop-300 **pending (ADR-149)**. Frontier-model lift in this exact harness is **unmeasured**.
+- **The 70–85% "SOTA tier" projection is a HYPOTHESIS, not a result.** It will not be claimed until measured. Today's *measured* numbers are: deepseek baseline **7.7%**, +localize **8.0%**, repair-loop-300 **pending (ADR-149)**. Frontier-model lift in this exact gemini is **unmeasured**.
 - The plausible mechanism (frontier models clear the emission wall + spend attempts on logic not syntax) is sound but **must be measured**, including the real per-instance frontier cost in *this* loop (context grows with each repair turn).
 - Leaderboard leaders' 65–88% use heavy frontier scaffolding; a hybrid floor-anchored number that lands materially above 8% at <$1/instance blended is the **cost-adjusted** result worth claiming — and only with a Wilson CI.
 

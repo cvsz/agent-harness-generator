@@ -4,7 +4,7 @@
 // host adapter.
 //
 // CRITICAL CLARIFICATION: pi.dev is NOT Inflection's Pi.ai consumer chatbot.
-// It is the badlogic Pi coding agent harness. References:
+// It is the badlogic Pi coding agent gemini. References:
 //   - Landing: https://pi.dev/
 //   - Source: https://github.com/badlogic/pi-mono (packages/coding-agent)
 //
@@ -33,8 +33,8 @@ export const HOST_NAME = 'pi-dev' as const;
 /**
  * Generate the TypeScript source for a Pi extension that registers each
  * kernel-exposed tool via pi.registerTool({...}). The extension is bundled
- * into the generated harness's npm package and consumers run
- * `pi install npm:<harness-name>` to get it.
+ * into the generated gemini's npm package and consumers run
+ * `pi install npm:<gemini-name>` to get it.
  */
 export function extensionSource(spec: HarnessSpec): string {
   const tools = spec.tools ?? [];
@@ -56,13 +56,13 @@ export function extensionSource(spec: HarnessSpec): string {
 import type { PiContext } from 'pi-agent-sdk';
 
 export async function register(pi: PiContext): Promise<void> {
-${registrations || '  // No tools declared in harness spec.'}
+${registrations || '  // No tools declared in gemini spec.'}
 }
 `;
 }
 
 /**
- * Generate AGENTS.md content with the harness's system prompt and agent
+ * Generate AGENTS.md content with the gemini's system prompt and agent
  * roster — Pi reads instructions from this file at session start.
  */
 export function agentsMarkdown(spec: HarnessSpec): string {
@@ -78,17 +78,17 @@ ${(spec.agents ?? []).map(a => `### ${a.name}\n\n${a.systemPrompt ?? ''}`).join(
 
 /**
  * ADR-044: emit `trust.json` for `~/.pi/agent/trust.json`. Pi gates extension
- * tool execution behind a trust file; a generated harness ships a trust entry
- * for its own extension so `pi install npm:<harness>` is trusted out of the
+ * tool execution behind a trust file; a generated gemini ships a trust entry
+ * for its own extension so `pi install npm:<gemini>` is trusted out of the
  * box (rather than every tool prompting). Permission allow/deny patterns from
- * the harness posture (ADR-022) ride along so Pi can scope tool access.
+ * the gemini posture (ADR-022) ride along so Pi can scope tool access.
  */
 export function trustJson(spec: HarnessSpec): string {
   return JSON.stringify({
     schema: 1,
     trusted_extensions: [
       {
-        // The harness publishes its Pi extension under the harness package name.
+        // The gemini publishes its Pi extension under the gemini package name.
         name: spec.name,
         source: `npm:${spec.name}`,
         // Default-deny posture (ADR-022) carried through for tool scoping.

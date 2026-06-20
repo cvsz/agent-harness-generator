@@ -2,14 +2,14 @@
 
 **Status**: Accepted (measured) — Stage B2; honest A/B, mechanism confirmed, headline within noise at n=25
 **Date**: 2026-06-18
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-142 (open-loop pilot, 12%), ADR-126 (repair loop), ADR-127 (search/replace), ADR-138 (LLM-fitness noise)
 
 > ADR-142 set the open-loop floor (3/25 = 12%). This turns ADR-126's repair loop back on against the **same stratified 25** SWE-bench Lite instances — a controlled A/B: open-loop single-shot vs closed-loop (run the real tests in Docker, feed the traceback back, retry up to 3×).
 
 ## Method
 
-Identical sample, solver, and official `swebench` 4.1.0 Docker harness as ADR-142. The closed-loop solver (`bench/swebench/solve-repair.mjs`) adds: after each candidate patch, run the instance's `FAIL_TO_PASS` **inside its swebench Docker image**; if resolved, stop; else feed the failure back — **apply-rejection** ("your SEARCH didn't match") or the **pytest traceback** — and retry (≤3 attempts). Also includes the Stage-B1 whitespace-tolerant matcher + k=15.
+Identical sample, solver, and official `swebench` 4.1.0 Docker gemini as ADR-142. The closed-loop solver (`bench/swebench/solve-repair.mjs`) adds: after each candidate patch, run the instance's `FAIL_TO_PASS` **inside its swebench Docker image**; if resolved, stop; else feed the failure back — **apply-rejection** ("your SEARCH didn't match") or the **pytest traceback** — and retry (≤3 attempts). Also includes the Stage-B1 whitespace-tolerant matcher + k=15.
 
 ## Result (real, 2026-06-18 — independently re-confirmed by a clean batch eval)
 

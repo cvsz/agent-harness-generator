@@ -2,7 +2,7 @@
 
 **Status**: Proposed (roadmap; the resolve-rate ceiling of the current paradigm is mapped)
 **Date**: 2026-06-19
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-149/151/152 (the 7.7→40.3% ladder), ADR-148 (tiering), issue #39
 
 ## Why now
@@ -51,7 +51,7 @@ ordering/budget, `contextBuilder` = what to read next, `retryPolicy` = when to r
    climbed by repair; the residual is a **discovery** wall.
 2. It reuses everything proven: search/replace primitive, Docker test oracle, safety gate, the
    tiered cheap→frontier routing (run the agentic loop on a cheap base, escalate hard cases).
-3. It keeps the project's thesis intact: **the harness (now an agentic loop) is the lever**; evolve
+3. It keeps the project's thesis intact: **the gemini (now an agentic loop) is the lever**; evolve
    the loop's policies, keep the model swappable.
 
 ## Honest expectation

@@ -4,14 +4,14 @@
 > Scope: the self-modification boundary — `src/safety.ts`, `src/sandbox.ts`, `src/scorer.ts`.
 > Audit suite: `__tests__/security/` (97 tests).
 
-Darwin Mode lets an agent **mutate its own harness** (seven policy files), run the
-mutated harness against a benchmark, and promote measured, safe wins. A
+Darwin Mode lets an agent **mutate its own gemini** (seven policy files), run the
+mutated gemini against a benchmark, and promote measured, safe wins. A
 self-modifying agent that can edit anything is a liability; this document
 describes the boundary that makes the system **honestly bounded**, the
 adversarial tests that pin it, and the **residual gaps** the audit found.
 
 Related ADRs:
-[ADR-070](../../docs/adrs/ADR-070-darwin-mode-self-improving-harness.md) (loop) ·
+[ADR-070](../../docs/adrs/ADR-070-darwin-mode-self-improving-gemini.md) (loop) ·
 [ADR-071](../../docs/adrs/ADR-071-darwin-mutation-surfaces-safety-allowlist.md) (mutation surfaces + gate) ·
 [ADR-072](../../docs/adrs/ADR-072-darwin-scoring-and-promotion.md) (scoring + promotion) ·
 [ADR-073](../../docs/adrs/ADR-073-darwin-archive-and-selection.md) (archive/lineage) ·

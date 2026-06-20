@@ -2,7 +2,7 @@
   "experiment": "ADR-139 — averaged validation of the deepseek default (vs gemini)",
   "corpus": [
     "kernel-js",
-    "create-agent-harness",
+    "create-agent-gemini",
     "vertical-base"
   ],
   "runsPerModel": 4,

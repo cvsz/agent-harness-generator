@@ -65,7 +65,7 @@ describe('@metaharness/host-copilot (iter 127, ADR-032)', () => {
     expect(parsed.mcpServers).toEqual({});
   });
 
-  it('installRunbook is markdown that names the harness + lists every server', () => {
+  it('installRunbook is markdown that names the gemini + lists every server', () => {
     const md = installRunbook(baseSpec as any);
     expect(md).toContain('# Installing demo into GitHub Copilot');
     expect(md).toContain('VSCode 1.99 or later');

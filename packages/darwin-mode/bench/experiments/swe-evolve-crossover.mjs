@@ -22,7 +22,7 @@ const SPECS = [
   { id: 'kernel-js', pkg: 'kernel-js', suites: ['trajectory'],
     problem: 'The trajectory store rotateIfLarger rotates a small file and skips rotation when over the size limit — the size threshold is inverted.',
     bug: { file: 'src/trajectory.ts', from: 'if (s.size <= maxBytes) return false;', to: 'if (s.size > maxBytes) return false;' } },
-  { id: 'create-agent-harness', pkg: 'create-agent-harness', suites: ['constraints'],
+  { id: 'create-agent-gemini', pkg: 'create-agent-gemini', suites: ['constraints'],
     problem: 'The constraints summarise function reports allHardPass true even when a hard constraint fails.',
     bug: { file: 'src/constraints.ts', from: 'allHardPass: hard.every((r) => r.passed),', to: 'allHardPass: hard.some((r) => r.passed),' } },
   { id: 'vertical-base', pkg: 'vertical-base', suites: ['base'],

@@ -2,8 +2,8 @@
 //
 // DRACO Adaptive Cost-Optimal Routing (ADR-040) — Phase 2.
 //
-// Phase 1 (ADR-038): a harness cannot beat the model on quality. Phase 2: can a
-// harness CHOOSE the right model? The objective shifts from `quality` to
+// Phase 1 (ADR-038): a gemini cannot beat the model on quality. Phase 2: can a
+// gemini CHOOSE the right model? The objective shifts from `quality` to
 // `quality / dollar`, subject to quality >= frontier_baseline − ε.
 //
 // Method: run vanilla on each model in the pool, once per question, to build a

@@ -2,19 +2,19 @@
 
 **AWS infra agent, scaffolded in one command — S3, EC2, Lambda, DynamoDB, STS.**
 
-> **Illustrative output only.** The harness scaffolded by this package demonstrates how a metaharness agent can interact with AWS services. It is not a production-ready infrastructure tool, not audited for security compliance, and not a substitute for proper IAM design, CloudTrail enablement, or AWS Well-Architected review. All mutation operations (instance launch, S3 write, Lambda invoke, DynamoDB write) are disabled by default and require an explicit opt-in flag.
+> **Illustrative output only.** The gemini scaffolded by this package demonstrates how a metaharness agent can interact with AWS services. It is not a production-ready infrastructure tool, not audited for security compliance, and not a substitute for proper IAM design, CloudTrail enablement, or AWS Well-Architected review. All mutation operations (instance launch, S3 write, Lambda invoke, DynamoDB write) are disabled by default and require an explicit opt-in flag.
 
 [![npm version](https://img.shields.io/npm/v/%40metaharness%2Fexample-aws?style=flat-square)](https://www.npmjs.com/package/@metaharness/example-aws)
 [![npm downloads](https://img.shields.io/npm/dm/%40metaharness%2Fexample-aws?style=flat-square)](https://www.npmjs.com/package/@metaharness/example-aws)
 [![license](https://img.shields.io/npm/l/%40metaharness%2Fexample-aws?style=flat-square)](LICENSE)
 [![node](https://img.shields.io/node/v/%40metaharness%2Fexample-aws?style=flat-square)](https://nodejs.org)
-[![built with metaharness](https://img.shields.io/badge/built%20with-metaharness-6366f1?style=flat-square)](https://github.com/ruvnet/agent-harness-generator)
+[![built with metaharness](https://img.shields.io/badge/built%20with-metaharness-6366f1?style=flat-square)](https://github.com/ruvnet/agent-gemini-generator)
 
 ---
 
 ## What this is
 
-`@metaharness/example-aws` scaffolds a metaharness agent harness pre-wired to the AWS SDK for JavaScript v3 (`@aws-sdk/*`). Running the npx command drops a project directory containing:
+`@metaharness/example-aws` scaffolds a metaharness agent gemini pre-wired to the AWS SDK for JavaScript v3 (`@aws-sdk/*`). Running the npx command drops a project directory containing:
 
 - Three specialized agents: **aws-planner**, **aws-executor**, and **aws-verifier**
 - A `/aws-infra` slash command that drives a discover-plan-verify workflow across S3, EC2, Lambda, and DynamoDB
@@ -42,7 +42,7 @@
 | **DynamoDB describe** | Describe tables, read provisioned throughput |
 | **STS role chaining** | `AssumeRoleCommand` → inject temporary credentials via `fromTemporaryCredentials()` |
 | **Tiered routing** | Haiku for discovery fan-out; Sonnet/Opus for plan decisions and mutation approval |
-| **MCP default-deny** | `.harness/mcp-policy.json` grants eight tools; mutations absent by default; every call logged to `.harness/mcp-audit.jsonl` |
+| **MCP default-deny** | `.gemini/mcp-policy.json` grants eight tools; mutations absent by default; every call logged to `.gemini/mcp-audit.jsonl` |
 | **Verification gate** | aws-verifier re-reads resources after any plan; diffs expected vs actual state; blocks "done" signal until confirmed |
 | **LocalStack sandbox** | Set `AWS_ENDPOINT_URL=http://localhost:4566` to route all SDK calls to a local emulator — no live AWS required |
 | **Multi-host** | `--host all` emits configs for claude-code, codex, copilot, github-actions, hermes, openclaw, opencode, pi-dev, rvm |
@@ -58,7 +58,7 @@ npm install
 npm run doctor
 ```
 
-`harness doctor` checks Node version, validates the MCP policy schema, confirms that environment variables are present (or warns if missing), and verifies that the host adapter config is well-formed.
+`gemini doctor` checks Node version, validates the MCP policy schema, confirms that environment variables are present (or warns if missing), and verifies that the host adapter config is well-formed.
 
 ---
 
@@ -142,11 +142,11 @@ The scaffold uses `fromNodeProviderChain()` from `@aws-sdk/credential-providers`
 
 All mutating operations are excluded from the MCP policy by default. To enable them:
 
-1. Open `.harness/mcp-policy.json` in the scaffolded project.
+1. Open `.gemini/mcp-policy.json` in the scaffolded project.
 2. Add the specific tool grants you need (e.g. `aws_s3_put_object`, `aws_ec2_run_instances`, `aws_lambda_invoke`, `aws_dynamodb_put_item`).
 3. Run the scaffold or agent with the `--allow-mutations` flag.
 
-The audit log at `.harness/mcp-audit.jsonl` records every tool invocation regardless of whether mutations are enabled.
+The audit log at `.gemini/mcp-audit.jsonl` records every tool invocation regardless of whether mutations are enabled.
 
 ---
 
@@ -156,7 +156,7 @@ The audit log at `.harness/mcp-audit.jsonl` records every tool invocation regard
 - **Read-only and dry-run by default.** The MCP policy grants eight read-only and dry-run tools. No S3 write, EC2 launch, Lambda invoke, or DynamoDB write is possible without explicit policy changes.
 - **EC2 DryRun.** When the aws-executor calls `RunInstancesCommand`, `DryRun: true` is set unconditionally until `--allow-mutations` is active. A `DryRunOperation` error confirms permission; `UnauthorizedOperation` confirms denial. No instance is launched in either case.
 - **LocalStack first.** The recommended development workflow is `AWS_ENDPOINT_URL=http://localhost:4566`. Only unset this variable when you are ready to test against live AWS.
-- **Audit log.** Every MCP tool call is appended to `.harness/mcp-audit.jsonl` with timestamp, agent, tool name, and a SHA-256 hash of the parameters.
+- **Audit log.** Every MCP tool call is appended to `.gemini/mcp-audit.jsonl` with timestamp, agent, tool name, and a SHA-256 hash of the parameters.
 - **Not for production.** This example is illustrative. It is not PCI-DSS compliant, not audited for the AWS Well-Architected Framework, and not a substitute for proper IAM least-privilege design, CloudTrail logging, or security review.
 
 ---
@@ -199,7 +199,7 @@ aws-verifier (Haiku)
 
 ### MCP policy — granted tools
 
-The `.harness/mcp-policy.json` grants these eight tools by default:
+The `.gemini/mcp-policy.json` grants these eight tools by default:
 
 | Tool | Purpose |
 |---|---|
@@ -212,7 +212,7 @@ The `.harness/mcp-policy.json` grants these eight tools by default:
 | `aws_sts_get_caller_identity` | Auth sanity check |
 | `aws_sts_assume_role` | Cross-account / role elevation |
 
-Mutating tools are absent. Every call is logged to `.harness/mcp-audit.jsonl`.
+Mutating tools are absent. Every call is logged to `.gemini/mcp-audit.jsonl`.
 
 ---
 
@@ -225,5 +225,5 @@ Mutating tools are absent. Every call is logged to `.harness/mcp-audit.jsonl`.
 - [EC2 RunInstances — DryRun](https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/client/ec2/command/RunInstancesCommand)
 - [STS AssumeRole examples (JavaScript v3)](https://docs.aws.amazon.com/sdk-for-javascript/v3/developer-guide/javascript_sts_code_examples.html)
 - [LocalStack — AWS emulator](https://docs.localstack.cloud)
-- [ADR-052 — design record for this example](https://github.com/ruvnet/agent-harness-generator/tree/main/docs/adrs/ADR-052-example-aws.md)
-- [ADR-051 — examples program](https://github.com/ruvnet/agent-harness-generator/tree/main/docs/adrs/ADR-051-third-party-sdk-showcase-examples.md)
+- [ADR-052 — design record for this example](https://github.com/ruvnet/agent-gemini-generator/tree/main/docs/adrs/ADR-052-example-aws.md)
+- [ADR-051 — examples program](https://github.com/ruvnet/agent-gemini-generator/tree/main/docs/adrs/ADR-051-third-party-sdk-showcase-examples.md)

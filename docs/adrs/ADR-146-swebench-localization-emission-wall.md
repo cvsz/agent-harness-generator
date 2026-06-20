@@ -2,7 +2,7 @@
 
 **Status**: Accepted (measured) — Stage-B context fix; recall win, resolve-rate flat, bottleneck relocated
 **Date**: 2026-06-18
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-144 (full-300 baseline 7.7%), ADR-142 (empty-patch flag), ADR-143 (repair loop), ADR-126/127 (search/replace)
 
 > ADR-144's baseline had a 67% empty-patch rate. The diagnostic (this ADR's first half) showed **selection recall was only 44.7%** and 65% of empties were selection-misses → localization was the indicated fix. This ADR ships it, measures it on the full 300, and reports an honest result: **recall rose +15pp, but resolve-rate did not move** — the bottleneck relocated from retrieval to patch-emission.
@@ -34,7 +34,7 @@ Stack the ADR-143 closed-loop repair (run `FAIL_TO_PASS` in Docker, feed failure
 
 ## Honest scope / cost
 
-- Recall is measured against gold-patch file paths (no LLM); resolve-rate by the official harness. n=300, tight CIs.
+- Recall is measured against gold-patch file paths (no LLM); resolve-rate by the official gemini. n=300, tight CIs.
 - Localization adds ~$0.60 (the extra localize call/instance) for no resolve-rate gain *standalone* — it is a **prerequisite** for the repair loop's value, not a standalone win.
 - Closed-loop-300 is the heaviest run (300 × ≤3 Docker test-runs); budget is fine (~$4.6/$250), Docker time is the constraint. Only at n=300 is the repair-loop effect statistically resolvable (the n=25 A/B was +4pp within noise).
 

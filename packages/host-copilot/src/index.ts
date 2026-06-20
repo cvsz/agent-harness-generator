@@ -20,7 +20,7 @@
 //   2. No first-class slash-command system equivalent to Claude Code's
 //      `.claude/commands/` — Copilot Chat has hardcoded commands plus
 //      chat participants registered by extensions. Slash-commands from
-//      the harness are surfaced through the MCP server's prompts list.
+//      the gemini are surfaced through the MCP server's prompts list.
 //   3. No webhook / event surface — the hooks subsystem maps to MCP
 //      tool calls instead.
 
@@ -57,7 +57,7 @@ export function serverToVscode(s: McpServerSpec): Record<string, unknown> {
 }
 
 /**
- * Render the full .vscode/mcp.json content for a harness. VSCode + Copilot
+ * Render the full .vscode/mcp.json content for a gemini. VSCode + Copilot
  * read the `servers` top-level key (newer schema) OR `mcpServers` (older,
  * Claude Code-compatible). We emit `servers` per VSCode 1.99+ but include
  * a compat alias under `mcpServers` so a project that mounts under an
@@ -78,11 +78,11 @@ export function mcpJson(spec: HarnessSpec): string {
 
 /**
  * Per-host setup runbook surfaced as an `install.md` in the generated
- * harness. Walks the user through the one-time workspace-trust gate +
+ * gemini. Walks the user through the one-time workspace-trust gate +
  * Copilot subscription requirement.
  */
 export function installRunbook(spec: HarnessSpec): string {
-  const name = spec.name ?? 'this harness';
+  const name = spec.name ?? 'this gemini';
   return [
     `# Installing ${name} into GitHub Copilot (VSCode)`,
     '',
@@ -116,7 +116,7 @@ export function installRunbook(spec: HarnessSpec): string {
 }
 
 /**
- * ADR-044: emit `.github/copilot-instructions.md` from the harness system
+ * ADR-044: emit `.github/copilot-instructions.md` from the gemini system
  * prompt + description. GitHub Copilot reads this file for repo-wide custom
  * instructions; the adapter previously dropped `spec.systemPrompt`.
  */

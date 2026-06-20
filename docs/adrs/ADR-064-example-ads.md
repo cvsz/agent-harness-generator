@@ -2,14 +2,14 @@
 
 **Status**: Proposed
 **Date**: 2026-06-17
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-051 (examples program), ADR-022 (MCP default-deny), ADR-026 (tiered routing), ADR-050 (verification-gated output)
 
 ---
 
 ## Context
 
-Advertising is one of the largest programmatic domains an agent harness
+Advertising is one of the largest programmatic domains an agent gemini
 realistically touches. A single mid-market advertiser may spend millions of
 dollars per month across Google and Meta properties; a misplaced mutation
 (wrong budget, wrong audience, wrong creative) can burn spend in minutes with
@@ -28,7 +28,7 @@ thing to a first-party Node.js client for Meta.
 
 Both platforms sit in a **regulated domain**: digital advertising is governed
 by consumer-protection rules (GDPR, CCPA, platform-specific ad policies), and
-a harness that makes live mutations — budget changes, creative uploads, audience
+a gemini that makes live mutations — budget changes, creative uploads, audience
 targeting modifications — can cause real monetary and reputational harm. This
 example therefore defaults entirely to read operations and surfaces the mutation
 path only when an operator explicitly sets `ADS_MUTATIONS_ENABLED=true`.
@@ -42,7 +42,7 @@ spend. Both safety tiers are documented and defaulted.
 
 ### Why this example is worth shipping
 
-- Demonstrates how an agent harness handles *two* independent third-party
+- Demonstrates how an agent gemini handles *two* independent third-party
   platforms under a single slash command, coordinating results before surfacing
   a unified answer.
 - The GAQL fan-out pattern (one query per campaign, parallelised across
@@ -106,7 +106,7 @@ Meta's `spend` to a unified `spend_usd` field.
 
 ### MCP policy (ADR-022 default-deny)
 
-`.harness/mcp-policy.json` grants exactly:
+`.gemini/mcp-policy.json` grants exactly:
 
 ```json
 {
@@ -138,11 +138,11 @@ Meta's `spend` to a unified `spend_usd` field.
       "reason": "Live campaign update — opt-in only"
     }
   ],
-  "audit_log": ".harness/audit.jsonl"
+  "audit_log": ".gemini/audit.jsonl"
 }
 ```
 
-Every tool call is written to `.harness/audit.jsonl` regardless of grant
+Every tool call is written to `.gemini/audit.jsonl` regardless of grant
 status, including the grant decision and timestamp. Denied calls are hard
 errors, not silent drops.
 
@@ -198,7 +198,7 @@ No credentials appear in any file written by the scaffold.
    before the planner presents results. If figures disagree by more than 1%
    (floating-point rounding), the verifier flags the discrepancy and halts.
 6. **Audit log**: every API call (read or mutation) is written to
-   `.harness/audit.jsonl` with timestamp, tool, arguments hash, and response
+   `.gemini/audit.jsonl` with timestamp, tool, arguments hash, and response
    status.
 7. **Regulated-domain disclaimer**: the README carries a prominent not-for-
    production / not-certified notice (see Consequences).

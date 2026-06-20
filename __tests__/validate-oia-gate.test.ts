@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 //
-// iter 123 — `harness validate` chains the OIA manifest shape-check as
+// iter 123 — `gemini validate` chains the OIA manifest shape-check as
 // informational check #7 (ADR-034 §134). Like diag (iter 76), oia NEVER
 // fails the umbrella; OIA v0.1 is pre-stable + the manifest is opt-in.
 //
@@ -25,7 +25,7 @@ let scaffold: (opts: any) => Promise<any>;
 let oiaManifestCmd: (args: string[]) => Promise<{ code: number; lines: string[] }>;
 
 beforeAll(async () => {
-  const distDir = resolve(REPO_ROOT, 'packages', 'create-agent-harness', 'dist');
+  const distDir = resolve(REPO_ROOT, 'packages', 'create-agent-gemini', 'dist');
   if (!existsSync(join(distDir, 'validate.js'))) throw new Error('build first');
   const v = await import(`file://${join(distDir, 'validate.js')}`);
   validate = v.validate;
@@ -41,13 +41,13 @@ async function scaffoldHarness(name: string): Promise<string> {
   return dir;
 }
 
-describe('harness validate × OIA manifest gate (iter 123, ADR-034 §134)', () => {
+describe('gemini validate × OIA manifest gate (iter 123, ADR-034 §134)', () => {
   it('manifest absent → SKIP row, umbrella row present', async () => {
     const dir = await scaffoldHarness('vo-skip');
     try {
       const r = await validate([dir, '--skip-gcp']);
       const out = r.lines.join('\n');
-      expect(out).toMatch(/SKIP oia\s+— no \.harness\/oia-manifest\.json/);
+      expect(out).toMatch(/SKIP oia\s+— no \.gemini\/oia-manifest\.json/);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
@@ -70,8 +70,8 @@ describe('harness validate × OIA manifest gate (iter 123, ADR-034 §134)', () =
     const dir = await scaffoldHarness('vo-warn');
     try {
       // Write a shape-drifted manifest (schema=99, no other required fields).
-      await mkdir(join(dir, '.harness'), { recursive: true });
-      await writeFile(join(dir, '.harness', 'oia-manifest.json'), JSON.stringify({ schema: 99 }), 'utf-8');
+      await mkdir(join(dir, '.gemini'), { recursive: true });
+      await writeFile(join(dir, '.gemini', 'oia-manifest.json'), JSON.stringify({ schema: 99 }), 'utf-8');
       const r = await validate([dir, '--skip-gcp']);
       const out = r.lines.join('\n');
       expect(out).toMatch(/WARN oia\s+— oia-manifest drift/);
@@ -88,8 +88,8 @@ describe('harness validate × OIA manifest gate (iter 123, ADR-034 §134)', () =
   it('corrupt JSON manifest → WARN row with parse error', async () => {
     const dir = await scaffoldHarness('vo-corrupt');
     try {
-      await mkdir(join(dir, '.harness'), { recursive: true });
-      await writeFile(join(dir, '.harness', 'oia-manifest.json'), '{not valid json', 'utf-8');
+      await mkdir(join(dir, '.gemini'), { recursive: true });
+      await writeFile(join(dir, '.gemini', 'oia-manifest.json'), '{not valid json', 'utf-8');
       const r = await validate([dir, '--skip-gcp']);
       const out = r.lines.join('\n');
       expect(out).toMatch(/WARN oia\s+— oia-manifest parse error/);

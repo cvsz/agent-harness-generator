@@ -2,7 +2,7 @@
 
 > Brought up to date in iter 128.2 — published CLI is now `metaharness`
 > (`npx metaharness <name> ...`); workspace-internal imports below still
-> reference the `packages/create-agent-harness/` source path by design.
+> reference the `packages/create-agent-gemini/` source path by design.
 
 > One script, six hosts, one runnable demo of the multi-host parity story.
 
@@ -38,7 +38,7 @@ Total wall time across 6 hosts: ~95ms
 |---|---|
 | Scaffolder (iter 4) | `scaffold()` with each of the 6 hosts |
 | Per-host adapter (iter 2/11/12) | Each adapter emits its own config shape |
-| Validate umbrella (iter 20) | `harness validate --skip-gcp` HEALTHY for every host |
+| Validate umbrella (iter 20) | `gemini validate --skip-gcp` HEALTHY for every host |
 | Per-host parity contract (iter 23/30) | The same scaffolder produces 6 valid harnesses |
 
 If any host returns FAIL, you've found a regression that escapes the per-host e2e + validate sweep — open an issue.
@@ -59,7 +59,7 @@ The `minimal` template emits a host-agnostic file shape (`CLAUDE.md` etc.) with 
 ## Related examples
 
 - [`examples/quickstart/`](../quickstart/) — minimal scaffold + validate, default host claude-code
-- [`examples/federation/`](../federation/) — two harness instances cross-federation
+- [`examples/federation/`](../federation/) — two gemini instances cross-federation
 
 ## Test contract
 

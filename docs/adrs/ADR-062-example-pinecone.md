@@ -2,7 +2,7 @@
 
 **Status**: Proposed
 **Date**: 2026-06-17
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-051 (examples program), ADR-022 (MCP default-deny), ADR-026 (tiered routing), ADR-050 (verification-gated output)
 
 ---
@@ -11,7 +11,7 @@
 
 Retrieval-Augmented Generation (RAG) is one of the most common patterns in production agent harnesses: rather than cramming knowledge into a prompt, the agent fetches only the relevant chunks from a vector store and passes those to the model. Pinecone is the dominant managed vector database for this pattern, offering a serverless index tier, integrated inference (embedding + reranking without a separate embedding service), namespace isolation for per-agent or per-tenant memory partitioning, and a first-party MCP server (`pinecone-io/pinecone-mcp`) that already exposes upsert, search, rerank, and multi-index cascading to any MCP-capable host.
 
-For a generated harness the practical question is: can the harness treat Pinecone as a persistent memory namespace — storing documents, querying by natural-language similarity, and verifying the result by reading back — on every supported host, with safe defaults, without bespoke wiring? This showcase answers that question with a runnable one-command scaffold.
+For a generated gemini the practical question is: can the gemini treat Pinecone as a persistent memory namespace — storing documents, querying by natural-language similarity, and verifying the result by reading back — on every supported host, with safe defaults, without bespoke wiring? This showcase answers that question with a runnable one-command scaffold.
 
 The primary SDK is `@pinecone-database/pinecone` (official TypeScript client, package `@pinecone-database/pinecone`, current stable version 7.x, Node >= 20 required). Import style: `import { Pinecone } from '@pinecone-database/pinecone'`. Authentication is a single API key set in the `PINECONE_API_KEY` environment variable; the SDK reads it automatically when `new Pinecone()` is called with no arguments. There is no official sandbox or test-key tier (unlike Stripe); safety is achieved by defaulting to read-only operations and by using Pinecone's free tier (1 project, 1 index, 100 000 vectors) as the development target.
 
@@ -23,7 +23,7 @@ The primary SDK is `@pinecone-database/pinecone` (official TypeScript client, pa
 
 ### Headline capability
 
-**RAG memory: upsert text records into a Pinecone index via integrated inference, query by semantic similarity with optional reranking, and read back the top-K results to verify the harness's memory namespace is populated and queryable.** This covers the full read/write/verify loop without requiring an external embedding model.
+**RAG memory: upsert text records into a Pinecone index via integrated inference, query by semantic similarity with optional reranking, and read back the top-K results to verify the gemini's memory namespace is populated and queryable.** This covers the full read/write/verify loop without requiring an external embedding model.
 
 ### Agent and skill design
 
@@ -47,7 +47,7 @@ Slash command: **`/rag-memory`** — the single compound command that drives the
 
 ### MCP policy — granted tools
 
-The `.harness/mcp-policy.json` is default-deny and grants only the following tools from the official `pinecone-io/pinecone-mcp` server (GA as of 2026):
+The `.gemini/mcp-policy.json` is default-deny and grants only the following tools from the official `pinecone-io/pinecone-mcp` server (GA as of 2026):
 
 ```json
 {
@@ -84,9 +84,9 @@ Single environment variable: `PINECONE_API_KEY`. Set in the host's environment (
 ### Safety gates
 
 1. **No `PINECONE_API_KEY`, no run** — `bin/scaffold.mjs` and the `npm run doctor` check both emit a clear error and exit before any network call if the key is absent.
-2. **Read-only by default** — `upsertRecords` and `createIndexForModel` calls in the scaffolded harness are wrapped in a guard: `if (!process.env.PINECONE_ALLOW_WRITE) throw new Error("Set PINECONE_ALLOW_WRITE=true to enable writes")`. The `/rag-memory` slash command mirrors this: without the flag it runs search-only.
-3. **No sandbox tier exists** — Pinecone does not offer test keys or a sandbox API endpoint. Safety is achieved by: (a) the free-tier development index (pinned to 100 000 vectors, no cost), (b) the read-only default, and (c) namespace isolation (`PINECONE_NAMESPACE` defaults to `harness-dev`) so development writes never touch production namespaces.
-4. **Verification gate (ADR-050)** — after every `upsertRecords` call the verifier agent issues a `searchRecords` with the original input text and asserts the inserted record IDs appear in the top-K results. If the assertion fails, the harness surfaces a "verification failed" error rather than silently reporting success.
+2. **Read-only by default** — `upsertRecords` and `createIndexForModel` calls in the scaffolded gemini are wrapped in a guard: `if (!process.env.PINECONE_ALLOW_WRITE) throw new Error("Set PINECONE_ALLOW_WRITE=true to enable writes")`. The `/rag-memory` slash command mirrors this: without the flag it runs search-only.
+3. **No sandbox tier exists** — Pinecone does not offer test keys or a sandbox API endpoint. Safety is achieved by: (a) the free-tier development index (pinned to 100 000 vectors, no cost), (b) the read-only default, and (c) namespace isolation (`PINECONE_NAMESPACE` defaults to `gemini-dev`) so development writes never touch production namespaces.
+4. **Verification gate (ADR-050)** — after every `upsertRecords` call the verifier agent issues a `searchRecords` with the original input text and asserts the inserted record IDs appear in the top-K results. If the assertion fails, the gemini surfaces a "verification failed" error rather than silently reporting success.
 5. **No PII guidance** — the README notes that vectors are derived from text and that users should not upsert personal data to shared indexes without appropriate access controls. The example does not handle PII and is not HIPAA-compliant.
 
 ### Index model
@@ -99,7 +99,7 @@ The example defaults to a Pinecone integrated-inference index using the `multili
 
 - One-command scaffold wires a fully functional RAG memory loop across all nine metaharness hosts with a single API key.
 - Integrated inference means zero external embedding dependency — the scaffold has one less moving part to break.
-- Namespace isolation (`harness-dev` default) makes it safe to run against a shared project without stomping production data.
+- Namespace isolation (`gemini-dev` default) makes it safe to run against a shared project without stomping production data.
 - The MCP server surface (`pinecone-io/pinecone-mcp`, GA 2026) means hosts that support MCP (Claude Code, Codex, Hermes, OpenCode) get native tool access without any custom server code.
 - The verification gate (read-back + stats check) provides an exact, cheap confirmation that the vector store reflects what the agent wrote — turning "upsert returned 200" into "the data is actually there and retrievable".
 - The cascading-search tool enables multi-index RAG — a natural extension for users who segment their knowledge across indexes by topic or date.

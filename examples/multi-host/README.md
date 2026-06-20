@@ -2,7 +2,7 @@
 
 > Updated in iter 128.2 to use the published CLI name `metaharness` (https://www.npmjs.com/package/metaharness).
 
-Shows a single harness targeting both Claude Code AND Codex with the same kernel + content.
+Shows a single gemini targeting both Claude Code AND Codex with the same kernel + content.
 
 ## What you'll see
 
@@ -25,7 +25,7 @@ ops-demo/
 │   └── settings.json          # claude-code adapter output
 ├── .codex/
 │   └── config.toml            # codex adapter output (TOML)
-└── .harness/
+└── .gemini/
     ├── manifest.json          # records hosts: [claude-code, codex]
     └── manifest.sha256
 ```
@@ -40,7 +40,7 @@ claude mcp add ops-demo -- npx -y ops-demo mcp start
 OR:
 
 ```bash
-# Codex path — same harness, different config file
+# Codex path — same gemini, different config file
 codex mcp add ops-demo -- npx -y ops-demo mcp start
 ```
 
@@ -48,14 +48,14 @@ The kernel + agents + skills don't know which host they're running under. The ho
 
 ## Why this matters
 
-Most harness generators force you to pick one host. This generator factors the kernel + content out of the host glue, so a single npm-publishable harness ships everywhere the kernel runs.
+Most gemini generators force you to pick one host. This generator factors the kernel + content out of the host glue, so a single npm-publishable gemini ships everywhere the kernel runs.
 
 ## Self-evolution add-on
 
-If you want this multi-host harness to share learned weights across hosts (per-host stats stay separate; learned tier-preference is global):
+If you want this multi-host gemini to share learned weights across hosts (per-host stats stay separate; learned tier-preference is global):
 
 ```js
-// In your harness's init.ts:
+// In your gemini's init.ts:
 import { SelfEvolvingRouter } from '@metaharness/kernel/self-evolution';
 
 const router = new SelfEvolvingRouter({

@@ -1,7 +1,7 @@
 # ADR-046: Real-Install Host Verification (and the schema bugs it caught)
 
 **Status**: Implemented (2026-06-16)
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-036 (host-opencode), ADR-004 (host integration), ADR-044 (capability coverage), ADR-045 (CLI host wiring)
 
 ---
@@ -40,7 +40,7 @@ failed check); runtimes that aren't installed report `skip`, so CI stays green.
 > gate is itself run *from inside* a `claude` session, the nested `claude -p`
 > flakes intermittently (CLI-in-CLI contention) — so the gate's claude-code
 > check retries once and a lone in-session miss is a known artifact, not a
-> harness defect. Run the gate from a plain shell for a clean 7/7.
+> gemini defect. Run the gate from a plain shell for a clean 7/7.
 
 ### Resolving pi-dev + hermes (initially thought infeasible)
 
@@ -76,13 +76,13 @@ failed check); runtimes that aren't installed report `skip`, so CI stays green.
 
 3. **hermes** (fixed vs template): real hermes config is a nested schema
    (`model:`, `agent:`, `skills:`, `memory:`, …) with **no** `name`/`description`/
-   `system_prompt`/`scrub_*`/`agents:` top-level keys. The harness identity now
+   `system_prompt`/`scrub_*`/`agents:` top-level keys. The gemini identity now
    maps to `model.provider: "auto"` + `agent.personalities.<name>` (a name→prompt
    map). Hermes-4 `<think>`/`<tool_call>` scrubbing is runtime logic, not a
    config key, so it is no longer written into the YAML.
 
 Each fix was applied in all three codegen paths — the adapter
-(`packages/host-*`), the CLI (`packages/create-agent-harness/src/host-config.ts`),
+(`packages/host-*`), the CLI (`packages/create-agent-gemini/src/host-config.ts`),
 and the web-UI (`apps/web-ui/src/generator/scaffold.ts`) — and the host unit
 tests updated to assert the verified-real schema.
 

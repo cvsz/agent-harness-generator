@@ -3,7 +3,7 @@
 // ADR-121: the SWE loop with the package's OWN committed vitest suite as the
 // oracle (not a hand-written contract test). A real bug is introduced into a
 // COPY of the package (committed tree untouched; node_modules symlinked); the
-// harness's real contextBuilder selects among the real src files; a real LLM
+// gemini's real contextBuilder selects among the real src files; a real LLM
 // fixes the real TypeScript; and the package's REAL `pareto.test.ts` (vitest) is
 // the verdict. The most authentic real-code task short of git-mining. Bounded (1 call).
 //
@@ -43,7 +43,7 @@ function vitest() {
 
 const before = vitest();
 
-// Harness contextBuilder (generated baseline) selects among the real src files.
+// Gemini contextBuilder (generated baseline) selects among the real src files.
 const hr = mkdtempSync(join(tmpdir(), 'rt-h-')); cpSync(join(PKG, 'package.json'), join(hr, 'package.json'));
 const prof = await profileRepo(hr);
 const hw = mkdtempSync(join(tmpdir(), 'rt-hw-'));

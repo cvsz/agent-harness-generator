@@ -24,7 +24,7 @@ try {
   execSync(cmd, { stdio: 'inherit' });
   console.log('');
   console.log(`Sales pod scaffolded into ./${name}`);
-  console.log(`Next: cd ${name} && npm install && harness doctor`);
+  console.log(`Next: cd ${name} && npm install && gemini doctor`);
   console.log(`Then: claude -p --plugin-dir ${name} "Run the sales pipeline on lead: <your lead>"`);
 } catch (err) {
   console.error(`metaharness scaffold failed: ${err.message || err}`);

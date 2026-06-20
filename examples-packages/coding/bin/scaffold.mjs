@@ -29,5 +29,5 @@ try {
 console.log('');
 console.log(`Next steps:`);
 console.log(`  cd ${name} && npm install`);
-console.log(`  harness doctor`);
+console.log(`  gemini doctor`);
 console.log(`  claude --plugin-dir . "Ship your first feature"`);

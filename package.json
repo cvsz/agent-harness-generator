@@ -1,12 +1,12 @@
 {
-  "name": "agent-harness-generator",
+  "name": "agent-gemini-generator",
   "version": "0.1.0",
   "private": true,
-  "description": "Scaffold your own focused AI agent harness — workspace root",
-  "homepage": "https://github.com/ruvnet/agent-harness-generator",
+  "description": "Scaffold your own focused AI agent gemini — workspace root",
+  "homepage": "https://github.com/ruvnet/agent-gemini-generator",
   "repository": {
     "type": "git",
-    "url": "https://github.com/ruvnet/agent-harness-generator.git"
+    "url": "https://github.com/ruvnet/agent-gemini-generator.git"
   },
   "license": "MIT",
   "author": "rUv <ruv@ruv.net>",
@@ -27,10 +27,10 @@
     "pretest": "npm run build"
   },
   "devDependencies": {
-    "@napi-rs/cli": "^3.0.0",
-    "@types/node": "^20.0.0",
-    "typescript": "^5.4.0",
-    "vitest": "^2.0.0"
+    "@napi-rs/cli": "^3.7.2",
+    "@types/node": "^26.0.0",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.9"
   },
   "engines": {
     "node": ">=20.0.0"

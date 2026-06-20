@@ -8,13 +8,13 @@
 [![npm downloads](https://img.shields.io/npm/dm/@metaharness/example-qiskit?label=downloads)](https://www.npmjs.com/package/@metaharness/example-qiskit)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![node](https://img.shields.io/badge/node-%3E%3D20-brightgreen)](https://nodejs.org)
-[![built with metaharness](https://img.shields.io/badge/built%20with-metaharness-8a2be2)](https://github.com/ruvnet/agent-harness-generator)
+[![built with metaharness](https://img.shields.io/badge/built%20with-metaharness-8a2be2)](https://github.com/ruvnet/agent-gemini-generator)
 
 ---
 
 ## Intro
 
-`@metaharness/example-qiskit` scaffolds an agent harness that translates natural-language quantum tasks into OpenQASM 3 circuits, simulates them locally (zero credentials required), validates circuit fidelity against a hardware-noise model, and — only when you explicitly opt in — submits a verified job to IBM Quantum Platform.
+`@metaharness/example-qiskit` scaffolds an agent gemini that translates natural-language quantum tasks into OpenQASM 3 circuits, simulates them locally (zero credentials required), validates circuit fidelity against a hardware-noise model, and — only when you explicitly opt in — submits a verified job to IBM Quantum Platform.
 
 **What it IS:**
 - A one-command scaffold for a quantum-capable MetaHarness agent
@@ -34,10 +34,10 @@
 | MetaHarness capability | How it is shown |
 |---|---|
 | **Tiered model routing** (ADR-026) | Haiku handles REST calls and result parsing; Sonnet/Opus handles circuit planning and fidelity analysis |
-| **MCP default-deny** (ADR-022) | `.harness/mcp-policy.json` grants only 6 tools: `ruqu_simulate`, `ruqu_verify`, `ruqu_replay`, `fetch`, `read_file`, `write_file` — all others denied, all calls logged to `.harness/mcp-audit.jsonl` |
+| **MCP default-deny** (ADR-022) | `.gemini/mcp-policy.json` grants only 6 tools: `ruqu_simulate`, `ruqu_verify`, `ruqu_replay`, `fetch`, `read_file`, `write_file` — all others denied, all calls logged to `.gemini/mcp-audit.jsonl` |
 | **Slash command** | `/qiskit` drives the full plan → simulate → verify pipeline |
 | **Specialized agents** | `circuit-planner` (NL to QASM, frontier tier) · `sim-executor` (REST calls + ruqu tools, cheap tier) · `verify-reporter` (fidelity gate, frontier tier) |
-| **Verification gate** (ADR-050) | Hardware submission is blocked until KL divergence between ideal and noisy distributions passes a configurable threshold; gate result written to `.harness/output/verify-report.json` |
+| **Verification gate** (ADR-050) | Hardware submission is blocked until KL divergence between ideal and noisy distributions passes a configurable threshold; gate result written to `.gemini/output/verify-report.json` |
 
 ### Quantum-specific capabilities
 
@@ -50,7 +50,7 @@
 | EstimatorV2 expectation values | Pauli observable expectation values against a parameterised circuit |
 | Real QPU job submission | Opt-in only via `--submit-to-hardware`; requires `QISKIT_IBM_TOKEN` + `QISKIT_IBM_INSTANCE` |
 | Job status polling | IBM REST API `GET /jobs/{id}` polling until terminal state |
-| Circuit audit trail | Every circuit identified by content-derived SHA-256 ID; full audit in `.harness/mcp-audit.jsonl` |
+| Circuit audit trail | Every circuit identified by content-derived SHA-256 ID; full audit in `.gemini/mcp-audit.jsonl` |
 
 ---
 
@@ -92,7 +92,7 @@ npx @metaharness/example-qiskit@latest my-quantum-bot --host all
 | `QISKIT_IBM_CHANNEL` | Optional, defaults to `ibm_quantum_platform` | Set to `ibm_quantum_platform` (recommended) or `ibm_cloud` |
 | `IQP_API_TOKEN` | Direct REST API calls (same 44-character key as `QISKIT_IBM_TOKEN`) | Same source as above |
 
-None of these are required for local simulation. When all are absent the harness runs in **local-only mode** using `ruqu_simulate` and Python fake backends — no network calls, no credentials, no QPU minutes spent.
+None of these are required for local simulation. When all are absent the gemini runs in **local-only mode** using `ruqu_simulate` and Python fake backends — no network calls, no credentials, no QPU minutes spent.
 
 ### Sandbox / test mode
 
@@ -102,7 +102,7 @@ IBM Quantum Platform does not offer a separate sandbox tier with test credential
 - **Read-only cloud probe**: with credentials set, `GET /backends` is called to list available backends. This is read-only and has no cost.
 - **Hardware submission**: gated behind `--submit-to-hardware`. This is the only call with cost or queue implications.
 
-To use the harness safely without IBM credentials, simply omit all env vars. Local simulation is always available and produces meaningful fidelity results.
+To use the gemini safely without IBM credentials, simply omit all env vars. Local simulation is always available and produces meaningful fidelity results.
 
 ```bash
 # Full local-only run — zero credentials, zero cost
@@ -141,7 +141,7 @@ To use the harness safely without IBM credentials, simply omit all env vars. Loc
 1. `circuit-planner` (frontier tier) translates the description to an OpenQASM 3 string
 2. `sim-executor` (cheap tier) calls `ruqu_simulate` for ideal statevector probabilities
 3. `sim-executor` calls the Python fake backend (or IBM REST API for hardware) for noisy SamplerV2 bitstring distributions
-4. `verify-reporter` (frontier tier) computes KL divergence, checks against the fidelity threshold (default 0.05), and writes `.harness/output/verify-report.json`
+4. `verify-reporter` (frontier tier) computes KL divergence, checks against the fidelity threshold (default 0.05), and writes `.gemini/output/verify-report.json`
 5. If `--submit-to-hardware` was passed and the gate passes, `sim-executor` submits the job and polls `GET /jobs/{id}` to completion
 
 ### Representative prompts
@@ -158,8 +158,8 @@ List all available IBM Quantum backends sorted by qubit count.
 
 ## Safety
 
-- **Secrets via environment only.** No token, key, or CRN value is ever written to a scaffolded file. `.harness/` and `.env` are listed in the generated `.gitignore`.
-- **Local simulation by default.** Hardware submission requires `--submit-to-hardware`. Without this flag, the harness never calls `POST /jobs`.
+- **Secrets via environment only.** No token, key, or CRN value is ever written to a scaffolded file. `.gemini/` and `.env` are listed in the generated `.gitignore`.
+- **Local simulation by default.** Hardware submission requires `--submit-to-hardware`. Without this flag, the gemini never calls `POST /jobs`.
 - **Qubit limit enforced.** `ruqu_simulate` rejects circuits with more than 16 qubits (ruqu-mcp v0.0 spec limit). Circuits above this limit are flagged before any IBM call.
 - **MCP surface is minimal.** Only 6 MCP tools are granted (see How it works). All invocations are logged.
 - **Not for production.** This example is illustrative. Quantum computing results are probabilistic; fake-backend noise models are approximations of real QPU behaviour, not certified reproductions. Do not use this scaffold for production scientific, financial, pharmaceutical, or cryptographic workloads.
@@ -192,23 +192,23 @@ circuit-planner  ──(QASM string)──▶  sim-executor  ──(results)─�
 ```json
 {
   "default": "deny",
-  "audit_log": ".harness/mcp-audit.jsonl",
+  "audit_log": ".gemini/mcp-audit.jsonl",
   "grants": [
     { "tool": "ruqu_simulate",  "reason": "local statevector simulation — no hardware, no credentials" },
     { "tool": "ruqu_verify",    "reason": "circuit structure validation and audit-code checking" },
     { "tool": "ruqu_replay",    "reason": "deterministic re-execution for verification gate" },
     { "tool": "fetch",          "reason": "IBM Quantum REST API calls (backends, job submit, job status)" },
     { "tool": "read_file",      "reason": "read QASM circuit files from working directory" },
-    { "tool": "write_file",     "reason": "write simulation results and circuit artefacts to .harness/output/" }
+    { "tool": "write_file",     "reason": "write simulation results and circuit artefacts to .gemini/output/" }
   ]
 }
 ```
 
-All other MCP tools are denied. Every granted-tool invocation is appended to `.harness/mcp-audit.jsonl` with timestamp, tool name, content-derived circuit ID, and result summary.
+All other MCP tools are denied. Every granted-tool invocation is appended to `.gemini/mcp-audit.jsonl` with timestamp, tool name, content-derived circuit ID, and result summary.
 
 ### Verification gate
 
-The gate in `verify-reporter` computes the KL divergence between the ideal probability distribution (from `ruqu_simulate`) and the noisy bitstring distribution (from `SamplerV2` on `FakeManilaV2`). If divergence exceeds the threshold (default 0.05, configurable via `QISKIT_FIDELITY_THRESHOLD`), the gate fails and hardware submission is blocked regardless of flags. The full gate report is written to `.harness/output/verify-report.json`.
+The gate in `verify-reporter` computes the KL divergence between the ideal probability distribution (from `ruqu_simulate`) and the noisy bitstring distribution (from `SamplerV2` on `FakeManilaV2`). If divergence exceeds the threshold (default 0.05, configurable via `QISKIT_FIDELITY_THRESHOLD`), the gate fails and hardware submission is blocked regardless of flags. The full gate report is written to `.gemini/output/verify-report.json`.
 
 ---
 
@@ -218,6 +218,6 @@ The gate in `verify-reporter` computes the KL divergence between the ideal proba
 - Qiskit IBM Runtime (Python SDK, PyPI): https://pypi.org/project/qiskit-ibm-runtime/
 - IBM Quantum REST API reference: https://quantum.cloud.ibm.com/docs/en/api/qiskit-runtime-rest
 - Qiskit Runtime local testing mode: https://quantum.cloud.ibm.com/docs/en/guides/local-testing-mode
-- ruqu-mcp MCP server (ADR-008): https://github.com/ruvnet/agent-harness-generator
-- ADR-068 (this design): https://github.com/ruvnet/agent-harness-generator/blob/main/docs/adrs/ADR-068-example-qiskit.md
-- ADR-051 (examples program): https://github.com/ruvnet/agent-harness-generator/blob/main/docs/adrs/ADR-051-third-party-sdk-showcase-examples.md
+- ruqu-mcp MCP server (ADR-008): https://github.com/ruvnet/agent-gemini-generator
+- ADR-068 (this design): https://github.com/ruvnet/agent-gemini-generator/blob/main/docs/adrs/ADR-068-example-qiskit.md
+- ADR-051 (examples program): https://github.com/ruvnet/agent-gemini-generator/blob/main/docs/adrs/ADR-051-third-party-sdk-showcase-examples.md

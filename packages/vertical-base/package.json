@@ -2,10 +2,10 @@
   "name": "@metaharness/vertical-base",
   "version": "0.1.0",
   "description": "Shared contract for @metaharness/vertical-* packs — VerticalPack interface, manifest schema, template-files protocol",
-  "homepage": "https://github.com/ruvnet/agent-harness-generator",
+  "homepage": "https://github.com/ruvnet/agent-gemini-generator",
   "repository": {
     "type": "git",
-    "url": "https://github.com/ruvnet/agent-harness-generator.git",
+    "url": "https://github.com/ruvnet/agent-gemini-generator.git",
     "directory": "packages/vertical-base"
   },
   "license": "MIT",
@@ -24,12 +24,12 @@
     "test": "vitest run --passWithNoTests",
     "lint": "tsc --noEmit"
   },
-  "keywords": ["agent-harness", "vertical-pack", "ruflo"],
+  "keywords": ["agent-gemini", "vertical-pack", "ruflo"],
   "publishConfig": { "access": "public" },
   "devDependencies": {
-    "@types/node": "^20.0.0",
-    "typescript": "^5.4.0",
-    "vitest": "^2.0.0"
+    "@types/node": "^26.0.0",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.9"
   },
   "engines": { "node": ">=20.0.0" }
 }

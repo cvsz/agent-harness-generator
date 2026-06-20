@@ -20,7 +20,7 @@ describe('marketplace-entry generator', () => {
     const entry = buildMetaEntry(plugin, rootPkg, { now: '2026-06-13T20:00:00.000Z' });
     const v = validateEntry(entry);
     expect(v.ok, `validation: ${v.problems.join('; ')}`).toBe(true);
-    expect(entry.id).toBe('agent-harness-generator');
+    expect(entry.id).toBe('agent-gemini-generator');
     expect(entry.version).toMatch(/^\d+\.\d+\.\d+/);
     expect(entry.skills.length).toBeGreaterThanOrEqual(4);
     expect(entry.commands.length).toBeGreaterThanOrEqual(4);
@@ -30,10 +30,10 @@ describe('marketplace-entry generator', () => {
     const plugin = JSON.parse(await readFile(join(ROOT, '.claude-plugin', 'plugin.json'), 'utf-8'));
     const rootPkg = JSON.parse(await readFile(join(ROOT, 'package.json'), 'utf-8'));
     const entry = buildMetaEntry(plugin, rootPkg);
-    expect(entry.skills).toContain('create-harness');
-    expect(entry.skills).toContain('publish-harness');
-    expect(entry.skills).toContain('validate-harness');
-    expect(entry.skills).toContain('harness-secrets');
+    expect(entry.skills).toContain('create-gemini');
+    expect(entry.skills).toContain('publish-gemini');
+    expect(entry.skills).toContain('validate-gemini');
+    expect(entry.skills).toContain('gemini-secrets');
   });
 
   it('mirrors the iter-24 6-host catalog in tags', async () => {

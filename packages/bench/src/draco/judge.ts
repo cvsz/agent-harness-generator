@@ -6,12 +6,12 @@
 // cites? This is the one dimension a regex cannot check — it needs a model.
 // To keep it honest + reproducible:
 //   - the judge model is PINNED per corpus version and is a model NOT used
-//     anywhere in the fusion harness (independence — a model cannot judge its
+//     anywhere in the fusion gemini (independence — a model cannot judge its
 //     own work);
 //   - the judge PROMPT is pinned (versioned) so a score is comparable across
 //     runs on the same corpus version;
 //   - the judge transport is INJECTED (same OpenRouterTransport interface as
-//     the harness), so M4 is fully offline-testable with a mock — no live key.
+//     the gemini), so M4 is fully offline-testable with a mock — no live key.
 //
 // The judge returns a single 0-1 faithfulness score per answer. NOTHING here
 // runs live by default; a real judged score needs --live + OPENROUTER_API_KEY.

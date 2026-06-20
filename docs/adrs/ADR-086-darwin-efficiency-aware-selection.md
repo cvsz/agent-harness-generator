@@ -2,7 +2,7 @@
 
 **Status**: Accepted (implemented)
 **Date**: 2026-06-18
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-072 (lightweight scorer + promotion gate), ADR-073 (archive + selection), ADR-075 (reproducibility clause), ADR-084 (failure-driven mutation), ADR-076 (rigorous benchmark layer)
 
 > A measured fact about ADR-072's scorer: every safe, test-passing variant earns `finalScore = 0.985`. The scorer is a correctness/safety **gate**, not a quality discriminator — so `archive.best()` picks among ceiling-tied variants by insertion order, which is arbitrary. This ADR adds an **opt-in** tie-break that gives selection a real efficiency gradient without touching the frozen, reproducible scorer.
@@ -31,7 +31,7 @@ Separate the **gate** (reproducible, in the scorer) from the **gradient** (effic
 
 ## Consequences
 
-- Real runs that opt in now converge toward the *most efficient* harness among those that clear the gate — a meaningful, if secondary, fitness signal that the ceiling-bound scorer cannot express.
+- Real runs that opt in now converge toward the *most efficient* gemini among those that clear the gate — a meaningful, if secondary, fitness signal that the ceiling-bound scorer cannot express.
 - Reproducible runs (CI, ADR-075 tests, default usage) are byte-for-byte unchanged.
 - This is the minimum, safe step toward graded fitness. The fuller answer — a graded `BenchScore` with non-stubbed cost/latency over a held-out task suite (ADR-076) wired into `evolve --bench` — remains the next milestone; this ADR makes the *default* loop usefully efficiency-aware in the meantime.
 

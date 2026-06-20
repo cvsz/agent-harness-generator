@@ -4,7 +4,7 @@
 // examples/education/education.mjs
 //
 // Runnable demo of the iter-80 vertical:education vertical: scaffold
-// a tutoring-pod harness, validate it, and surface the 4-agent shape
+// a tutoring-pod gemini, validate it, and surface the 4-agent shape
 // (tutor / explainer / quiz-master / grader) + the 2 commands
 // (teach-next / mastery-report) so a contributor can see the new
 // vertical work end-to-end without invoking npm or pulling network.
@@ -20,8 +20,8 @@ import { mkdtemp, rm, readdir, readFile, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
 import { existsSync } from 'node:fs';
-import { scaffold } from '../../packages/create-agent-harness/dist/index.js';
-import { validate } from '../../packages/create-agent-harness/dist/validate.js';
+import { scaffold } from '../../packages/create-agent-gemini/dist/index.js';
+import { validate } from '../../packages/create-agent-gemini/dist/validate.js';
 
 const HOSTS = ['claude-code', 'codex', 'pi-dev', 'hermes', 'openclaw', 'rvm'];
 

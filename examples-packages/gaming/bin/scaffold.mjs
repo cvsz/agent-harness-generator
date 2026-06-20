@@ -30,7 +30,7 @@ process.stdout.write(
     '',
     `  Next steps:`,
     `    cd ${name}`,
-    `    npm install && harness doctor`,
+    `    npm install && gemini doctor`,
     `    claude -p --plugin-dir . "/pitch a co-op deckbuilder set on a generation ship"`,
     '',
   ].join('\n'),

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 //
-// DRACO live-citation enforcer — the harness-side Self-RAG counterpart to the
+// DRACO live-citation enforcer — the gemini-side Self-RAG counterpart to the
 // grounding gate (ADR-038 arm 6).
 //
 // The grounding gate (arm 5) proved the ONLY honest grounding win is when a dead
@@ -116,11 +116,11 @@ const STOP = new Set([
 ]);
 
 /**
- * Build a live-mirror pool from a harness's OWN retrieved-source text (the
+ * Build a live-mirror pool from a gemini's OWN retrieved-source text (the
  * `search`/`grade` stage output). For each URL on a line, the support terms are
  * the meaningful words sharing that line (the source's topic/description) — so a
  * graded source can be matched to a claim it covers. This lets the live-citation
- * enforcer rescue a dead citation using a source the harness ALREADY retrieved,
+ * enforcer rescue a dead citation using a source the gemini ALREADY retrieved,
  * with no extra fetch and no fabrication. Pure + deterministic.
  */
 export function poolFromSourceText(sourceText: string): PooledSource[] {

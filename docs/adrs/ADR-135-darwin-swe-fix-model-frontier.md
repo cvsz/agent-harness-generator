@@ -2,14 +2,14 @@
 
 **Status**: Accepted (measured) — a real "optimize" finding on the model axis
 **Date**: 2026-06-18
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-085 (polyglot model frontier — cheap beats frontier for code), ADR-132 (multi-package corpus), ADR-130 (fitness)
 
 > The runner (123–134) has only ever used `gemini-2.5-flash`. "Optimize" raises the obvious question the SWE arc never asked: *which model* maximizes resolve-rate per dollar on the SWE-fix task? This is ADR-085's cheap-beats-frontier check applied to `runSweBenchTask` — and it finds the current default is not the best.
 
 ## Experiment
 
-The same 3 external-package corpus (kernel-js, create-agent-harness, vertical-base) and a fixed harness config (search/replace, maxAttempts=2, k=6) are run across four OpenRouter models; only the **model** varies. Resolve-rate and cost are measured per model. (`bench/experiments/swe-model-frontier.mjs`.)
+The same 3 external-package corpus (kernel-js, create-agent-gemini, vertical-base) and a fixed gemini config (search/replace, maxAttempts=2, k=6) are run across four OpenRouter models; only the **model** varies. Resolve-rate and cost are measured per model. (`bench/experiments/swe-model-frontier.mjs`.)
 
 ## Result (real, 2026-06-18)
 
@@ -34,7 +34,7 @@ google/gemini-2.5-flash     2/3       $0.0091   220      ← current default; FA
 
 ## Consequences
 
-- Concrete optimization: the SWE runner should default to `deepseek-chat` (and the fitness loop of ADR-133/134 could evolve the **model** as another gene). The "model" axis is now part of the harness optimization surface, with measured evidence.
+- Concrete optimization: the SWE runner should default to `deepseek-chat` (and the fitness loop of ADR-133/134 could evolve the **model** as another gene). The "model" axis is now part of the gemini optimization surface, with measured evidence.
 - Extends the cheap-beats-frontier thesis (ADR-085) from code-generation to real bug-fixing.
 
 ## Validation

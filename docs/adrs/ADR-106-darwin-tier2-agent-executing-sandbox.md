@@ -2,10 +2,10 @@
 
 **Status**: Accepted (implemented + measured)
 **Date**: 2026-06-18
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-101 (the keystone requirement), ADR-102 (Tier-1 deterministic mock), ADR-071 (safety sandbox), ADR-104 (mutation exploration). This is **Tier 2** of ADR-101.
 
-> ADR-102 (Tier 1) made traces depend on surface *parameters* (regex-extracted). This ADR runs the surfaces' *actual code*: a variant's real `planner` / `contextBuilder` / `retryPolicy` / `toolPolicy` modules execute in a child process and drive the agent loop. The harness's evolved logic — not a proxy for it — now decides the outcome.
+> ADR-102 (Tier 1) made traces depend on surface *parameters* (regex-extracted). This ADR runs the surfaces' *actual code*: a variant's real `planner` / `contextBuilder` / `retryPolicy` / `toolPolicy` modules execute in a child process and drive the agent loop. The gemini's evolved logic — not a proxy for it — now decides the outcome.
 
 ## Decision
 
@@ -35,7 +35,7 @@ The loop evolves the contextBuilder's **real code** (window 30 → 65) and climb
 
 ## Honest scope
 
-- The agent loop and tasks are still **synthetic** (a deterministic file-location task), not a real LLM solving a real repo issue — but the *harness code under evaluation is real and executed*, which is the Tier-1 → Tier-2 leap. The real-LLM-on-real-SWE-tasks substrate (ADR-098) is the remaining step.
+- The agent loop and tasks are still **synthetic** (a deterministic file-location task), not a real LLM solving a real repo issue — but the *gemini code under evaluation is real and executed*, which is the Tier-1 → Tier-2 leap. The real-LLM-on-real-SWE-tasks substrate (ADR-098) is the remaining step.
 - Requires Node ≥ 22 (`--experimental-strip-types`); the e2e test skips below that.
 - The three callable surfaces that matter most here are planner/contextBuilder/retryPolicy; reviewer/memory/score policies are imported-but-secondary in this driver.
 

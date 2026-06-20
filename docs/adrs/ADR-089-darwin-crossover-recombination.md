@@ -2,14 +2,14 @@
 
 **Status**: Accepted (implemented)
 **Date**: 2026-06-18
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-071 (mutation surfaces + safety gate), ADR-073 (archive tree), ADR-084 (failure-driven mutation), ADR-088 (MAP-Elites selection)
 
 > Until now a child came from ONE parent via ONE mutation. But two high-fitness parents may each carry a *different* good surface — a better `planner` here, a better `retryPolicy` there. Mutation alone cannot combine them. This ADR adds opt-in crossover: recombine two parents' surfaces into one child.
 
 ## Context
 
-A harness variant is a directory of seven independent surface files (ADR-071). Evolutionary search over such a genome benefits from **recombination**, not just point mutation: if parent A evolved a strong `reviewer` and parent B a strong `contextBuilder`, a child that inherits A's reviewer and B's context builder can outperform either — something single-surface mutation can only reach by luck across many generations. MAP-Elites (ADR-088) now keeps elites in *distinct* surface niches, which makes recombining across niches especially worthwhile.
+A gemini variant is a directory of seven independent surface files (ADR-071). Evolutionary search over such a genome benefits from **recombination**, not just point mutation: if parent A evolved a strong `reviewer` and parent B a strong `contextBuilder`, a child that inherits A's reviewer and B's context builder can outperform either — something single-surface mutation can only reach by luck across many generations. MAP-Elites (ADR-088) now keeps elites in *distinct* surface niches, which makes recombining across niches especially worthwhile.
 
 ## Decision
 

@@ -2,7 +2,7 @@
 
 **Status**: Proposed (prototype)
 **Date**: 2026-06-17
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-070 (Darwin Mode head), ADR-071 (mutation surfaces + gate), ADR-073 (archive), ADR-037–040 (DRACO measured-win discipline), ADR-040/043 (routing/cost)
 
 > Part of the Darwin Mode series (ADR-070…075). This ADR defines **how a variant is scored** and **the strict gate under which a child replaces its parent**. Scoring is the spine of the whole system: it is what turns "looks better" into "is measurably better and safe."
@@ -51,7 +51,7 @@ promote child ⇔
   ∧   child has no blocked file writes                              (ADR-071 gate passed)
 ```
 
-`promotion_delta` is the anti-noise margin: a child must beat its parent by a real margin, not measurement jitter. The non-regression clause stops a variant trading test pass-rate for a cheaper, faster, but worse harness.
+`promotion_delta` is the anti-noise margin: a child must beat its parent by a real margin, not measurement jitter. The non-regression clause stops a variant trading test pass-rate for a cheaper, faster, but worse gemini.
 
 ### Benchmark integrity (the child must not be able to cheat)
 

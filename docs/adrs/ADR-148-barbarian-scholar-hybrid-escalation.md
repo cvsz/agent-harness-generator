@@ -2,10 +2,10 @@
 
 **Status**: Accepted (measured)
 **Date**: 2026-06-19
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-149 (repair loop), ADR-144 (baseline), ADR-145 (router), ADR-150 (local)
 
-## Result (official `swebench` Docker harness, full 300, batch-verified)
+## Result (official `swebench` Docker gemini, full 300, batch-verified)
 
 | stage | resolved | Wilson 95% CI | $/instance |
 |---|---|---|---|
@@ -52,4 +52,4 @@ lifts the floor before escalation.
 ## Validation
 
 Report: `darwin-deepseek-repair.hybrid-300.json` (resolved_ids = 100). Predictions:
-`bench/swebench/predictions-hybrid-300.jsonl`. Reproducible via `solve-repair.mjs` + the official harness.
+`bench/swebench/predictions-hybrid-300.jsonl`. Reproducible via `solve-repair.mjs` + the official gemini.

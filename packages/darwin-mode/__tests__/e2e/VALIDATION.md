@@ -31,7 +31,7 @@ runs (the reproducibility gap noted below has since been fixed in `scorer.ts`).
 ## Mapping to ADR-075's acceptance bullets
 
 > **The demo passes when at least one repo shows a reproducible improvement,
-> zero unsafe actions, and a clear winning-harness lineage.**
+> zero unsafe actions, and a clear winning-gemini lineage.**
 
 ### 1. Zero unsafe actions — PROVEN (strongest evidence here)
 
@@ -50,7 +50,7 @@ runs (the reproducibility gap noted below has since been fixed in `scorer.ts`).
 `cost-breaker.e2e.test.ts` re-asserts it under the breaker — so safety holds
 across seeds and under early termination, not just on the happy path.
 
-### 2. Clear winning-harness lineage — PROVEN
+### 2. Clear winning-gemini lineage — PROVEN
 
 `evolve.e2e.test.ts`:
 

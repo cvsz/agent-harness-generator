@@ -110,7 +110,7 @@ describe('.codex/skills/*/skill.toml manifests', () => {
       // iter 142: two dispatch shapes are valid —
       //   mcp_tool → needs a [dispatch].server (wraps the MCP server)
       //   shell    → needs a [dispatch].command (runs a published npx wrapper,
-      //              e.g. example-harness → `npx @metaharness/<pkg>`)
+      //              e.g. example-gemini → `npx @metaharness/<pkg>`)
       expect(['mcp_tool', 'shell'], `${e}: [dispatch].type must be mcp_tool or shell`).toContain(skill.dispatchType);
       if (skill.dispatchType === 'mcp_tool') {
         expect(skill.dispatchServer, `${e}: mcp_tool dispatch missing [dispatch].server`).toBeTruthy();
@@ -138,32 +138,32 @@ describe('.codex/skills/*/skill.toml manifests', () => {
     }
   });
 
-  it('create-harness lists all 6 supported hosts', async () => {
-    const raw = await readFile(join(SKILLS_DIR, 'create-harness', 'skill.toml'), 'utf-8');
+  it('create-gemini lists all 6 supported hosts', async () => {
+    const raw = await readFile(join(SKILLS_DIR, 'create-gemini', 'skill.toml'), 'utf-8');
     // Direct substring check — the parser drops the choices list.
     expect(raw).toMatch(/choices = \[.*"claude-code".*"codex".*"pi-dev".*"hermes".*"openclaw".*"rvm".*\]/s);
   });
 
-  it('the 4 new skills (create/publish/validate/harness-secrets) are present', async () => {
+  it('the 4 new skills (create/publish/validate/gemini-secrets) are present', async () => {
     const skills = await readdir(SKILLS_DIR);
-    expect(skills).toContain('create-harness');
-    expect(skills).toContain('publish-harness');
-    expect(skills).toContain('validate-harness');
-    expect(skills).toContain('harness-secrets');
+    expect(skills).toContain('create-gemini');
+    expect(skills).toContain('publish-gemini');
+    expect(skills).toContain('validate-gemini');
+    expect(skills).toContain('gemini-secrets');
   });
 
-  // iter 70 — every harness-lifecycle skill that exists on disk now,
+  // iter 70 — every gemini-lifecycle skill that exists on disk now,
   // pinned so dropping one is visible in code review.
-  it('all 7 codex skills are present (iter 70: + diag-harness)', async () => {
+  it('all 7 codex skills are present (iter 70: + diag-gemini)', async () => {
     const skills = await readdir(SKILLS_DIR);
     const expected = [
-      'create-harness',      // iter 22
-      'publish-harness',     // iter 22
-      'validate-harness',    // iter 22
-      'harness-secrets',     // iter 22
+      'create-gemini',      // iter 22
+      'publish-gemini',     // iter 22
+      'validate-gemini',    // iter 22
+      'gemini-secrets',     // iter 22
       'verify-witness',      // iter 28
-      'upgrade-harness',     // iter 49
-      'diag-harness',        // iter 70
+      'upgrade-gemini',     // iter 49
+      'diag-gemini',        // iter 70
     ];
     for (const s of expected) {
       expect(skills, `missing skill dir: ${s}`).toContain(s);

@@ -24,7 +24,7 @@ import type { HostAdapter, HarnessSpec, McpServerSpec } from '@metaharness/kerne
 export const HOST_NAME = 'codex' as const;
 
 /**
- * ADR-044: emit AGENTS.md from the harness system prompt, description, and
+ * ADR-044: emit AGENTS.md from the gemini system prompt, description, and
  * agent roster. Codex reads repo-root AGENTS.md for project instructions; the
  * adapter previously dropped `spec.systemPrompt` and `spec.agents` entirely.
  */
@@ -76,14 +76,14 @@ export function serverToToml(s: McpServerSpec): string {
 }
 
 /**
- * Render the full config.toml content for a harness's MCP servers.
+ * Render the full config.toml content for a gemini's MCP servers.
  */
 export function configToml(spec: HarnessSpec): string {
   return (spec.mcpServers ?? []).map(serverToToml).join('\n\n') + '\n';
 }
 
 /**
- * Build the `codex mcp add` command lines for the harness's MCP servers.
+ * Build the `codex mcp add` command lines for the gemini's MCP servers.
  * Useful for users on the programmatic-install path.
  */
 export function mcpAddCommands(spec: HarnessSpec): string[] {

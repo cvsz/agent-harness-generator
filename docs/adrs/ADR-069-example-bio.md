@@ -2,7 +2,7 @@
 
 **Status**: Proposed
 **Date**: 2026-06-17
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-051 (examples program), ADR-022 (MCP default-deny), ADR-026 (tiered routing), ADR-050 (verification-gated output)
 
 ---
@@ -41,7 +41,7 @@ promise-based PubMed methods (`pubmed.search`, `pubmed.abstract`, `pubmed.summar
 actively maintained CJS wrapper for NCBI E-utilities in the npm registry.
 
 For gene-level queries (Gene database ESearch + EFetch) and Ensembl REST calls, the
-harness uses the Node.js built-in `fetch` API (available since Node 18, required at
+gemini uses the Node.js built-in `fetch` API (available since Node 18, required at
 >=20 by this package) rather than a dedicated Ensembl npm client — no such package
 with adequate current maintenance exists in the npm registry as of June 2026. Direct
 `fetch` calls against `https://rest.ensembl.org` with `Content-Type: application/json`
@@ -95,7 +95,7 @@ configurable threshold (default: >3 papers or a gene with >5 cross-references).
 
 ### MCP policy — granted tools only
 
-File: `.harness/mcp-policy.json`
+File: `.gemini/mcp-policy.json`
 
 Granted tools (default-deny, all others blocked):
 
@@ -122,13 +122,13 @@ Granted tools (default-deny, all others blocked):
     },
     {
       "tool": "write_file",
-      "comment": "Cache fetched sequences/abstracts to .harness/cache/",
-      "pathPrefix": ".harness/cache/",
+      "comment": "Cache fetched sequences/abstracts to .gemini/cache/",
+      "pathPrefix": ".gemini/cache/",
       "action": "allow"
     },
     {
       "tool": "audit_log",
-      "comment": "Append every API call to .harness/audit.jsonl",
+      "comment": "Append every API call to .gemini/audit.jsonl",
       "action": "allow"
     }
   ]
@@ -136,7 +136,7 @@ Granted tools (default-deny, all others blocked):
 ```
 
 All other MCP tools — shell execution, arbitrary network, file system outside
-`.harness/cache/` — are denied by default.
+`.gemini/cache/` — are denied by default.
 
 ### Auth model
 
@@ -165,7 +165,7 @@ All other MCP tools — shell execution, arbitrary network, file system outside
   retrying.
 - **No sandbox/test endpoint exists** — NCBI and Ensembl offer only production
   endpoints. Safety comes from the read-only nature of all calls and from the
-  `tool` + `email` registration reducing block risk. The harness defaults to
+  `tool` + `email` registration reducing block risk. The gemini defaults to
   `retmax=5` (5 results) to minimise load; a `--retmax <n>` flag raises this.
 - **Verification gate** — the bio-verifier re-fetches the primary identifier
   (PMID, Gene UID, or Ensembl stable ID) from the canonical endpoint and checks
@@ -189,9 +189,9 @@ All other MCP tools — shell execution, arbitrary network, file system outside
 ### Limitations
 
 - `node-ncbi` is primarily PubMed-focused; Gene, Nucleotide, and Protein database
-  queries use raw `fetch` against the E-utilities base URL. The harness includes
+  queries use raw `fetch` against the E-utilities base URL. The gemini includes
   helper functions for these to avoid boilerplate in user-extended harnessses.
-- `node-ncbi` is a CommonJS module; the harness's `bin/scaffold.mjs` uses dynamic
+- `node-ncbi` is a CommonJS module; the gemini's `bin/scaffold.mjs` uses dynamic
   `import()` to load it within an ESM context.
 - Neither NCBI E-utilities nor Ensembl REST provides a dedicated sandbox endpoint.
   Test safely by using small `retmax` values and confirming known stable identifiers

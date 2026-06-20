@@ -1,11 +1,11 @@
 # @metaharness/host-github-actions
 
-The **9th host adapter** for [agent-harness-generator](https://github.com/ruvnet/agent-harness-generator) — GitHub Actions (ADR-033).
+The **9th host adapter** for [agent-gemini-generator](https://github.com/ruvnet/agent-gemini-generator) — GitHub Actions (ADR-033).
 
 The eight other hosts are interactive: a human starts a session and sees the
 result. GitHub Actions is different in kind — a CI/CD runtime with **no human
 at the keyboard**. Execution is triggered by a webhook (push, PR, issue
-comment, schedule); the harness must complete a task autonomously, emit
+comment, schedule); the gemini must complete a task autonomously, emit
 structured output, and exit cleanly.
 
 ## What it emits
@@ -23,7 +23,7 @@ structured output, and exit cleanly.
 ADR-022's default-deny posture is preserved, but enforcement shifts from the
 in-process `mcp-policy.json` gate to the workflow's own `permissions:` block.
 The adapter starts from `contents: read` and grants **only** the scopes the
-harness policy's allow-list implies:
+gemini policy's allow-list implies:
 
 | allow token (regex) | GitHub scope granted |
 |---|---|
@@ -48,7 +48,7 @@ const files = adapter.generateConfig({
 // → { '.github/workflows/release-bot.yml', '.github/actions/release-bot/action.yml', 'install.md' }
 ```
 
-Or scaffold a full harness:
+Or scaffold a full gemini:
 
 ```bash
 npx metaharness my-bot --template minimal --host github-actions

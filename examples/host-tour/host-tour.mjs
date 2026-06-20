@@ -9,7 +9,7 @@
 //
 // Output for each host:
 //   - what files the per-host adapter emitted
-//   - whether `harness validate --skip-gcp` reports HEALTHY
+//   - whether `gemini validate --skip-gcp` reports HEALTHY
 //   - per-host wall-clock
 //
 // Demonstrates the iter-2/4/11/12 multi-host parity story:
@@ -18,8 +18,8 @@
 import { mkdtemp, rm, readdir, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, relative } from 'node:path';
-import { scaffold } from '../../packages/create-agent-harness/dist/index.js';
-import { validate } from '../../packages/create-agent-harness/dist/validate.js';
+import { scaffold } from '../../packages/create-agent-gemini/dist/index.js';
+import { validate } from '../../packages/create-agent-gemini/dist/validate.js';
 
 const HOSTS = [
   { id: 'claude-code', label: 'Claude Code' },
@@ -104,7 +104,7 @@ function summary(report) {
 }
 
 async function main() {
-  process.stderr.write('agent-harness-generator — host tour\n');
+  process.stderr.write('agent-gemini-generator — host tour\n');
   process.stderr.write(`scaffolding ${HOSTS.length} hosts (template=minimal)\n`);
 
   const t0 = Date.now();

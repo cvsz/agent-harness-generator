@@ -10,14 +10,14 @@
 [![npm downloads](https://img.shields.io/npm/dm/%40metaharness%2Fexample-ads)](https://www.npmjs.com/package/@metaharness/example-ads)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Node >=20](https://img.shields.io/badge/node-%3E%3D20-brightgreen)](https://nodejs.org/)
-[![built with metaharness](https://img.shields.io/badge/built%20with-metaharness-blueviolet)](https://github.com/ruvnet/agent-harness-generator)
+[![built with metaharness](https://img.shields.io/badge/built%20with-metaharness-blueviolet)](https://github.com/ruvnet/agent-gemini-generator)
 
 ---
 
 ## What it is
 
 `@metaharness/example-ads` is a one-command scaffold that wires a three-agent
-harness to **Google Ads** (`google-ads-api`, community library by Opteo) and
+gemini to **Google Ads** (`google-ads-api`, community library by Opteo) and
 **Meta Marketing API** (`facebook-nodejs-business-sdk` v25, official Meta SDK).
 Out of the box it can only *read* — campaign lists, spend breakdowns, performance
 metrics, cross-channel summaries. Any write operation (budget change, campaign
@@ -44,12 +44,12 @@ still run through a `validate_only` dry-run before the live call.
 | **Cross-channel summary** | Planner agent synthesises Google + Meta results into a unified spend dashboard |
 | **Budget-pacing alert** | Detects campaigns on pace to over- or under-spend their daily/lifetime budget |
 | **Tiered model routing** | Tier 2 (cheap/fast) for fan-out data extraction; Tier 3 (frontier) for cross-channel synthesis and anomaly narrative |
-| **MCP default-deny** | `.harness/mcp-policy.json` grants only the minimum read tools; all mutation tools blocked unless `ADS_MUTATIONS_ENABLED=true` |
+| **MCP default-deny** | `.gemini/mcp-policy.json` grants only the minimum read tools; all mutation tools blocked unless `ADS_MUTATIONS_ENABLED=true` |
 | **`/ads-analyze` slash command** | Single entry-point for analysis across both platforms |
 | **Three specialised agents** | `ads-planner` (Tier 3), `ads-fetcher` (Tier 2), `ads-verifier` (Tier 2) |
 | **Verification gate** | `ads-verifier` re-reads a random sample of metrics independently before the planner surfaces results |
 | **All hosts** | `--host` flag scaffolds for `claude-code`, `codex`, `copilot`, `github-actions`, `hermes`, `openclaw`, `opencode`, `pi-dev`, `rvm`; `--host all` emits every config |
-| **Audit log** | Every API call written to `.harness/audit.jsonl` |
+| **Audit log** | Every API call written to `.gemini/audit.jsonl` |
 
 ---
 
@@ -124,7 +124,7 @@ plan to use a real (low-budget) account for end-to-end insights testing.
 
 **Mutation gate:**
 By default, `ADS_MUTATIONS_ENABLED` is unset, which means the MCP policy
-blocks all write tools at the harness boundary. To enable mutations after
+blocks all write tools at the gemini boundary. To enable mutations after
 completing your sandbox testing:
 
 ```bash
@@ -195,12 +195,12 @@ re-reads each campaign's status to confirm `PAUSED` landed.
 | Google Ads test account | Recommended for dev | Set `GOOGLE_ADS_CUSTOMER_ID` to test account ID |
 | Meta Sandbox Ad Account | Recommended for dev | Set `META_AD_ACCOUNT_ID` to sandbox `act_` ID |
 | Verification gate (re-read before "done") | Always on | Not bypassable from prompts |
-| Audit log | Always on (`.harness/audit.jsonl`) | Not bypassable from prompts |
+| Audit log | Always on (`.gemini/audit.jsonl`) | Not bypassable from prompts |
 | Secrets in env only | Enforced by scaffold | Never written to scaffolded files |
 
 The audit log records every API call (read or attempted mutation) with
 timestamp, tool name, arguments hash, and response status. It is append-only
-and not cleared by the harness.
+and not cleared by the gemini.
 
 ---
 
@@ -244,7 +244,7 @@ Operator prompt
 
 ### MCP policy — granted tools
 
-The `.harness/mcp-policy.json` grants exactly these tools by default:
+The `.gemini/mcp-policy.json` grants exactly these tools by default:
 
 - `ads.google.report` — GAQL report query (read)
 - `ads.google.query` — direct GAQL query (read)
@@ -281,8 +281,8 @@ silent drops.
 - [facebook-nodejs-business-sdk on GitHub](https://github.com/facebook/facebook-nodejs-business-sdk)
 - [Meta Marketing API docs](https://developers.facebook.com/docs/marketing-apis/)
 - [Meta Marketing API Sandbox Ad Accounts](https://developers.facebook.com/ads/blog/post/v2/2016/10/19/sandbox-ad-accounts/)
-- [ADR-064 — this design record](https://github.com/ruvnet/agent-harness-generator/tree/main/docs/adrs/ADR-064-example-ads.md)
-- [ADR-051 — examples program contract](https://github.com/ruvnet/agent-harness-generator/tree/main/docs/adrs/ADR-051-third-party-sdk-showcase-examples.md)
+- [ADR-064 — this design record](https://github.com/ruvnet/agent-gemini-generator/tree/main/docs/adrs/ADR-064-example-ads.md)
+- [ADR-051 — examples program contract](https://github.com/ruvnet/agent-gemini-generator/tree/main/docs/adrs/ADR-051-third-party-sdk-showcase-examples.md)
 
 ---
 

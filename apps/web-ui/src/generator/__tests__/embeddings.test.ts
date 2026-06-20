@@ -32,10 +32,10 @@ describe('injected semantic scores', () => {
   it('an injected map can override the ranking deterministically', () => {
     const profile = analyzeFiles(rustRepo);
     // Force the research archetype to dominate via the semantic term.
-    const semantic: Record<string, number> = Object.fromEntries(ARCHETYPES.map((a) => [a.id, a.id === 'research-harness' ? 1 : 0]));
+    const semantic: Record<string, number> = Object.fromEntries(ARCHETYPES.map((a) => [a.id, a.id === 'research-gemini' ? 1 : 0]));
     const ranked = scoreArchetypes(profile, semantic);
-    // research-harness should now outrank with a near-max semantic contribution.
-    const research = ranked.find((r) => r.archetype.id === 'research-harness')!;
+    // research-gemini should now outrank with a near-max semantic contribution.
+    const research = ranked.find((r) => r.archetype.id === 'research-gemini')!;
     expect(research.breakdown.semantic).toBe(1);
     // Same inputs -> same ranking (determinism).
     expect(scoreArchetypes(profile, semantic)).toEqual(ranked);
@@ -45,6 +45,6 @@ describe('injected semantic scores', () => {
     const profile = analyzeFiles(rustRepo);
     expect(profileText(profile)).toContain('ruvector');
     // No semantic map -> lexical path -> rust archetype wins (unchanged contract).
-    expect(recommendPlan(profile).archetypeId).toBe('rust-crate-harness');
+    expect(recommendPlan(profile).archetypeId).toBe('rust-crate-gemini');
   });
 });

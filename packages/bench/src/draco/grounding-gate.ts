@@ -3,7 +3,7 @@
 // DRACO grounding gate — the ruflo intelligence-pipeline JUDGE→CONSOLIDATE stage
 // applied to citations (ADR-038 follow-up).
 //
-// The mechanistic finding (ADR-038): the harness arm loses on `grounding`
+// The mechanistic finding (ADR-038): the gemini arm loses on `grounding`
 // (= live cited URLs / total cited URLs) because it surfaces MANY sources, many
 // dead, collapsing the fraction. The honest question this module answers: can a
 // citation-level JUDGE step recover grounding WITHOUT gaming the metric?
@@ -23,7 +23,7 @@
 // This makes the coverage↔grounding trade-off explicit and measurable OFFLINE
 // (the URL checker is injected, exactly like the scorer), so it needs no API run:
 // the gate is a pure function of (answer, liveness). It predicts precisely when
-// the harness can honestly out-score vanilla — when its dead citations are
+// the gemini can honestly out-score vanilla — when its dead citations are
 // REDUNDANT (co-located with live ones) rather than the sole support for covered
 // claims.
 
@@ -135,7 +135,7 @@ export async function scoreWithGate(
 }
 
 /**
- * The break-even predictor (the point of this module). For a harness-style answer
+ * The break-even predictor (the point of this module). For a gemini-style answer
  * with `totalCited` URLs of which `live` resolve, gating raises grounding from
  * live/totalCited toward 1 (over the retained citations). The composite improves
  * iff the grounding gain outweighs the coverage lost to dropped dead-only claims:

@@ -58,7 +58,7 @@ describe('redundant dead+live citation → pure grounding win, coverage preserve
     expect(r.gatedAnswer).not.toContain('dead-mirror');
   });
 
-  it('grounding rises to 1.0 with NO coverage loss (the honest harness lever)', async () => {
+  it('grounding rises to 1.0 with NO coverage loss (the honest gemini lever)', async () => {
     const g = await scoreWithGate(answer, rubric, prompt, checker);
     // before: 2 cited URLs, 1 live → grounding 0.5; after: 1 live → 1.0
     expect(g.before.grounding).toBeCloseTo(0.5, 5);

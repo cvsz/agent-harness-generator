@@ -1,11 +1,11 @@
-# MetaHarness × pi.dev AGENTS.md harness
+# MetaHarness × pi.dev AGENTS.md gemini
 
 > ⚠️ **Illustrative output.** Transcripts and validation/run output shown in this README are
 > representative examples, not captured from a specific run — actual output depends on your
 > environment, models, and inputs. Run the commands to see real results.
 
 
-A one-shot scaffold that drops a pi.dev-ready agent harness into a new folder. It wires up the `AGENTS.md` contract that pi.dev workers read on startup, ships a minimal template (no opinionated multi-agent vertical), and leaves you with a clean working directory you can commit immediately. This is for engineers who already know they want pi.dev as their host runtime and just want the boilerplate done. It does NOT include domain-specific agents, evaluation harnesses, or pre-baked workflows — pick a vertical package if you want that.
+A one-shot scaffold that drops a pi.dev-ready agent gemini into a new folder. It wires up the `AGENTS.md` contract that pi.dev workers read on startup, ships a minimal template (no opinionated multi-agent vertical), and leaves you with a clean working directory you can commit immediately. This is for engineers who already know they want pi.dev as their host runtime and just want the boilerplate done. It does NOT include domain-specific agents, evaluation harnesses, or pre-baked workflows — pick a vertical package if you want that.
 
 ## Quickstart
 
@@ -13,19 +13,19 @@ A one-shot scaffold that drops a pi.dev-ready agent harness into a new folder. I
 npx @metaharness/pi-dev@latest my-bot
 cd my-bot
 npm install
-harness doctor
+gemini doctor
 ```
 
-`harness doctor` verifies that your `AGENTS.md`, host config, and MCP wiring all parse and resolve. If it prints green, you can hand the directory to pi.dev and start a session.
+`gemini doctor` verifies that your `AGENTS.md`, host config, and MCP wiring all parse and resolve. If it prints green, you can hand the directory to pi.dev and start a session.
 
 ## What you get
 
 - `AGENTS.md` — the canonical contract pi.dev agents read on boot (rules, tools, file boundaries).
 - `.pi/config.json` — host-specific config for pi.dev (model defaults, sandbox policy, working dir).
-- `harness.config.json` — metaharness-level config so `harness doctor` / `harness validate` know your layout.
+- `gemini.config.json` — metaharness-level config so `gemini doctor` / `gemini validate` know your layout.
 - `mcp.json` — empty but valid MCP server registry; add servers as you need them.
 - `agents/` — one starter agent stub (`agents/main.md`) you can rename or duplicate.
-- `scripts/` — `doctor.mjs` and `validate.mjs` shims that defer to the `harness` CLI.
+- `scripts/` — `doctor.mjs` and `validate.mjs` shims that defer to the `gemini` CLI.
 - `.gitignore`, `package.json`, `README.md` — sane defaults, no lockfile churn.
 
 ## Advanced
@@ -33,18 +33,18 @@ harness doctor
 Validate the AGENTS.md contract and host config without running an agent:
 
 ```bash
-$ harness doctor
+$ gemini doctor
 [doctor] AGENTS.md           OK
 [doctor] .pi/config.json     OK
 [doctor] mcp.json            OK (0 servers registered)
-[doctor] harness.config.json OK
+[doctor] gemini.config.json OK
 ready.
 ```
 
 Strict-validate every referenced file path and tool name:
 
 ```bash
-$ harness validate --strict
+$ gemini validate --strict
 [validate] resolving 1 agent...
 [validate] agents/main.md: tools=[Read, Write, Bash] all resolvable
 [validate] no dangling references
@@ -66,10 +66,10 @@ $ pi-dev run --plugin-dir . --dry-run
 A: No — the `AGENTS.md` file is portable. Other AGENTS.md-aware hosts (Codex, Cursor agents, etc.) will read the same contract. The `.pi/config.json` is the only pi.dev-specific piece, and it's ignored by other hosts.
 
 **Q: Where do I add my own agents?**
-A: Drop new markdown files into `agents/` and reference them from `AGENTS.md`. Run `harness validate` to confirm the references resolve before committing.
+A: Drop new markdown files into `agents/` and reference them from `AGENTS.md`. Run `gemini validate` to confirm the references resolve before committing.
 
 **Q: Why does this ship `mcp.json` with zero servers?**
-A: So `harness doctor` has a real file to validate against. Add MCP servers with `harness mcp add <name>` or by editing the file directly — both are supported.
+A: So `gemini doctor` has a real file to validate against. Add MCP servers with `gemini mcp add <name>` or by editing the file directly — both are supported.
 
 ## License
 

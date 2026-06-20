@@ -2,7 +2,7 @@
 
 **Status**: Accepted (measured) — refutes a hypothesis from ADR-114
 **Date**: 2026-06-18
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-114 (substrate-dependence; claimed crossover load-bearing), ADR-073 (whole-archive retention), ADR-104 (bidirectional mutation), ADR-089 (crossover)
 
 > ADR-114 concluded "crossover is the load-bearing mechanism, not the selection strategy." That was a hypothesis from runs that all had crossover ON. The clean test is an ablation. It refutes the claim — and reveals the actual mechanism is the retained archive.
@@ -38,4 +38,4 @@ In other words: **the retained archive already performs the stepping-stone prese
 
 ## Validation
 
-Ablation harness + result committed (`bench/experiments/crossover-ablation.mjs`, `bench/results/crossover-ablation.json`). Zero LLM. Correction noted on ADR-114. 350 tests unaffected. Caveat: 2 seeds (the firm claim is the refutation — crossover-OFF clearly crosses).
+Ablation gemini + result committed (`bench/experiments/crossover-ablation.mjs`, `bench/results/crossover-ablation.json`). Zero LLM. Correction noted on ADR-114. 350 tests unaffected. Caveat: 2 seeds (the firm claim is the refutation — crossover-OFF clearly crosses).

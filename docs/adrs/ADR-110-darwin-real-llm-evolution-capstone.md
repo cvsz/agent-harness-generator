@@ -2,10 +2,10 @@
 
 **Status**: Accepted (measured) — the capstone
 **Date**: 2026-06-18
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-109 (surface gates real LLM), ADR-106 (Tier-2), ADR-103 (self-improvement on mock), ADR-098 (SWE-bench, deferred)
 
-> ADR-109 showed a *static* contrast: a wide-window variant lets a real LLM fix a real test that a narrow one cannot. This ADR closes the loop **dynamically**: a real evolutionary search, scored end-to-end by the real surface→real-LLM→real-test pipeline, *discovers* the better harness and lifts a real LLM's real-test pass-rate. It is the full self-improvement premise on the fully-real substrate.
+> ADR-109 showed a *static* contrast: a wide-window variant lets a real LLM fix a real test that a narrow one cannot. This ADR closes the loop **dynamically**: a real evolutionary search, scored end-to-end by the real surface→real-LLM→real-test pipeline, *discovers* the better gemini and lifts a real LLM's real-test pass-rate. It is the full self-improvement premise on the fully-real substrate.
 
 ## Decision
 
@@ -22,7 +22,7 @@ The evolutionary loop — judged by a real LLM passing real tests — **discover
 
 ## Significance
 
-This is the ADR-098 behaviour, demonstrated end-to-end at micro scale: *evolving the harness measurably improves what a real model can solve, verified by real tests.* Combined with the earlier results it completes the chain —
+This is the ADR-098 behaviour, demonstrated end-to-end at micro scale: *evolving the gemini measurably improves what a real model can solve, verified by real tests.* Combined with the earlier results it completes the chain —
 
 - the manifold is live (102), the loop self-improves (103), diversity beats greedy on deception (105) — on the reproducible mock substrate;
 - real surface code drives outcomes (106), a real LLM fixes a real test (107), the surface gates the LLM (109) — on the real substrate;

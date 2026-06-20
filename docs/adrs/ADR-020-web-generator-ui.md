@@ -6,13 +6,13 @@
 
 ## Context
 
-`create-agent-harness` is a terminal-first experience: `npx create-agent-harness <name>`, answer prompts, get a scaffold. That is the right shape for harness authors who already live in a shell, but it excludes three populations the project wants:
+`create-agent-gemini` is a terminal-first experience: `npx create-agent-gemini <name>`, answer prompts, get a scaffold. That is the right shape for gemini authors who already live in a shell, but it excludes three populations the project wants:
 
 1. **People evaluating the project** who will not run an unknown `npx` command against their machine before they understand what it produces.
 2. **Claude desktop / claude.ai users** who want a single `SKILL.md` folder to drop into their skills directory and have no reason to install a Node toolchain to get one.
 3. **Mobile / tablet visitors** arriving from a README badge or a social link, for whom a CLI is simply unreachable.
 
-[Ruflo](https://github.com/ruvnet/ruflo) already proved the pattern with its [goal UI](https://goal.ruv.io) — a browser front-end that makes the harness's value legible without an install. We want the equivalent on-ramp for the *meta*-harness: a place you can compose a harness, see exactly what it emits, and walk away with a zip — no account, no backend, no install.
+[Ruflo](https://github.com/ruvnet/ruflo) already proved the pattern with its [goal UI](https://goal.ruv.io) — a browser front-end that makes the gemini's value legible without an install. We want the equivalent on-ramp for the *meta*-gemini: a place you can compose a gemini, see exactly what it emits, and walk away with a zip — no account, no backend, no install.
 
 The hard constraint is **trust and reach**: the page must run anywhere a browser runs, must not exfiltrate the user's inputs to a server, and must produce output that is byte-for-byte what the CLI would have produced (ADR-003), so the web path is never a second-class, drifting fork of the generator.
 
@@ -22,12 +22,12 @@ Ship `apps/web-ui` — a client-only single-page app (Vite + React + TypeScript 
 
 ### Two modes, one generator
 
-- **Full harness** — name, description, host(s), template, kernel options (memory / routing / marketplace), and a composable pick-list of agents / skills / commands. A live file tree + file viewer shows the exact scaffold; "Download .zip" packages it under a `<name>/` root.
+- **Full gemini** — name, description, host(s), template, kernel options (memory / routing / marketplace), and a composable pick-list of agents / skills / commands. A live file tree + file viewer shows the exact scaffold; "Download .zip" packages it under a `<name>/` root.
 - **Skill / Agent / Command** — author or pick a single artifact and download it as drop-in markdown. Skills emit a `SKILL.md` with YAML frontmatter in their own folder — exactly the shape Claude desktop and claude.ai accept — so the output is usable with zero post-processing.
 
 ### Generation parity is the load-bearing rule
 
-The browser generator does **not** invent its own templating. `apps/web-ui/src/generator/render.ts` is a behaviour-for-behaviour port of `packages/create-agent-harness/src/renderer.ts`:
+The browser generator does **not** invent its own templating. `apps/web-ui/src/generator/render.ts` is a behaviour-for-behaviour port of `packages/create-agent-gemini/src/renderer.ts`:
 
 - the same `{{var}}` Mustache substitution, same "leave unresolved vars in place" contract;
 - the same `validateHarnessName` npm/kebab rules (leading letter, no `--`, no trailing `-`, ≤214 chars);
@@ -37,7 +37,7 @@ A parity test (`__tests__/render.test.ts`) pins the renderer's behaviour so the 
 
 ### The catalog mirrors shipped content
 
-The pickable agents / skills / commands are not freeform — they mirror what already ships in this repo (the `vertical_devops` template's four agents; the `.claude-plugin` skills like `create-harness`, `validate-harness`, `verify-witness`). The web UI is therefore a *view onto the real catalog*, not a parallel content set that has to be maintained twice.
+The pickable agents / skills / commands are not freeform — they mirror what already ships in this repo (the `vertical_devops` template's four agents; the `.claude-plugin` skills like `create-gemini`, `validate-gemini`, `verify-witness`). The web UI is therefore a *view onto the real catalog*, not a parallel content set that has to be maintained twice.
 
 ### No backend, by construction
 
@@ -59,7 +59,7 @@ Zipping is `JSZip` in the browser; download is a `Blob` + object URL. The string
 
 **What explicitly does not change**
 
-- The CLI remains the source of truth and the only path that signs a witness manifest (ADR-011). The web UI emits a *provenance stub* and tells the user to run `harness verify-witness` / `publish-harness` to sign — it never claims to have signed something it did not.
+- The CLI remains the source of truth and the only path that signs a witness manifest (ADR-011). The web UI emits a *provenance stub* and tells the user to run `gemini verify-witness` / `publish-gemini` to sign — it never claims to have signed something it did not.
 - `npm publish` is never performed from the browser. The web UI's product is a zip, full stop.
 
 ## Alternatives Considered
@@ -73,8 +73,8 @@ Zipping is `JSZip` in the browser; download is a `Blob` + object URL. The string
 
 For this decision to be considered shipped:
 
-- **Unit (generator core).** `render`, `validateHarnessName`, the case helpers, the artifact builders, and `buildScaffold` are covered: every host emits its adapter file; selected agents emit one TS file each plus an index; `package.json` and `.claude/settings.json` parse as JSON and carry the harness name; `CLAUDE.md` contains no unresolved `{{vars}}`; identical inputs are byte-deterministic. (27 tests, `src/generator/__tests__/`.)
-- **E2E (real browser, desktop + mobile).** Playwright drives the built app on a Desktop-Chrome and a Pixel viewport: page loads with **zero console errors**; the live preview updates when the name and hosts change; an invalid name disables download and surfaces the reason; the full-harness zip and the single-artifact `.md` both actually download with the expected filenames. (`e2e/generator.spec.ts`.)
+- **Unit (generator core).** `render`, `validateHarnessName`, the case helpers, the artifact builders, and `buildScaffold` are covered: every host emits its adapter file; selected agents emit one TS file each plus an index; `package.json` and `.claude/settings.json` parse as JSON and carry the gemini name; `CLAUDE.md` contains no unresolved `{{vars}}`; identical inputs are byte-deterministic. (27 tests, `src/generator/__tests__/`.)
+- **E2E (real browser, desktop + mobile).** Playwright drives the built app on a Desktop-Chrome and a Pixel viewport: page loads with **zero console errors**; the live preview updates when the name and hosts change; an invalid name disables download and surfaces the reason; the full-gemini zip and the single-artifact `.md` both actually download with the expected filenames. (`e2e/generator.spec.ts`.)
 - **The e2e suite runs against `vite preview` of the production build**, so the bytes under test are the bytes that deploy.
 
 ## References

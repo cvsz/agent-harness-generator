@@ -11,10 +11,10 @@ A ready-made Claude Code scaffold for a multi-agent tutoring pod. You get a plan
 
 ```bash
 npx @metaharness/education@latest my-bot
-cd my-bot && npm install && harness doctor
+cd my-bot && npm install && gemini doctor
 ```
 
-That produces a `my-bot/` directory containing a Claude Code plugin: agents under `.claude/agents/`, slash commands under `.claude/commands/`, MCP wiring under `.mcp.json`, and a `harness.config.json` describing the pod.
+That produces a `my-bot/` directory containing a Claude Code plugin: agents under `.claude/agents/`, slash commands under `.claude/commands/`, MCP wiring under `.mcp.json`, and a `gemini.config.json` describing the pod.
 
 ## What you get
 
@@ -24,25 +24,25 @@ That produces a `my-bot/` directory containing a Claude Code plugin: agents unde
 - `drill` agent (haiku) — generates flashcards, quick-check questions, and spaced-repetition prompts. Cheap, high-volume.
 - `/lesson`, `/quiz`, `/review` slash commands wired to the pod.
 - `.mcp.json` registering the curriculum store and progress-tracking MCP servers.
-- `harness.config.json` describing tiers, routing rules, and the agent graph.
+- `gemini.config.json` describing tiers, routing rules, and the agent graph.
 
 ## Advanced
 
 Verify the scaffold:
 
 ```bash
-harness doctor
+gemini doctor
 # ✓ node >= 20
 # ✓ .claude/agents (4 agents)
 # ✓ .claude/commands (3 commands)
 # ✓ .mcp.json valid
-# ✓ harness.config.json schema OK
+# ✓ gemini.config.json schema OK
 ```
 
 Validate the agent graph and routing rules:
 
 ```bash
-harness validate
+gemini validate
 # planner -> tutor -> grader   OK
 # drill (parallel)             OK
 # no orphan agents             OK
@@ -54,7 +54,7 @@ Smoke-test the pod headlessly without launching the interactive UI:
 claude -p --plugin-dir my-bot "Teach me the chain rule, then quiz me."
 ```
 
-Swap a tier — for example, demote the tutor to haiku for cost-sensitive deployments — by editing `harness.config.json` and re-running `harness validate`.
+Swap a tier — for example, demote the tutor to haiku for cost-sensitive deployments — by editing `gemini.config.json` and re-running `gemini validate`.
 
 ## FAQ
 
@@ -65,7 +65,7 @@ A: No. The planner will accept a topic ("teach me linear algebra") and synthesiz
 A: The scaffold targets `claude-code` as the host. You can re-point individual agents at other providers via the agent frontmatter, but slash commands and MCP wiring assume Claude Code.
 
 **Q: How is learner state persisted?**
-A: Progress goes through the MCP server defined in `.mcp.json` — by default a local SQLite-backed store under `.harness/`. Replace it with your own server if you want server-side state.
+A: Progress goes through the MCP server defined in `.mcp.json` — by default a local SQLite-backed store under `.gemini/`. Replace it with your own server if you want server-side state.
 
 ## License
 

@@ -18,7 +18,7 @@
 //   - Node:     >= 22.19 / 24
 //   - License:  MIT
 //
-// This adapter emits the per-harness files OpenClaw needs:
+// This adapter emits the per-gemini files OpenClaw needs:
 //   - `openclaw.json` config snippet (user merges into their main file)
 //   - `SKILL.md` file per kernel skill (placed in the workspace skill dir)
 //   - `install-openclaw.sh` runbook script
@@ -59,7 +59,7 @@ export function serverToOpenClaw(s: McpServerSpec): OpenClawMcpServerEntry {
 }
 
 /**
- * Render the `openclaw.json` content with the harness's MCP servers
+ * Render the `openclaw.json` content with the gemini's MCP servers
  * registered. OpenClaw's main config file lives at `~/.openclaw/openclaw.
  * json`; users merge this snippet into theirs.
  */
@@ -81,7 +81,7 @@ export function configJson(spec: HarnessSpec): string {
 }
 
 /**
- * Render the SKILL.md content for the harness as an OpenClaw workspace
+ * Render the SKILL.md content for the gemini as an OpenClaw workspace
  * skill. OpenClaw skills follow the same YAML-frontmatter + markdown
  * convention as Claude Code skills.
  */
@@ -130,7 +130,7 @@ export function skillMarkdown(spec: HarnessSpec): string {
 export function installScript(spec: HarnessSpec): string {
   const lines: string[] = [];
   lines.push('#!/usr/bin/env bash');
-  lines.push('# OpenClaw install runbook for harness: ' + spec.name);
+  lines.push('# OpenClaw install runbook for gemini: ' + spec.name);
   lines.push('set -euo pipefail');
   lines.push('');
   lines.push('# 1. Install OpenClaw if missing');

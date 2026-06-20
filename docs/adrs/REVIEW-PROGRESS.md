@@ -9,7 +9,7 @@ follow-up tracked as **ADR-045** (CLI scaffold → adapter wiring).
 **Branch**: `review/host-capabilities-live-verify`
 **Driver**: `/loop 5m` (cron `45ce56cb`) — ran iters 1–8.
 **Framework**: ADR-044. **Order**: CLI hosts first, then web-UI generator.
-**Live verifier**: `node scripts/verify-harness-live.mjs` (OpenRouter, `OPENROUTER_API_KEY` GCP secret).
+**Live verifier**: `node scripts/verify-gemini-live.mjs` (OpenRouter, `OPENROUTER_API_KEY` GCP secret).
 
 > **Each loop iteration: read this file first.** Pick the lowest-coverage
 > unfinished CLI host, apply the fix, add/extend a unit test, run the live
@@ -43,7 +43,7 @@ tests updated to the verified-real schemas. See ADR-046.
 
 - `OPENROUTER_API_KEY` (GCP secret, project `cognitum-20260110`): **reachable ✓** (73 chars).
 - Live chat smoke: **PASS** (`anthropic/claude-haiku-4.5`, ~$0.00009/call).
-- `verify-harness-live.mjs --self-test`: **PASS** ($0.0002).
+- `verify-gemini-live.mjs --self-test`: **PASS** ($0.0002).
 
 ## CLI host coverage (the gate)
 
@@ -79,8 +79,8 @@ through automatically. ADR-027 byte-parity surface.
 
 ## Live verification (criterion c)
 
-- `verify-harness-live.mjs --self-test`: **PASS** ($0.0002).
-- `verify-harness-live.mjs --dir demo-bot` against a **real `npx metaharness`
+- `verify-gemini-live.mjs --self-test`: **PASS** ($0.0002).
+- `verify-gemini-live.mjs --dir demo-bot` against a **real `npx metaharness`
   scaffold**: **PASS** — extracted system prompt + 2 MCP capabilities, real
   model (`anthropic/claude-haiku-4.5`) judged it coherent, $0.000286 (iter 8).
 
@@ -91,7 +91,7 @@ manifest but emit only `.claude/*`. **Fixed**: new dependency-free
 `src/host-config.ts` (`hostConfigFiles`) wired into `scaffold()` emits each
 host's native config; `verify-all-hosts.mjs` now scaffolds via the real
 `--host` path (gate hardened 9/9, fixed a latent github-actions EISDIR);
-`verify-harness-live.mjs --all` live-verifies **9/9 hosts** against a real model
+`verify-gemini-live.mjs --all` live-verifies **9/9 hosts** against a real model
 via OpenRouter (~$0.0027). +10 CLI tests; 287 CLI tests pass. All three codegen
 paths (adapters · web-UI · CLI templates) now cover all 9 hosts.
 
@@ -100,7 +100,7 @@ paths (adapters · web-UI · CLI templates) now cover all 9 hosts.
 - **iter 1 (2026-06-16)**: Branch created. Read all 9 adapters + kernel contract.
   Proved `OPENROUTER_API_KEY` live (real chat call, $0.00009). Wrote ADR-044
   (framework + capability matrix + 3 bug-grade findings). Added
-  `scripts/verify-harness-live.mjs` (self-test PASS, $0.0002). Established this
+  `scripts/verify-gemini-live.mjs` (self-test PASS, $0.0002). Established this
   scoreboard. **Fixed opencode** (lowest coverage + 2 real bugs): permissions now
   read from `spec.permissions` (was the never-set `mcpPolicy`), emits
   `.opencode/agents/<name>.md` per agent + `AGENTS.md` system prompt; +5 unit
@@ -151,8 +151,8 @@ paths (adapters · web-UI · CLI templates) now cover all 9 hosts.
 - **iter 8 (2026-06-16)**: **Closed the objective.** (1) Surfaced a
   `capability-coverage` check (N/4 spec capabilities) in the web-UI Verify tab +
   broadened host-artifact detection; +2 tests (62/62 generator tests pass). (2)
-  Built the CLI, scaffolded a real `vertical:coding` harness, and ran
-  `verify-harness-live.mjs --dir` against it → **live model PASS** ($0.000286) —
+  Built the CLI, scaffolded a real `vertical:coding` gemini, and ran
+  `verify-gemini-live.mjs --dir` against it → **live model PASS** ($0.000286) —
   criterion (c) closed on real CLI output. (3) Found + documented a distinct
   wiring gap as **ADR-045**: `npx metaharness --host <non-claude>` emits only
   `.claude/*` (the CLI renders claude-shaped templates, never invoking the

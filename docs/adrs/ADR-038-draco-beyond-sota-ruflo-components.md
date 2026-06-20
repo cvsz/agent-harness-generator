@@ -1,8 +1,8 @@
-# ADR-038: DRACO beyond-SOTA — optimizing the research harness with ruflo intelligence components
+# ADR-038: DRACO beyond-SOTA — optimizing the research gemini with ruflo intelligence components
 
 **Status**: Accepted
 **Date**: 2026-06-14
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Supersedes**: none
 **Related**: ADR-037 (DRACO benchmark), ADR-009 (intelligence pipeline), `vertical:research` template
 
@@ -11,34 +11,34 @@
 ## Context
 
 ADR-037 established DRACO: a cross-domain deep-research benchmark with a
-three-way ablation — **vanilla < harness < fusion+harness** — scored on five
+three-way ablation — **vanilla < gemini < fusion+gemini** — scored on five
 dimensions (grounding, coverage, balance, cleanliness, faithfulness). The
-benchmark exists; the open question is **can the harness beat SOTA, and if not,
+benchmark exists; the open question is **can the gemini beat SOTA, and if not,
 what makes it beat SOTA?**
 
 Measured so far (honest, not gamed):
 
 - **Cheap tier (n=20)** — haiku-4.5 / gpt-5-mini / gemini-2.5-flash: the thesis
-  did **not** hold. Ordering inverted: vanilla 0.7788 > harness 0.7611 > fusion
+  did **not** hold. Ordering inverted: vanilla 0.7788 > gemini 0.7611 > fusion
   0.7594. The extra dossier-rewriting stages added scorer-penalised noise
   without a compensating grounding/faithfulness gain on weak models.
 - **Frontier tier (n=20)** — opus-4 / gpt-5 / gemini-2.5-pro: baseline run in
   progress; recorded in `packages/bench/draco/runs/threeway-frontier-full.json`.
 
 The directive: **keep running until the benchmark meets or beats SOTA, and use
-ruflo components to get there.** "SOTA" for DRACO = the fusion+harness arm
-strictly beating both vanilla and the single-model harness at frontier tier,
+ruflo components to get there.** "SOTA" for DRACO = the fusion+gemini arm
+strictly beating both vanilla and the single-model gemini at frontier tier,
 with margin, on the same corpus + scorer.
 
 A single-model pipeline with extra steps is not enough — the cheap-tier result
-proves structure alone can hurt. The harness needs components that add *real*
+proves structure alone can hurt. The gemini needs components that add *real*
 signal: independent verification that actually catches errors, memory that
 reuses what worked, and routing that puts the right model on each sub-task.
 That is exactly what the ruflo intelligence stack provides.
 
 ## Decision
 
-Improve the DRACO research harness by applying **ruflo intelligence components**
+Improve the DRACO research gemini by applying **ruflo intelligence components**
 (the RETRIEVE → JUDGE → DISTILL → CONSOLIDATE pipeline, HNSW/ReasoningBank
 memory, MoE/SONA routing) as native, dependency-injected, offline-testable
 modules in `packages/bench/src/draco/`. Each is an independent ablation arm so
@@ -69,7 +69,7 @@ gate + SONA adaptation over the per-stage reward signal.
 ### Iteration protocol (the 15m loop)
 
 1. Run / read the latest DRACO frontier three-way.
-2. If fusion does not beat vanilla AND the single-model harness with margin,
+2. If fusion does not beat vanilla AND the single-model gemini with margin,
    integrate the next improvement arm, with tests, behind a flag.
 3. Re-benchmark that arm vs. baseline on the same corpus. Keep only measured
    wins; discard or revert measured non-wins (honest — the cheap-tier inversion
@@ -91,10 +91,10 @@ gate + SONA adaptation over the per-stage reward signal.
 
 ## Results (living — updated each iteration)
 
-| Tier | vanilla | harness | fusion+harness | thesis | notes |
+| Tier | vanilla | gemini | fusion+gemini | thesis | notes |
 |------|---------|---------|----------------|--------|-------|
 | cheap n=20 | 0.7788 | 0.7611 | 0.7594 | NO | structure hurt on weak models |
-| frontier n=20 (baseline) | 0.7143 | 0.6126 | 0.6472 | NO | harness DEGRADES −0.10 vs vanilla; fusion recovers +0.035 but still < vanilla. ordering: harness < fusion < vanilla |
+| frontier n=20 (baseline) | 0.7143 | 0.6126 | 0.6472 | NO | gemini DEGRADES −0.10 vs vanilla; fusion recovers +0.035 but still < vanilla. ordering: gemini < fusion < vanilla |
 
 #### Arm 1 — augment-not-replace (verify→prune): REJECTED
 
@@ -109,7 +109,7 @@ obediently removes them — discarding the exact grounding the scorer rewards.
 Kept in-tree as a tested, documented, MEASURED-rejected arm (not the default).
 
 **Cross-result learning (the key insight):** *every transformation of the
-dossier loses grounding* — the harness rebuild loses it, the prune loses it —
+dossier loses grounding* — the gemini rebuild loses it, the prune loses it —
 because the scorer re-fetches real URLs and vanilla's single direct call
 produces the most real, re-fetchable citations. Therefore an improvement must
 **SELECT or UNION, never rewrite.** Next arm: best-of-N self-consistency
@@ -156,7 +156,7 @@ doesn't align with the scorer's separate faithfulness judge. Net -0.0034.
 ### Conclusion: within observed variance, no tested arm exceeded frontier vanilla
 
 (Stated precisely: this is a bounded claim over the arms we ran, not a proof that
-no harness can ever win. What IS proven is the *mechanism* that makes winning
+no gemini can ever win. What IS proven is the *mechanism* that makes winning
 hard — see below.)
 
 The decisive evidence is **vanilla's own run-to-run variance**. Across the four
@@ -165,7 +165,7 @@ frontier runs vanilla scored 0.7143 / 0.7258 / 0.7189 / 0.7325 — a spread of
 
 | arm | best Δ vs vanilla | inside vanilla's ±0.02 noise? |
 |-----|-------------------|-------------------------------|
-| harness (6-stage) | −0.10 | no — a real LOSS |
+| gemini (6-stage) | −0.10 | no — a real LOSS |
 | augment (verify→prune) | −0.03 | borderline — a real loss |
 | self-consistency (holistic) | +0.001 | YES — noise |
 | self-consistency (composite) | −0.003 | YES — noise |
@@ -174,7 +174,7 @@ So selection arms do not merely "fail to win by margin" — their deltas are
 **inside vanilla's own noise floor.** To claim a margin win an arm must beat
 vanilla by MORE than ~0.02 (vanilla's between-run swing), with repeats. No
 transform/select arm approaches that. The honest, robust result: **on the DRACO
-scorer at frontier tier, within observed variance no tested harness arm exceeded
+scorer at frontier tier, within observed variance no tested gemini arm exceeded
 a single well-prompted direct call; deep-research structure and refinement
 degrade it, and selection matches it within noise.**
 
@@ -202,7 +202,7 @@ Across four frontier runs + the scorer source, the result is airtight and
 direct call was not exceeded by any tested arm, and the scorer's structure
 *caps every alternative we tried*:
 
-- **transform** (6-stage harness, verify→prune): loses live URLs → grounding −0.10 / −0.03.
+- **transform** (6-stage gemini, verify→prune): loses live URLs → grounding −0.10 / −0.03.
 - **select** (best-of-N, holistic or composite): bounded by the best single draw → +0.001 / −0.003, inside vanilla's own ±0.02 between-run noise.
 - **union**: grounding is a fraction → cannot exceed the best draw, can only dilute. Ruled out analytically.
 
@@ -211,9 +211,9 @@ aggregation* do not beat a strong direct call on cross-domain factual dossiers
 under the DRACO scorer — and the reason is the grounding-as-fraction definition,
 which rewards a tight, high-live-rate citation set (what one careful call
 produces) over any thoroughness/aggregation strategy. This is the benchmark
-working: it falsified the harness-beats-vanilla thesis with a mechanism, rather
+working: it falsified the gemini-beats-vanilla thesis with a mechanism, rather
 than rubber-stamping it. The fusion arm's one real, measured contribution
-(independent verify recovers ~+0.035 vs the single-model harness) stands, but
+(independent verify recovers ~+0.035 vs the single-model gemini) stands, but
 not enough to clear vanilla.
 
 The arms (augment, self-consistency holistic/composite) remain in-tree as
@@ -222,7 +222,7 @@ evidence, not dead code. No arm is made the default, because none beats vanilla.
 
 ### What the baseline tells us (the real target)
 
-The harness loses to vanilla at BOTH tiers, and at frontier the gap is large
+The gemini loses to vanilla at BOTH tiers, and at frontier the gap is large
 (−0.10). Root cause hypothesis: the decompose→search→grade→synthesize chain
 forces the synthesizer to work from an intermediate "graded sources" summary
 with **no real web retrieval**, so it loses the grounding (real, re-fetchable
@@ -230,7 +230,7 @@ URLs) that a single direct "write a cited dossier" call produces. Fusion's
 independent verifier recovers ~0.035 by pruning unsupported claims, but cannot
 restore the lost grounding.
 
-**Revised optimization target:** the harness must AUGMENT the strong direct
+**Revised optimization target:** the gemini must AUGMENT the strong direct
 dossier, not REPLACE it through lossy stages. The first arm (below) tests this
 directly: keep vanilla's grounding, add an independent verify+prune pass that
 only raises cleanliness/faithfulness without rebuilding (and discarding) the
@@ -242,7 +242,7 @@ dossier. Self-consistency selection (best-of-N judged) is the second lever.
 
 `packages/bench/src/draco/grounding-gate.ts` + `__tests__/draco-grounding-gate.test.ts`.
 
-The harness loses on `grounding` (= live cited URLs / total cited URLs) because it
+The gemini loses on `grounding` (= live cited URLs / total cited URLs) because it
 surfaces many sources, many dead. The question: can a citation-level JUDGE step
 recover grounding **without gaming**? The gate enforces one non-negotiable
 invariant — **never strip a dead citation while keeping the claim it supported**
@@ -262,11 +262,11 @@ API run, no gaming. It yields a closed-form break-even (`groundingGain`):
 ```
 
 **Result (mechanistic, proven by the 10 unit tests):** the gate is a *strict
-composite win only when the harness's dead citations are REDUNDANT* (co-located
+composite win only when the gemini's dead citations are REDUNDANT* (co-located
 with a live citation for the same claim). When a dead URL is the *sole* support
 for a rubric-covered claim, the honest gate must drop the claim and pays the
 coverage cost — which is exactly why augment's blunt LLM prune lost −0.028 (it
-removed content). So the grounding penalty is recoverable **iff** the harness
+removed content). So the grounding penalty is recoverable **iff** the gemini
 emits redundant live+dead citations; it is *not* recoverable by any honest means
 when dead links are the only support. This both explains the augment loss and
 gives the next live run a precise, falsifiable target: maximise *redundant* live
@@ -294,33 +294,33 @@ leave the dead citation for the gate to drop honestly. The composed pipeline
 `enforce → gate` emits an answer in which **every surviving citation resolves
 live** and **no claim is hidden**.
 
-**Result (7 unit tests, offline, no run):** on a synthetic harness output whose
+**Result (7 unit tests, offline, no run):** on a synthetic gemini output whose
 sole rubric-bearing claim is dead-cited, gate-alone drops it (coverage → 0) while
 `enforce→gate` rescues it via a live mirror (coverage → 1, grounding → 1) — a
 strictly higher composite. This quantifies the exact mechanism by which a Self-RAG
-verify-then-cite harness can honestly out-score vanilla: **maintain a live mirror
+verify-then-cite gemini can honestly out-score vanilla: **maintain a live mirror
 per claim in the retrieval pool**. It is the actionable spec for the next live
-frontier run (supply the harness a liveness-checked source pool and enforce live
+frontier run (supply the gemini a liveness-checked source pool and enforce live
 citation), with the offline pipeline already CI-guarded so the logic can't regress
 before that run. Nothing gamed: the rescue requires a genuine live source; absent
 one, the claim is still dropped.
 
 ---
 
-## Arms 5+6 WIRED into the harness — `--grounded` (runnable)
+## Arms 5+6 WIRED into the gemini — `--grounded` (runnable)
 
 Arms 5 (grounding gate) and 6 (live-citation enforcer) were standalone library
-stages. They are now wired into the actual fusion harness (`fusion.ts`
+stages. They are now wired into the actual fusion gemini (`fusion.ts`
 `fuseResearch`, opt-in `groundingChecker`) and threaded through the three-way
 ablation (`AblationOptions.grounded`) + the CLI (`draco --threeway --grounded`).
 
-The key honest move: the grounding pass uses the harness's **own retrieved
-sources** as the live-mirror pool. The harness already runs `search` + `grade`
+The key honest move: the grounding pass uses the gemini's **own retrieved
+sources** as the live-mirror pool. The gemini already runs `search` + `grade`
 stages that surface many candidate URLs (`poolFromSourceText` extracts them with
 their topic terms). After generation, the enforce→gate pipeline runs with a real
 liveness check (`checkUrl`): a dead citation is rescued by swapping in a LIVE
-source the harness ALREADY retrieved that supports the same claim; only claims
-with no live mirror are dropped. This replaces the harness's existing LLM *guess*
+source the gemini ALREADY retrieved that supports the same claim; only claims
+with no live mirror are dropped. This replaces the gemini's existing LLM *guess*
 about which citations are confirmable (the `verify`→`fuse` stages) with a
 ground-truth liveness check — and, unlike augment's blunt prune, it preserves
 coverage by substitution rather than deletion wherever the pool allows.
@@ -328,10 +328,10 @@ coverage by substitution rather than deletion wherever the pool allows.
 Why this can win where arm 5 alone could not: the fusion arm's grounding floor was
 ~0.04–0.08 (mostly dead citations). Gate-alone would drop most claims (coverage
 collapse). The enforcer instead reattaches those claims to the live sources the
-harness already graded — so grounding rises toward 1.0 while coverage is held.
+gemini already graded — so grounding rises toward 1.0 while coverage is held.
 This is the falsifiable Self-RAG mechanism, now an executable arm.
 
-Validated offline (`draco-grounded-harness.test.ts`, 4 tests + 145 bench total):
+Validated offline (`draco-grounded-gemini.test.ts`, 4 tests + 145 bench total):
 on a dossier whose claims are dead-cited, with a retrieved pool containing live
 mirrors for two of three claims, the wired pass swaps in both live mirrors, drops
 the third (no mirror), and the final dossier cites ONLY live URLs — coverage of

@@ -1,6 +1,6 @@
 # vertical-tour — scaffold + validate every vertical (iter 88)
 
-> Brought up to date in iter 128.2: published CLI is now `metaharness` (https://www.npmjs.com/package/metaharness). User-facing invocations use `npx metaharness …`; the workspace-internal imports below still load the in-repo `packages/create-agent-harness/` build.
+> Brought up to date in iter 128.2: published CLI is now `metaharness` (https://www.npmjs.com/package/metaharness). User-facing invocations use `npx metaharness …`; the workspace-internal imports below still load the in-repo `packages/create-agent-gemini/` build.
 
 > 17 verticals scaffolded + validated in ~1 second on a clean checkout.
 
@@ -44,7 +44,7 @@ iter 82 wrote `examples/education/` for vertical:education. iter 88 closes the p
 |---|---|
 | Scaffolder (iter 4) | `scaffold()` with every non-minimal template |
 | TEMPLATES contract (iter 4 + iter 80 + iter 87) | Reads the built generator's `TEMPLATES` export |
-| Validate umbrella (iter 20) | `harness validate --skip-gcp` → HEALTHY for every vertical |
+| Validate umbrella (iter 20) | `gemini validate --skip-gcp` → HEALTHY for every vertical |
 | Diag chain (iter 76) | The umbrella includes the iter-66 diag informational check |
 
 ## Related

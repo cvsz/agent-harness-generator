@@ -5,7 +5,7 @@
 // The headline test crafts a scenario that mirrors the REAL failure mode the
 // fusion architecture fixes: a strong single model ships a FABRICATED citation
 // (it passes its own self-check — its blind spot ships). The optimised fusion
-// harness's INDEPENDENT verifier catches it; the fold-back synthesis drops the
+// gemini's INDEPENDENT verifier catches it; the fold-back synthesis drops the
 // bad citation and keeps a resolving one. On the DRACO scorer this is a
 // measurable grounding win for fusion — proven deterministically, not asserted.
 import { describe, it, expect } from 'vitest';

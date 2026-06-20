@@ -2,7 +2,7 @@
 
 **Status**: Accepted (measured) — ADR-098-step-3-flavored result at monorepo scale
 **Date**: 2026-06-18
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-131 (one external package), ADR-130 (fitness function), ADR-098 (external-benchmark frontier)
 
 > ADR-131 showed the runner resolves a bug in one external package. This scales to a real **cross-package resolve-rate**: one known bug in each of four monorepo packages — different codebases, conventions, and vitest suites — all scored by the *same* runner under the real resolved-criterion. The honest middle ground between one external package and the full external SWE-bench corpus.
@@ -14,7 +14,7 @@ Four instances, one per package, each operated on via a temp **copy** (committed
 | package | bug | suite |
 |---|---|---|
 | `kernel-js` | `rotateIfLarger` size threshold inverted (`<=`→`>`) | trajectory |
-| `create-agent-harness` | `summarise` `allHardPass` uses `some` not `every` | constraints |
+| `create-agent-gemini` | `summarise` `allHardPass` uses `some` not `every` | constraints |
 | `vertical-base` | `validateVerticalManifest` drops the empty-id check | base |
 | `darwin-mode` | `paretoFront` pushes dominated items | pareto |
 
@@ -23,7 +23,7 @@ Four instances, one per package, each operated on via a temp **copy** (committed
 ```
 resolveRate: 4/4 across 4 packages     totalCost $0.0172
 kernel-js              RESOLVED  F2P 2/2  P2P 2/2  (3 attempts — repair loop needed + earned)
-create-agent-harness   RESOLVED  F2P 3/3  P2P 5/5  (1 attempt)
+create-agent-gemini   RESOLVED  F2P 3/3  P2P 5/5  (1 attempt)
 vertical-base          RESOLVED  F2P 1/1  P2P 8/8  (1 attempt)
 darwin-mode            RESOLVED  F2P 4/4  P2P 1/1  (1 attempt)
 ```
@@ -32,7 +32,7 @@ darwin-mode            RESOLVED  F2P 4/4  P2P 1/1  (1 attempt)
 
 ## Significance
 
-This is the strongest external-generalization evidence in the series: a **cross-package resolve-rate**, not a single instance. It demonstrates the runner is a general SWE-solving harness, not a darwin-mode-specific fixture, and instantiates the ADR-098 step-3 *shape* (a corpus → a resolve-rate) end-to-end. The runner is conclusively not the blocker.
+This is the strongest external-generalization evidence in the series: a **cross-package resolve-rate**, not a single instance. It demonstrates the runner is a general SWE-solving gemini, not a darwin-mode-specific fixture, and instantiates the ADR-098 step-3 *shape* (a corpus → a resolve-rate) end-to-end. The runner is conclusively not the blocker.
 
 ## Honest scope
 

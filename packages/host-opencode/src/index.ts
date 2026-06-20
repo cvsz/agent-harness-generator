@@ -9,14 +9,14 @@
 //     ~/.opencode/opencode.json. Schema-compatible with Claude Code's
 //     mcpServers — the kernel's src/mcp/server.ts emits the same shape.
 //   - Permissions modelled as { allow: string[], deny: string[] } under
-//     mcp.permissions — directly compatible with .harness/mcp-policy.json's
+//     mcp.permissions — directly compatible with .gemini/mcp-policy.json's
 //     allow/deny arrays (ADR-022).
 //   - Agents defined in .opencode/agents/ as markdown with YAML frontmatter
 //     (analogous to Claude Code's .claude/commands/).
 //
 // Default-deny composition (ADR-036 §Default-deny composition):
 //   OpenCode evaluates `deny` BEFORE `allow`. The adapter MUST emit the
-//   deny rules from .harness/mcp-policy.json verbatim, so the harness's
+//   deny rules from .gemini/mcp-policy.json verbatim, so the gemini's
 //   posture wins through OpenCode's own enforcement gate.
 
 import type { HostAdapter, HarnessSpec, McpServerSpec, AgentSpec } from '@metaharness/kernel';
@@ -54,7 +54,7 @@ export function serverToOpencode(s: McpServerSpec): Record<string, unknown> {
 }
 
 /**
- * Map the harness allow/deny posture (ADR-022) onto opencode's top-level
+ * Map the gemini allow/deny posture (ADR-022) onto opencode's top-level
  * `permission` object — VERIFIED against real opencode 1.17.7, which has NO
  * `mcp.permissions` key (it parsed our old one as a malformed MCP server).
  * opencode permission values are "ask" | "allow" | "deny"; `bash` may be a
@@ -128,7 +128,7 @@ export function agentMarkdown(a: AgentSpec): string {
 /**
  * ADR-044: emit AGENTS.md from `spec.systemPrompt`. OpenCode reads repo-root
  * AGENTS.md for project instructions; the adapter previously dropped the
- * harness system prompt.
+ * gemini system prompt.
  */
 export function agentsMarkdown(spec: HarnessSpec): string {
   return [
@@ -146,7 +146,7 @@ export function agentsMarkdown(spec: HarnessSpec): string {
  * model-provider selection, and a first-boot smoke.
  */
 export function installRunbook(spec: HarnessSpec): string {
-  const name = spec.name ?? 'this harness';
+  const name = spec.name ?? 'this gemini';
   return [
     `# Installing ${name} into OpenCode`,
     '',
@@ -159,7 +159,7 @@ export function installRunbook(spec: HarnessSpec): string {
     '',
     '```bash',
     'opencode auth login              # one-time provider setup',
-    'cd /path/to/this/harness',
+    'cd /path/to/this/gemini',
     'opencode                          # boots the TUI; loads .opencode/opencode.json',
     '```',
     '',

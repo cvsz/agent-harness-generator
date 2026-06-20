@@ -2,18 +2,18 @@
 
 **Status**: Proposed
 **Date**: 2026-06-13
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-002 (Kernel boundary §5 Marketplace client), ADR-009 (Anti-slop), ADR-011 (Witness), ADR-013 (Vertical packs), ADR-015 (Naming)
 
 ## Context
 
 The IPFS-backed plugin registry ruflo maintains (current CID per `CLAUDE.md` §Plugin Registry Maintenance, gateway `https://gateway.pinata.cloud/ipfs/{CID}`) is one of ruflo's load-bearing assets. The registry is a signed JSON document describing the catalogue of available plugins, who authored them, what they expose, and how trusted they are.
 
-`agent-harness-generator` participates in this marketplace in three ways:
+`agent-gemini-generator` participates in this marketplace in three ways:
 
-1. **As a marketplace plugin itself.** When installed inside an existing ruflo project, it exposes a `/create-agent-harness` slash command.
-2. **As a generator that pre-wires marketplace consumption** in every harness it produces — every generated harness can install plugins from the IPFS registry out of the box.
-3. **As a path for publishing.** A generated harness can publish its own scoped plugins back into the same registry under its own scope (`@acme/`).
+1. **As a marketplace plugin itself.** When installed inside an existing ruflo project, it exposes a `/create-agent-gemini` slash command.
+2. **As a generator that pre-wires marketplace consumption** in every gemini it produces — every generated gemini can install plugins from the IPFS registry out of the box.
+3. **As a path for publishing.** A generated gemini can publish its own scoped plugins back into the same registry under its own scope (`@acme/`).
 
 This ADR pins the schema, the trust model, and the publishing flow for each of those three. The decisions here interact closely with ADR-009 (anti-slop) — the marketplace ADR specifies the schema and the lifecycle; the anti-slop ADR specifies the quality signals that decorate every entry.
 
@@ -23,7 +23,7 @@ This ADR pins the schema, the trust model, and the publishing flow for each of t
 
 We do not build a new registry. The kernel's `@metaharness/kernel/marketplace` (per ADR-002 §5) consumes the same IPFS-Pinata-Ed25519 registry pattern ruflo already operates.
 
-The CID is configuration, not a constant. A harness's `harness.config.json` carries:
+The CID is configuration, not a constant. A gemini's `gemini.config.json` carries:
 
 ```jsonc
 {
@@ -39,7 +39,7 @@ A user in independence mode (ADR-015) points `registryCid` at their own pinned r
 
 ### 2. The plugin manifest schema
 
-The schema below is the post-extraction version of ruflo's existing `PluginEntry` from `v3/@claude-flow/cli/src/plugins/store/types.ts`, generalised so it is harness-agnostic.
+The schema below is the post-extraction version of ruflo's existing `PluginEntry` from `v3/@claude-flow/cli/src/plugins/store/types.ts`, generalised so it is gemini-agnostic.
 
 ```jsonc
 {
@@ -87,7 +87,7 @@ Notable additions relative to ruflo's current schema:
 
 - **`kernelEngines`** — the semver range of `@metaharness/kernel` the plugin requires. Mirrors VS Code's `engines.vscode`. The kernel rejects loading a plugin whose range does not match.
 - **`provenance.*`** — see §3 below.
-- **`hostsSupported`** — declares which hosts the plugin works in. The composer (ADR-003) intersects this with the harness's selected hosts and warns or excludes accordingly.
+- **`hostsSupported`** — declares which hosts the plugin works in. The composer (ADR-003) intersects this with the gemini's selected hosts and warns or excludes accordingly.
 - **`type` is richer** — distinguishes vertical packs, integrations, host adapters, plain plugins, skill-only packs, and agent-only packs. Helps the composer's UI filter by purpose.
 - **`exports` is structured** — instead of separate `hooks`, `commands`, `permissions` arrays, exports are one object that enumerates everything the plugin contributes. The kernel's plugin loader uses this to wire the contributions without scanning the package.
 
@@ -103,24 +103,24 @@ A plugin can have any subset of these. Anti-slop (ADR-009) uses presence/absence
 
 ### 4. The generator's marketplace participation
 
-`@metaharness/create-agent-harness` ships **as a marketplace plugin** in addition to its standalone CLI:
+`@metaharness/create-agent-gemini` ships **as a marketplace plugin** in addition to its standalone CLI:
 
-- npm package: `@claude-flow/plugin-harness-generator` (final name per ADR-015).
+- npm package: `@claude-flow/plugin-gemini-generator` (final name per ADR-015).
 - Registry entry: `type: "integration"`, `categories: ["meta", "official"]`, `trustLevel: "official"`.
-- Exports: one command `/create-agent-harness` (the slash-command thin wrapper) and one skill `harness-generator-walkthrough`.
+- Exports: one command `/create-agent-gemini` (the slash-command thin wrapper) and one skill `gemini-generator-walkthrough`.
 
-When a user has the plugin installed in their ruflo project, `/create-agent-harness <name>` runs the same composer flow as the standalone CLI. The two share the same source under `packages/create-agent-harness/src/`; the plugin is a thin bin-wrapper that calls into it.
+When a user has the plugin installed in their ruflo project, `/create-agent-gemini <name>` runs the same composer flow as the standalone CLI. The two share the same source under `packages/create-agent-gemini/src/`; the plugin is a thin bin-wrapper that calls into it.
 
 ### 5. Generated harnesses as marketplace publishers
 
-Every harness the generator produces can publish its own plugins to the marketplace. The generator scaffolds the publish-side flow:
+Every gemini the generator produces can publish its own plugins to the marketplace. The generator scaffolds the publish-side flow:
 
 - `.github/workflows/publish-plugin.yml` — the workflow that builds, signs, and publishes a plugin.
-- `scripts/publish-plugin.mjs` — the script the workflow invokes. Reads `PINATA_API_JWT`, builds the plugin tarball, computes the checksum, signs the registry entry, uploads the updated registry to Pinata, and updates the harness's pinned registry CID.
+- `scripts/publish-plugin.mjs` — the script the workflow invokes. Reads `PINATA_API_JWT`, builds the plugin tarball, computes the checksum, signs the registry entry, uploads the updated registry to Pinata, and updates the gemini's pinned registry CID.
 
 The flow is identical to the steps in `CLAUDE.local.md` §Plugin Registry Maintenance, factored into a reusable script. Generated harnesses are the script's primary consumer.
 
-An independence-mode harness (ADR-015) maintains its own registry; the publish flow updates the harness's own CID. A powered-by-mode harness (the default) publishes to ruflo's registry under the harness's scope, with the harness's author signing.
+An independence-mode gemini (ADR-015) maintains its own registry; the publish flow updates the gemini's own CID. A powered-by-mode gemini (the default) publishes to ruflo's registry under the gemini's scope, with the gemini's author signing.
 
 ### 6. The vertical pack as a first-class plugin type
 
@@ -130,9 +130,9 @@ A vertical pack is published the same way as any other plugin. The distinction i
 
 ### 7. Registry consumption protocol
 
-When a harness boots:
+When a gemini boots:
 
-1. Read `harness.config.json` `marketplace.registryCid`.
+1. Read `gemini.config.json` `marketplace.registryCid`.
 2. Resolve the CID via the gateway, fetch the registry JSON.
 3. Verify the registry's Ed25519 signature against the trusted-publisher set (`marketplace.trustedAuthorIds`).
 4. For each installed plugin in `package.json` `dependencies`, locate its registry entry, verify the entry's signature, verify the plugin's tarball checksum matches.
@@ -140,17 +140,17 @@ When a harness boots:
 
 Steps 3 and 4 are independent. A registry that fails its signature check is rejected (no plugins load). A specific plugin that fails its signature check is logged and skipped; other plugins still load.
 
-The harness boots in degraded mode (no marketplace plugins) if the registry cannot be fetched. This is critical for air-gapped or offline use; the kernel does not depend on the registry being reachable.
+The gemini boots in degraded mode (no marketplace plugins) if the registry cannot be fetched. This is critical for air-gapped or offline use; the kernel does not depend on the registry being reachable.
 
 ### 8. Registry caching
 
-The fetched registry is cached at `.harness/cache/registry.json` with a 24-hour TTL. The CID is content-addressed, so a registry that has not changed re-uses the cache. A new CID (the harness operator has updated their registry pointer) busts the cache.
+The fetched registry is cached at `.gemini/cache/registry.json` with a 24-hour TTL. The CID is content-addressed, so a registry that has not changed re-uses the cache. A new CID (the gemini operator has updated their registry pointer) busts the cache.
 
 ### 9. Publishing a plugin: the user flow
 
 ```bash
-# Inside a generated harness
-npx <harness-name> plugin scaffold @acme/plugin-foo
+# Inside a generated gemini
+npx <gemini-name> plugin scaffold @acme/plugin-foo
 # scaffolds a new plugin package in packages/plugin-foo
 
 # Build and test locally
@@ -158,13 +158,13 @@ cd packages/plugin-foo
 npm install && npm test
 
 # Publish to npm + register on IPFS
-npx <harness-name> plugin publish @acme/plugin-foo
+npx <gemini-name> plugin publish @acme/plugin-foo
 # This script: builds the tarball, computes checksum, runs `npm publish --provenance`,
 # signs the registry entry, fetches the current registry, adds the entry, uploads to Pinata,
-# updates harness.config.json `marketplace.registryCid`, commits the change.
+# updates gemini.config.json `marketplace.registryCid`, commits the change.
 ```
 
-A CI version of the same flow runs from a GitHub Actions workflow scaffolded into the harness.
+A CI version of the same flow runs from a GitHub Actions workflow scaffolded into the gemini.
 
 ### 10. Schema versioning
 
@@ -226,17 +226,17 @@ This ADR is satisfied when the following exist:
 
 3. **Signature verification** — fixtures: (a) a registry with a valid signature, (b) a registry with a corrupted signature, (c) a registry with a signature from an untrusted author. Each must result in the correct kernel behaviour (load / reject / reject).
 4. **Plugin-tarball checksum** — install a plugin whose registry-declared checksum does not match the tarball; the kernel refuses to load it and surfaces a clear error.
-5. **Offline / air-gapped boot** — boot a harness with the registry unreachable. The harness starts in degraded mode; no plugins load; the kernel logs the degradation.
+5. **Offline / air-gapped boot** — boot a gemini with the registry unreachable. The gemini starts in degraded mode; no plugins load; the kernel logs the degradation.
 
 ### Publishing tests
 
-6. **`plugin scaffold` produces a valid package** — `npx <harness> plugin scaffold @test/plugin-foo` produces a tree that passes the harness's own smoke test.
+6. **`plugin scaffold` produces a valid package** — `npx <gemini> plugin scaffold @test/plugin-foo` produces a tree that passes the gemini's own smoke test.
 7. **`plugin publish` end-to-end** — against a mock Pinata + mock npm, the publish flow signs, uploads, updates the registry, commits the new CID. The test fixture exercises all of this without touching the real network.
 8. **`npm provenance` smoke** — the publish workflow, when run with `NPM_TOKEN` + GitHub OIDC tokens, produces a tarball whose `npm view <pkg> --json` shows `dist.attestations`. Test runs in a GitHub Actions matrix; documented in ADR-007.
 
 ### Composer integration tests
 
-9. **Plugin-picker** — composer shows installed plugins from the registry. Trust-level filter works. Host-compatibility filter works (plugin without the harness's selected host in `hostsSupported` is greyed out).
+9. **Plugin-picker** — composer shows installed plugins from the registry. Trust-level filter works. Host-compatibility filter works (plugin without the gemini's selected host in `hostsSupported` is greyed out).
 
 ## References
 

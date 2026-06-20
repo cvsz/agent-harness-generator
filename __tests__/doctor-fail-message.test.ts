@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 //
-// iter 93 — when `harness doctor` reports a failure, the message must
+// iter 93 — when `gemini doctor` reports a failure, the message must
 // guide the user to the iter-90 support bundle so they can file a
 // useful issue.
 
@@ -17,9 +17,9 @@ const REPO_ROOT = resolve(__dirname, '..');
 let doctor: (args: string[]) => Promise<{ code: number; lines: string[] }>;
 
 beforeAll(async () => {
-  const distPath = resolve(REPO_ROOT, 'packages', 'create-agent-harness', 'dist', 'subcommands.js');
+  const distPath = resolve(REPO_ROOT, 'packages', 'create-agent-gemini', 'dist', 'subcommands.js');
   if (!existsSync(distPath)) {
-    throw new Error(`create-agent-harness dist missing — run npm run build first`);
+    throw new Error(`create-agent-gemini dist missing — run npm run build first`);
   }
   const mod = await import(`file://${distPath}`);
   doctor = mod.doctor;
@@ -29,15 +29,15 @@ describe('doctor fail message recommends diag --bundle (iter 93)', () => {
   it('on FAIL, the message includes the diag --bundle suggestion', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'ahg-doctor-fail-'));
     try {
-      // Empty dir → doctor finds no package.json, no .harness, etc.
+      // Empty dir → doctor finds no package.json, no .gemini, etc.
       const r = await doctor([dir]);
       expect(r.code).toBe(1);
       const out = r.lines.join('\n');
       // The "Next:" suggestion block must point at the bundle command
       expect(out).toMatch(/Next:\s*capture the full diagnostic state/);
-      expect(out).toMatch(/harness diag .* --bundle > bundle\.json/);
+      expect(out).toMatch(/gemini diag .* --bundle > bundle\.json/);
       // ...and the GitHub issues URL
-      expect(out).toContain('github.com/ruvnet/agent-harness-generator/issues');
+      expect(out).toContain('github.com/ruvnet/agent-gemini-generator/issues');
       // ...and the sanitisation reassurance (so users don't worry about leaks)
       expect(out).toMatch(/secret_\/token_\/key_\/password_ fields are redacted/);
     } finally {

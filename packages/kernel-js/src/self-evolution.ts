@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 //
 // Self-evolving routing. Wraps `@ruvector/emergent-time`'s LearnedWeights
-// over the kernel's 3-tier router so a harness can ADAPT its routing
+// over the kernel's 3-tier router so a gemini can ADAPT its routing
 // decisions over time based on the outcomes of past calls.
 //
 // Per ADR-014 (Self-evolution + federation), this is the "exotic" mode —

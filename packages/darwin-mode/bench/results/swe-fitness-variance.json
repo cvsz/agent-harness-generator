@@ -2,7 +2,7 @@
   "experiment": "ADR-138 — quantifying the micro-evolve fitness noise floor",
   "corpus": [
     "kernel-js",
-    "create-agent-harness",
+    "create-agent-gemini",
     "vertical-base"
   ],
   "metric": "corpus resolve count (0..3) per repeated run",

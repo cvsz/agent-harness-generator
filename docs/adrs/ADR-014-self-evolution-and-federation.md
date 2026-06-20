@@ -2,10 +2,10 @@
 
 **Status**: Proposed
 **Date**: 2026-06-13
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-006 (Memory + learning), ADR-002 (Kernel boundary), ADR-011 (Witness)
 
-> This ADR covers two of the user prompt's exotic-tier compositions: a harness that uses its learning loop to optimise its own routing over time, and a harness that runs as multiple federated instances. Both lean heavily on kernel mechanisms already specified in earlier ADRs; this ADR pins what changes at the harness level when those features are turned on, and where the trade-offs live.
+> This ADR covers two of the user prompt's exotic-tier compositions: a gemini that uses its learning loop to optimise its own routing over time, and a gemini that runs as multiple federated instances. Both lean heavily on kernel mechanisms already specified in earlier ADRs; this ADR pins what changes at the gemini level when those features are turned on, and where the trade-offs live.
 
 ## Context
 
@@ -13,21 +13,21 @@
 
 Ruflo's intelligence pipeline (RETRIEVE → JUDGE → DISTILL → CONSOLIDATE, per ADR-006) already trains pattern adapters from trajectories. A successful trajectory is rewarded; a failed one is downweighted. Over time, the pattern set the kernel retrieves at the start of a task is biased toward what has worked before.
 
-This is "self-evolution at the task level." A harness gets better at writing tests because past successful tests inform the next test. The exotic-tier promise is the same loop applied **at the harness's own configuration level**:
+This is "self-evolution at the task level." A gemini gets better at writing tests because past successful tests inform the next test. The exotic-tier promise is the same loop applied **at the gemini's own configuration level**:
 
-- The harness adjusts its 3-tier routing thresholds based on observed cost/quality trade-offs.
-- The harness adjusts its memory decay rates based on which patterns turn out to be reused.
-- The harness adjusts its hybrid-retrieval weights (sparse vs dense) based on what produced relevant results.
+- The gemini adjusts its 3-tier routing thresholds based on observed cost/quality trade-offs.
+- The gemini adjusts its memory decay rates based on which patterns turn out to be reused.
+- The gemini adjusts its hybrid-retrieval weights (sparse vs dense) based on what produced relevant results.
 
-This is "the harness optimises its own knobs." It is a level of indirection above pattern-level learning. The mechanisms are similar — measure outcome, reward / penalise, distill — but the subject is the harness's configuration, not the harness's tasks.
+This is "the gemini optimises its own knobs." It is a level of indirection above pattern-level learning. The mechanisms are similar — measure outcome, reward / penalise, distill — but the subject is the gemini's configuration, not the gemini's tasks.
 
 ### Federation
 
-Multiple instances of the same harness, running across different physical locations or organisational boundaries, coordinate. The exotic-tier use case: "my legal harness is on-prem (for client confidentiality); my legal harness is also in the cloud (for ad-hoc research); the two share patterns about what worked, without sharing the underlying client data." Federation is the transport that lets harnesses talk to each other.
+Multiple instances of the same gemini, running across different physical locations or organisational boundaries, coordinate. The exotic-tier use case: "my legal gemini is on-prem (for client confidentiality); my legal gemini is also in the cloud (for ad-hoc research); the two share patterns about what worked, without sharing the underlying client data." Federation is the transport that lets harnesses talk to each other.
 
 Ruflo already has federation infrastructure (per the v3 ADRs ADR-101 federated claims, ADR-104 wire transport, ADR-105 v1 state snapshot, ADR-107 federation TLS, ADR-108 native QUIC binding, ADR-111 WG mesh — referenced by number in ruflo's v3 ADR set). The kernel inherits this.
 
-This ADR specifies what changes at the harness level when self-evolution and federation are enabled; the kernel-level mechanisms are already in place.
+This ADR specifies what changes at the gemini level when self-evolution and federation are enabled; the kernel-level mechanisms are already in place.
 
 ## Decision
 
@@ -35,7 +35,7 @@ This ADR specifies what changes at the harness level when self-evolution and fed
 
 #### Trigger and disable
 
-`--features self-evolution` at generation time enables it. The flag toggles two configuration entries in `harness.config.json`:
+`--features self-evolution` at generation time enables it. The flag toggles two configuration entries in `gemini.config.json`:
 
 ```jsonc
 {
@@ -50,20 +50,20 @@ This ADR specifies what changes at the harness level when self-evolution and fed
 }
 ```
 
-`targets[]` specifies which configuration domains the loop optimises. Default: all three. The harness operator can scope it down (only routing, or only memory decay) to limit the surface.
+`targets[]` specifies which configuration domains the loop optimises. Default: all three. The gemini operator can scope it down (only routing, or only memory decay) to limit the surface.
 
 #### The optimisation loop
 
 For each target:
 
-1. **Measure baseline.** The harness records the current setting and the observed outcome rate (cost, latency, quality) over `evaluationWindowHours`.
+1. **Measure baseline.** The gemini records the current setting and the observed outcome rate (cost, latency, quality) over `evaluationWindowHours`.
 2. **Explore.** With probability `explorationRate`, perturb the setting (e.g. nudge a half-life from 168h to 120h or 240h). The perturbation is recorded as an experiment.
 3. **Evaluate.** Continue measuring with the perturbed setting for the window.
 4. **Compare.** At window end, compare outcomes. If perturbed is better by a configurable threshold, adopt as new baseline. If worse, revert.
 
 This is a basic multi-armed-bandit loop, the same Thompson-sampling Beta-Bernoulli structure ADR-026 uses for model routing, applied at one level of indirection.
 
-The kernel exports `@metaharness/kernel/self-evolution` which provides the loop runner. The harness's `harness.config.json` `selfEvolution.targets` selects which loops to run.
+The kernel exports `@metaharness/kernel/self-evolution` which provides the loop runner. The gemini's `gemini.config.json` `selfEvolution.targets` selects which loops to run.
 
 #### Cost/quality trade-offs
 
@@ -73,7 +73,7 @@ Each target has a cost and quality signal:
 - **Memory decay.** Cost is search latency (longer half-lives mean more candidates); quality is retrieval relevance.
 - **Retrieval weights.** Cost is rerank latency; quality is the ranking accuracy on a held-out fixture.
 
-The optimisation is multi-objective. The default Pareto-style trade-off treats cost increases above 20% as inadmissible regardless of quality. The harness operator can configure the trade-off in `selfEvolution.tradeOff`.
+The optimisation is multi-objective. The default Pareto-style trade-off treats cost increases above 20% as inadmissible regardless of quality. The gemini operator can configure the trade-off in `selfEvolution.tradeOff`.
 
 #### Safety rails
 
@@ -83,30 +83,30 @@ Additionally:
 
 - **Change rate cap.** No more than one configuration change per target per evaluation window.
 - **Witness invariance.** Configuration changes do not invalidate witness signatures (the witness manifest does not attest the routing thresholds; it attests the kernel version and behavioural state). A self-evolution change does not require re-witnessing.
-- **Audit log.** Every change is recorded in `data/self-evolution-history.jsonl` (the same JSONL pattern as the witness temporal history). The harness operator can review what changed, when, and why.
-- **Manual override.** The harness operator can set a target to "frozen" via `harness.config.json` `selfEvolution.frozen: ["routing"]`. Frozen targets do not get explored.
+- **Audit log.** Every change is recorded in `data/self-evolution-history.jsonl` (the same JSONL pattern as the witness temporal history). The gemini operator can review what changed, when, and why.
+- **Manual override.** The gemini operator can set a target to "frozen" via `gemini.config.json` `selfEvolution.frozen: ["routing"]`. Frozen targets do not get explored.
 
 #### When self-evolution is the wrong answer
 
 Self-evolution is opt-in for a reason. It is wrong when:
 
-- **The harness is in a regulated environment** where every configuration change must have a paper trail outside the harness. Self-evolution can still run with `rollbackOnRegression: false`, change rate cap `0`, and `frozen: ['*']` — effectively just recording experiment proposals for human review.
-- **Sample size is small.** A harness used twice a week will not reach `minSampleSize: 50` in any reasonable window. The loop runner refuses to commit changes under-sampled and just records experiment proposals.
-- **The cost of regression is high.** A trading harness that misroutes a strategy for a week. The harness operator caps the exploration rate or freezes the trading-related targets.
+- **The gemini is in a regulated environment** where every configuration change must have a paper trail outside the gemini. Self-evolution can still run with `rollbackOnRegression: false`, change rate cap `0`, and `frozen: ['*']` — effectively just recording experiment proposals for human review.
+- **Sample size is small.** A gemini used twice a week will not reach `minSampleSize: 50` in any reasonable window. The loop runner refuses to commit changes under-sampled and just records experiment proposals.
+- **The cost of regression is high.** A trading gemini that misroutes a strategy for a week. The gemini operator caps the exploration rate or freezes the trading-related targets.
 
 ### Part B — Federation
 
 #### Trigger
 
-`--features federation` at generation time enables it. Adds the federation overlay to the template (per ADR-003 §template overlays). The harness inherits:
+`--features federation` at generation time enables it. Adds the federation overlay to the template (per ADR-003 §template overlays). The gemini inherits:
 
 - `@metaharness/host-federation` (the transport adapter from ruflo's v3 ADR-104 / ADR-108 — the QUIC + WG mesh code).
-- `harness.config.json` `federation.*` schema for declaring peers and trust relationships.
+- `gemini.config.json` `federation.*` schema for declaring peers and trust relationships.
 - A federated memory layer (per ADR-006 §federated-memory feature) that shares specific namespaces across peers.
 
 #### Peer declaration
 
-A federation member declares its peers in `harness.config.json`:
+A federation member declares its peers in `gemini.config.json`:
 
 ```jsonc
 {
@@ -140,7 +140,7 @@ Namespaces are shared per peer per direction:
 - `verifications` — witness telemetry. Default: yes, read-only outbound.
 - `market`, `legal-cases`, etc. — vertical-pack-specific, configured by the pack's defaults.
 
-The `sharedNamespaces[]` config is the actual contract; the defaults are a starting point. The harness operator decides what crosses the boundary.
+The `sharedNamespaces[]` config is the actual contract; the defaults are a starting point. The gemini operator decides what crosses the boundary.
 
 #### Sync protocol
 
@@ -169,22 +169,22 @@ For organisations that want a key management system, the kernel exports `@metaha
 
 #### Network failure modes
 
-A peer is offline. The local harness continues operating in standalone mode; federation operations queue and retry. After a configurable timeout (default: 7 days), queued operations are dropped. The harness's `federation.queueDepth` metric surfaces queue health.
+A peer is offline. The local gemini continues operating in standalone mode; federation operations queue and retry. After a configurable timeout (default: 7 days), queued operations are dropped. The gemini's `federation.queueDepth` metric surfaces queue health.
 
-A peer is compromised. The witness layer catches it: a peer publishing a signature with an unknown key, or a signature that doesn't verify, is rejected. The peer is marked `untrusted` locally and the harness operator is notified.
+A peer is compromised. The witness layer catches it: a peer publishing a signature with an unknown key, or a signature that doesn't verify, is rejected. The peer is marked `untrusted` locally and the gemini operator is notified.
 
-A peer is hostile. The trust model caps damage: a `read-only` peer cannot inject patterns; a `bootstrap-only` peer can only seed initial state, not ongoing updates. A `full` peer's bad patterns can land — the harness's CI smoke tests (ADR-007 §B1) run on the merged state regularly and catch quality regressions; the self-evolution rollback (Part A) reverts the local effect; the operator manually downgrades or removes the peer.
+A peer is hostile. The trust model caps damage: a `read-only` peer cannot inject patterns; a `bootstrap-only` peer can only seed initial state, not ongoing updates. A `full` peer's bad patterns can land — the gemini's CI smoke tests (ADR-007 §B1) run on the merged state regularly and catch quality regressions; the self-evolution rollback (Part A) reverts the local effect; the operator manually downgrades or removes the peer.
 
 #### Cost circuit-breaker
 
-Federation traffic uses bandwidth and storage. The kernel's federation budget circuit-breaker (ruflo v3 ADR-097) caps daily traffic per peer; over the cap, sync pauses. The harness operator configures the cap in `harness.config.json` `federation.bandwidth.maxDailyMB`.
+Federation traffic uses bandwidth and storage. The kernel's federation budget circuit-breaker (ruflo v3 ADR-097) caps daily traffic per peer; over the cap, sync pauses. The gemini operator configures the cap in `gemini.config.json` `federation.bandwidth.maxDailyMB`.
 
 ### Part C — Combined exotic example
 
 Putting Parts A and B together, the ADR-001 §From-practical-to-exotic claim becomes concrete. A user runs:
 
 ```bash
-npx create-agent-harness acme-legal-onprem \
+npx create-agent-gemini acme-legal-onprem \
   --scope @acme \
   --hosts claude-code,codex \
   --features federation,self-evolution,witness=strict \
@@ -193,9 +193,9 @@ npx create-agent-harness acme-legal-onprem \
   --no-interactive
 ```
 
-The output: a harness with two host adapters, a federation transport configured (the peer config is added post-generation by the user), a self-evolution loop watching the routing and decay targets, a legal vertical pack with custom JUDGE / DISTILL, and a strict witness manifest. None of this required the user to write code beyond their domain skills. The composer + flags drove the whole thing.
+The output: a gemini with two host adapters, a federation transport configured (the peer config is added post-generation by the user), a self-evolution loop watching the routing and decay targets, a legal vertical pack with custom JUDGE / DISTILL, and a strict witness manifest. None of this required the user to write code beyond their domain skills. The composer + flags drove the whole thing.
 
-A second instance (`acme-legal-cloud`) is generated with the same command. The two operators exchange public keys; each adds the other to `harness.config.json` `federation.peers[]`; they sync.
+A second instance (`acme-legal-cloud`) is generated with the same command. The two operators exchange public keys; each adds the other to `gemini.config.json` `federation.peers[]`; they sync.
 
 Over time, the on-prem instance learns from cloud-instance patterns (general legal-research strategies) and the cloud-instance learns from on-prem patterns (client-confidential-data-aware retrieval) — the sharing is namespace-scoped so client content stays on-prem.
 
@@ -204,25 +204,25 @@ Over time, the on-prem instance learns from cloud-instance patterns (general leg
 ### What gets easier
 
 - **Federated harnesses do not require custom code.** A flag at generation time + peer-key exchange post-generation. The transport, encryption, key store, conflict resolution come from the kernel.
-- **Self-evolution does not require ML expertise.** The bandit loop is configured, not implemented per harness. The defaults are sensible.
+- **Self-evolution does not require ML expertise.** The bandit loop is configured, not implemented per gemini. The defaults are sensible.
 - **The exotic-tier promise of ADR-001 is mechanically validated.** Combined exotic example above is the test case.
 
 ### What gets harder
 
-- **Self-evolution audit is non-trivial.** A harness that has been changing its own routing for six months is harder to debug than one that hasn't. The audit log + rollback help; they do not eliminate the cost.
+- **Self-evolution audit is non-trivial.** A gemini that has been changing its own routing for six months is harder to debug than one that hasn't. The audit log + rollback help; they do not eliminate the cost.
 - **Federation requires real key management.** We do not invent a trust hierarchy. Operators do; if they do it badly, federation fails badly.
 - **Cross-peer abuse is possible.** A `full`-trust peer can poison the pattern set. The mitigations (CI smoke catching regressions, self-evolution rollback, manual downgrade) are real but reactive, not preventative. We are honest about this trade-off in the §Network failure modes commentary.
 
 ### What does not change
 
 - The kernel's runtime is the same with or without these features. The features are configuration on top of mechanisms that always exist.
-- The witness model continues to apply. A federated harness publishes its own witness manifest independently of the federation.
+- The witness model continues to apply. A federated gemini publishes its own witness manifest independently of the federation.
 
 ## Alternatives Considered
 
 ### Alternative 1: Self-evolution always on
 
-Make it the default. Rejected because in a low-volume harness it produces noise; in a regulated environment it produces audit pain; the value-add is concentrated in high-volume long-lived deployments where the operator has opted in.
+Make it the default. Rejected because in a low-volume gemini it produces noise; in a regulated environment it produces audit pain; the value-add is concentrated in high-volume long-lived deployments where the operator has opted in.
 
 ### Alternative 2: Federation via a central broker
 
@@ -230,11 +230,11 @@ A cloud service that all members talk to. Rejected because (a) it is a single po
 
 ### Alternative 3: A "shared global pattern pool" all harnesses use
 
-Cross-harness federation. Every harness contributes to and reads from a common pool. Rejected because (a) pattern quality varies wildly across domains — a customer-support pattern poisons a trading pattern set, (b) trust establishment across organisations is intractable without a third-party authority, and (c) the marketplace plus the pack-shipped bootstrap corpora already give a more controlled "import patterns from elsewhere" mechanism.
+Cross-gemini federation. Every gemini contributes to and reads from a common pool. Rejected because (a) pattern quality varies wildly across domains — a customer-support pattern poisons a trading pattern set, (b) trust establishment across organisations is intractable without a third-party authority, and (c) the marketplace plus the pack-shipped bootstrap corpora already give a more controlled "import patterns from elsewhere" mechanism.
 
 ### Alternative 4: A reinforcement-learning agent that picks all config
 
-Use a real RL policy network instead of bandits. Rejected because (a) the value-add over Thompson-sampling bandits is small at the sample sizes harnesses see, (b) it introduces a model dependency the harness has to train and ship, and (c) interpretability suffers — operators cannot inspect why the RL agent moved a threshold.
+Use a real RL policy network instead of bandits. Rejected because (a) the value-add over Thompson-sampling bandits is small at the sample sizes harnesses see, (b) it introduces a model dependency the gemini has to train and ship, and (c) interpretability suffers — operators cannot inspect why the RL agent moved a threshold.
 
 ### Alternative 5: Skip self-evolution entirely; let users tune knobs manually
 
@@ -247,7 +247,7 @@ This ADR is satisfied when the following exist:
 ### Self-evolution tests
 
 1. **Loop runner unit tests** (London-school) — the bandit math, the rollback trigger, the change-rate cap.
-2. **Integration: routing optimisation** — fixture harness with synthetic trajectories; loop converges to better-cost setting; convergence asserted at a fixed sample size.
+2. **Integration: routing optimisation** — fixture gemini with synthetic trajectories; loop converges to better-cost setting; convergence asserted at a fixed sample size.
 3. **Integration: memory-decay optimisation** — fixture with controlled reuse patterns; loop adjusts half-life appropriately.
 4. **Rollback trigger** — synthetic regression injected; the loop rolls back the most-recent change automatically.
 5. **Audit log format** — every change is written; the log is replayable to reconstruct the configuration timeline.

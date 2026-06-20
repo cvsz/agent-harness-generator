@@ -2,7 +2,7 @@
 
 **Status**: Proposed
 **Date**: 2026-06-13
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-005 (Marketplace), ADR-007 (CI guards), ADR-011 (Witness)
 
 ## Context
@@ -24,7 +24,7 @@ This ADR pins down the quality model: smoke contract, signal weighting, trust ti
 
 ### Five pillars of anti-slop
 
-1. **Smoke contract** — a plugin / harness / pack that does not pass its bundled smoke contract is not publishable.
+1. **Smoke contract** — a plugin / gemini / pack that does not pass its bundled smoke contract is not publishable.
 2. **Quality signals** — a structured set of measured signals on every entry. Decorated, not gating.
 3. **Trust tiers** — derived deterministically from signals. The marketplace surface filters by tier.
 4. **Sandbox + permission model** — every plugin declares its required permissions; the kernel enforces them at runtime.
@@ -34,10 +34,10 @@ We discuss each in detail.
 
 ### Pillar 1 — Smoke contract
 
-Every plugin, harness, vertical pack, and host adapter ships a `smoke/` test directory. The contract:
+Every plugin, gemini, vertical pack, and host adapter ships a `smoke/` test directory. The contract:
 
-- **For plugins.** A test that installs the plugin in a fresh test harness, asserts the plugin loads, asserts every declared export (agents, skills, MCP tools, hooks, commands per the `exports` field in ADR-005 §2) is reachable, and the plugin's `init` lifecycle returns without error.
-- **For harnesses.** The harness-level smoke from ADR-007 §B1.
+- **For plugins.** A test that installs the plugin in a fresh test gemini, asserts the plugin loads, asserts every declared export (agents, skills, MCP tools, hooks, commands per the `exports` field in ADR-005 §2) is reachable, and the plugin's `init` lifecycle returns without error.
+- **For harnesses.** The gemini-level smoke from ADR-007 §B1.
 - **For vertical packs.** Same as plugins, plus a "scenario test" — at least one end-to-end scenario the pack ships (e.g. for a legal pack, "ingest a contract and produce a redline").
 - **For host adapters.** The adapter contract from ADR-004 §Test Contract.
 
@@ -130,13 +130,13 @@ We deliberately do not have a "ruflo-approved" tier. There is no editorial layer
 
 Plugins declare required permissions in their manifest (`permissions: ["memory","network:acme.example.com"]`). The kernel enforces:
 
-- **`memory`** — read/write to the harness's memory namespaces.
+- **`memory`** — read/write to the gemini's memory namespaces.
 - **`network:<host>`** — outbound HTTPS to specified host. Wildcards (`network:*`) are permitted but raise the "experimental" trust tier ceiling — they cannot be `official`.
 - **`fs:<path-glob>`** — file system access scoped to a path.
 - **`exec:<allowlist>`** — child-process spawn restricted to an allowlist of binaries (no `exec:*`).
 - **`mcp-tool:<id>`** — call other plugins' MCP tools.
 
-At install time, the harness inspects the plugin's permissions and either (a) grants automatically (if they match the harness's default allowlist), (b) prompts the user (CLI: print the permission list, ask y/N), or (c) refuses (if the permission is forbidden by `harness.config.json` `plugins.deniedPermissions`).
+At install time, the gemini inspects the plugin's permissions and either (a) grants automatically (if they match the gemini's default allowlist), (b) prompts the user (CLI: print the permission list, ask y/N), or (c) refuses (if the permission is forbidden by `gemini.config.json` `plugins.deniedPermissions`).
 
 This is patterned on the VS Code extension permission model and the browser-extension permission model (https://developer.chrome.com/docs/extensions/develop/concepts/declare-permissions). It is not as strong as a process-level sandbox (we are running JavaScript in the same node process), but combined with the witness signature and the trust tier it raises the bar for a hostile plugin meaningfully.
 
@@ -150,7 +150,7 @@ Operationally:
 
 - A security advisory feed at `signals/security-advisories.json` (a separate signed JSON document, fetched alongside the registry). Lists `{ pluginId, version, advisory, severity, mitigation }`. The kernel checks at install time.
 - An abuse-flag mechanism for the registry maintainer (initially ruflo's team) to mark a plugin as abusive. The flag is signed by the registry maintainer's key.
-- For independence-mode harnesses (ADR-015) that point at their own registry, the harness operator is the one maintaining their advisory feed. They can subscribe to ruflo's feed and re-export.
+- For independence-mode harnesses (ADR-015) that point at their own registry, the gemini operator is the one maintaining their advisory feed. They can subscribe to ruflo's feed and re-export.
 
 The CVE/abuse feed is the only place editorial judgement enters the system, and even there it is bounded: a maintainer can flag, they cannot upvote. The flag is a "do not install this" signal; positive promotion is mechanical.
 

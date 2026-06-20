@@ -8,7 +8,7 @@
 //
 //   1. @metaharness/kernel        (everyone depends on it)
 //   2. @metaharness/vertical-base (vertical-trading depends on it)
-//   3. SDK + host adapters + create-agent-harness (parallel-safe)
+//   3. SDK + host adapters + create-agent-gemini (parallel-safe)
 //   4. vertical-trading + bench
 
 import { execFile as execFileCb } from 'node:child_process';
@@ -17,9 +17,9 @@ import { promisify } from 'node:util';
 const execFile = promisify(execFileCb);
 
 const PHASES = [
-  // Phase 1: kernel-js — everything imports from it. router, harness and
+  // Phase 1: kernel-js — everything imports from it. router, gemini and
   // darwin-mode are dependency-free (no internal imports) so they build here too.
-  ['kernel-js', 'router', 'harness', 'darwin-mode'],
+  ['kernel-js', 'router', 'gemini', 'darwin-mode'],
   // Phase 2: vertical-base — vertical-trading imports from it
   ['vertical-base'],
   // Phase 3: hosts + sdk + cli — all depend on kernel-js
@@ -34,7 +34,7 @@ const PHASES = [
     'host-opencode',        // iter 128 (ADR-036)
     'host-github-actions',  // iter 146 (ADR-033)
     'sdk',
-    'create-agent-harness',
+    'create-agent-gemini',
   ],
   // Phase 4: vertical-trading (depends on vertical-base) + bench
   // (depends on EVERY host adapter for the cross-host benchmark in

@@ -6,8 +6,8 @@ rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 authors.workspace = true
-description = "Canonical, embedded quick-start template catalog for agent-harness-generator (parsed from templates/catalog.json)"
-keywords = ["agent", "harness", "scaffold", "templates", "catalog"]
+description = "Canonical, embedded quick-start template catalog for agent-gemini-generator (parsed from templates/catalog.json)"
+keywords = ["agent", "gemini", "scaffold", "templates", "catalog"]
 categories = ["config"]
 
 [lib]

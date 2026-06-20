@@ -28,11 +28,11 @@ describe('scripts/dev-toolkit.mjs', () => {
     expect(r.code).toBe(0);
     expect(r.stdout).toMatch(/Entry points/);
     expect(r.stdout).toMatch(/Dev scripts/);
-    expect(r.stdout).toMatch(/harness subcommands/);
+    expect(r.stdout).toMatch(/gemini subcommands/);
     expect(r.stdout).toMatch(/CI matrix/);
   });
 
-  it('lists every harness subcommand (currently 16)', async () => {
+  it('lists every gemini subcommand (currently 16)', async () => {
     // iter 69 → 15. iter 98 → 16 with export-config (iter 97).
     // Every dispatcher-honoured subcommand MUST show up here or new
     // contributors won't discover the tool that solves their problem.
@@ -43,7 +43,7 @@ describe('scripts/dev-toolkit.mjs', () => {
       'mcp-scan', 'analyze-repo', 'diag', 'export-config',
     ];
     for (const s of subs) {
-      expect(r.stdout, `missing subcommand: ${s}`).toContain(`harness ${s}`);
+      expect(r.stdout, `missing subcommand: ${s}`).toContain(`gemini ${s}`);
     }
   });
 
@@ -88,7 +88,7 @@ describe('scripts/dev-toolkit.mjs', () => {
     const r = await run(['--filter=release']);
     expect(r.code).toBe(0);
     expect(r.stdout).toMatch(/release/);
-    expect(r.stdout).not.toMatch(/harness mcp\b/);
+    expect(r.stdout).not.toMatch(/gemini mcp\b/);
   });
 
   it('--check-health passes on a healthy repo', async () => {

@@ -18,20 +18,20 @@ test.describe('MetaHarness Studio UI', () => {
     page.on('pageerror', (e) => errors.push(e.message));
 
     await page.goto('/');
-    // iter 118 — heading renamed Agent Harness Studio → MetaHarness Studio.
+    // iter 118 — heading renamed Agent Gemini Studio → MetaHarness Studio.
     await expect(page.getByRole('heading', { name: /MetaHarness Studio/i })).toBeVisible();
     await expect(page.getByText(/Turn any GitHub repo/i)).toBeVisible();
     expect(errors, errors.join('\n')).toEqual([]);
   });
 
-  test('full-harness flow: live preview updates and zip downloads', async ({ page }) => {
+  test('full-gemini flow: live preview updates and zip downloads', async ({ page }) => {
     await page.goto('/');
 
     // The default scaffold preview should be present.
-    await expect(page.getByText('Generated harness')).toBeVisible();
+    await expect(page.getByText('Generated gemini')).toBeVisible();
 
-    // Change the harness name and confirm it propagates into package.json.
-    const nameInput = page.getByLabel('Harness name');
+    // Change the gemini name and confirm it propagates into package.json.
+    const nameInput = page.getByLabel('Gemini name');
     await nameInput.fill('contract-sentinel');
     // Click package.json in the file tree. `exact` so the file-tree button never
     // collides with a host-card description that happens to mention the filename.
@@ -47,7 +47,7 @@ test.describe('MetaHarness Studio UI', () => {
     // Download the zip.
     const [dl] = await Promise.all([
       page.waitForEvent('download'),
-      page.getByTestId('download-harness').click(),
+      page.getByTestId('download-gemini').click(),
     ]);
     expect(dl.suggestedFilename()).toBe('contract-sentinel.zip');
   });
@@ -75,8 +75,8 @@ test.describe('MetaHarness Studio UI', () => {
 
   test('invalid name blocks download and shows the reason', async ({ page }) => {
     await page.goto('/');
-    await page.getByLabel('Harness name').fill('Bad--Name');
-    await expect(page.getByTestId('download-harness')).toBeDisabled();
+    await page.getByLabel('Gemini name').fill('Bad--Name');
+    await expect(page.getByTestId('download-gemini')).toBeDisabled();
     await expect(page.getByText(/kebab-case|consecutive hyphens/i)).toBeVisible();
   });
 
@@ -107,17 +107,17 @@ test.describe('MetaHarness Studio UI', () => {
     await expect(page.locator('pre')).toContainText('description:');
   });
 
-  test('Repo → Harness: rejects a non-GitHub URL', async ({ page }) => {
+  test('Repo → Gemini: rejects a non-GitHub URL', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: 'Repo → Harness' }).click();
+    await page.getByRole('button', { name: 'Repo → Gemini' }).click();
     await page.getByLabel('Repository URL').fill('https://example.com/not/github');
     await page.getByTestId('analyze-repo').click();
     await expect(page.getByText(/Not a GitHub URL/i)).toBeVisible();
   });
 
-  test('Repo → Harness: MiniLM engine toggle shows the model note (no download until Analyze)', async ({ page }) => {
+  test('Repo → Gemini: MiniLM engine toggle shows the model note (no download until Analyze)', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: 'Repo → Harness' }).click();
+    await page.getByRole('button', { name: 'Repo → Gemini' }).click();
     // Default is Lexical; selecting MiniLM reveals the model/back-end note.
     await page.getByRole('button', { name: /MiniLM/ }).click();
     await expect(page.getByText(/Xenova\/all-MiniLM-L6-v2/)).toBeVisible();
@@ -127,7 +127,7 @@ test.describe('MetaHarness Studio UI', () => {
   test('Verify tab renders the dropzone and checklist', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: 'Verify', exact: true }).click();
-    await expect(page.getByText(/Choose a harness .zip/i)).toBeVisible();
+    await expect(page.getByText(/Choose a gemini .zip/i)).toBeVisible();
     await expect(page.getByText(/default-deny, shell-gated/i)).toBeVisible();
   });
 });

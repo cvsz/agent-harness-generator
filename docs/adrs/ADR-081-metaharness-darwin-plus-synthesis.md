@@ -2,7 +2,7 @@
 
 **Status**: Proposed (prototype)
 **Date**: 2026-06-18
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-070…076 (Darwin Mode + benchmark), ADR-077 (DGM), ADR-078 (HGM), ADR-079 (SGM), ADR-080 (Hyperagents)
 
 > The umbrella ADR. It composes the four grounding ADRs into one architecture — **MetaHarness Darwin Plus** — and pins the SOTA promotion rule, the CLI surface, the report card, and the acceptance test.
@@ -11,25 +11,25 @@
 
 As of June 2026 the state of the art for self-improving agents is **not** model retraining. It is:
 
-> frozen foundation model + self-modifying agent harness + archive-based evolution + sandboxed empirical evaluation + statistical promotion gates.
+> frozen foundation model + self-modifying agent gemini + archive-based evolution + sandboxed empirical evaluation + statistical promotion gates.
 
-In our framing: **the model stays fixed, the harness evolves, the proof is in replay.**
+In our framing: **the model stays fixed, the gemini evolves, the proof is in replay.**
 
 The leaderboard of *ideas* (not vibes):
 
 | Rank | Approach | Contribution | Build now? |
 |---|---|---|---|
-| 1 | Darwin Gödel Machine (ADR-077) | open-ended empirical harness evolution + archive | Yes |
+| 1 | Darwin Gödel Machine (ADR-077) | open-ended empirical gemini evolution + archive | Yes |
 | 2 | Huxley–Gödel Machine (ADR-078) | select parents by descendant potential (clade), not current score | Yes |
 | 3 | Statistical Gödel Machine (ADR-079) | statistical admission + global cumulative risk budget | Yes |
 | 4 | Hyperagents (ADR-080) | evolve the improvement procedure itself | Yes, bounded |
-| 5 | Model-retraining loop | change weights, not harness | No (impractical for most) |
+| 5 | Model-retraining loop | change weights, not gemini | No (impractical for most) |
 
 SOTA vs hype:
 
 | Claim | Status | Build now? |
 |---|---|---|
-| Agent improves its own harness | real, practical | ✅ |
+| Agent improves its own gemini | real, practical | ✅ |
 | Agent improves its ability to improve | emerging | ✅ bounded (ADR-080) |
 | Agent statistically validates improvement | practical | ✅ (ADR-079) |
 | Agent modifies its model weights | mostly impractical | ❌ |
@@ -74,7 +74,7 @@ parent_selection_score = 0.60·current_score + 0.25·top_descendant_average
 ### Architecture
 
 ```
-repo → baseline harness → mutation generator → child harness → sandbox evaluation
+repo → baseline gemini → mutation generator → child gemini → sandbox evaluation
      → public tests → hidden tests → safety audit → statistical gate (SGM)
      → archive (DGM) → clade selection (HGM) → next generation
 ```
@@ -104,7 +104,7 @@ Replay: passed   Lineage depth: 5   Best mutation family: context_builder + revi
 
 ### What gets easier
 - One coherent, cited architecture — every claim maps to a paper (ADR-077/078/079/080) and a module.
-- The wedge is sharp and honest: **"self-improving agents are not recursive model training — they are replayable harness evolution."**
+- The wedge is sharp and honest: **"self-improving agents are not recursive model training — they are replayable gemini evolution."**
 - Maps onto the rUv stack: RuFlo = orchestration, ruVector = evolutionary memory, MetaHarness = generator + mutation engine, RUV Bench = verification (ADR-074).
 
 ### What gets harder

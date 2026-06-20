@@ -6,14 +6,14 @@
 
 ## Context
 
-The first five host adapters (Claude Code, Codex, pi.dev, Hermes, OpenClaw) target **OS-level isolation**. The Node process running the generated harness has whatever permissions the OS grants it. For local-dev and personal use, that's fine — the user runs `npx my-bot init` on their own laptop and trusts their own code.
+The first five host adapters (Claude Code, Codex, pi.dev, Hermes, OpenClaw) target **OS-level isolation**. The Node process running the generated gemini has whatever permissions the OS grants it. For local-dev and personal use, that's fine — the user runs `npx my-bot init` on their own laptop and trusts their own code.
 
 For **federated harnesses across trust boundaries**, OS-level isolation is the wrong primitive. Two operators running each other's harnesses on shared infrastructure need:
 
 1. Per-agent memory + CPU + capability isolation that the OS cannot enforce alone
 2. Cryptographically verifiable audit of every privileged operation
 3. A failure-class model that allows rollback without rebooting the entire host
-4. A way for harness A's claims to be honored at harness B's deployment without trusting the host operator
+4. A way for gemini A's claims to be honored at gemini B's deployment without trusting the host operator
 
 [RVM](https://github.com/ruvnet/rvm) — the Agentic Virtual Machine — is purpose-built for exactly this. It's a bare-metal microhypervisor for AArch64 with:
 
@@ -48,7 +48,7 @@ Ship `@metaharness/host-rvm` as the **6th host adapter**, positioned as the depl
 | `memory.*` / `tool.*` (prefix) | READ + WRITE + EXECUTE | P2 |
 | default | READ | P1 |
 
-The mapping is deterministic and lossless: if your harness can express a constraint through kernel claims, RVM can enforce it.
+The mapping is deterministic and lossless: if your gemini can express a constraint through kernel claims, RVM can enforce it.
 
 ### Tier picture
 
@@ -63,9 +63,9 @@ For everyday local-dev, the OS-level adapters are correct. For federation across
 
 **Positive:**
 
-- One harness source → six deployment targets. No fork required.
+- One gemini source → six deployment targets. No fork required.
 - Federation gets a real isolation backend. Until now, federation was capability-based at the kernel layer; RVM makes the same capabilities enforceable at the hypervisor layer.
-- Witness-native syscalls compose with the ADR-011 Ed25519 witness manifest — the harness's release-time signature + RVM's runtime hash-chain together give end-to-end provenance.
+- Witness-native syscalls compose with the ADR-011 Ed25519 witness manifest — the gemini's release-time signature + RVM's runtime hash-chain together give end-to-end provenance.
 
 **Negative / honest trade-offs:**
 
@@ -77,7 +77,7 @@ For everyday local-dev, the OS-level adapters are correct. For federation across
 
 - **Just use the kernel's claims subsystem** — already shipped (iter 7). Sufficient for OS-level adapters; insufficient when the OS itself is untrusted. RVM is the upgrade path.
 - **Use Docker / gVisor / firejail for sandboxing** — works for "stop this Node process from `rm -rf`" but not for capability-graph dynamic partitioning or the witness-native audit. Different problem space.
-- **Replace `admit_message()` with RVM internally** — would force every harness install to ship RVM, which is the wrong default. Kept the in-kernel implementation as the OS-level baseline; RVM is opt-in via `--host rvm`.
+- **Replace `admit_message()` with RVM internally** — would force every gemini install to ship RVM, which is the wrong default. Kept the in-kernel implementation as the OS-level baseline; RVM is opt-in via `--host rvm`.
 
 ## Test contract
 

@@ -2,7 +2,7 @@
   "experiment": "ADR-144 — full SWE-bench Lite baseline (300, open-loop, fixed deepseek)",
   "dataset": "princeton-nlp/SWE-bench_Lite (test, all 300)",
   "model": "deepseek/deepseek-chat",
-  "harness": "official swebench 4.1.0",
+  "gemini": "official swebench 4.1.0",
   "n": 300,
   "resolved": 23,
   "resolveRate": 7.7,

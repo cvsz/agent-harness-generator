@@ -1,19 +1,19 @@
 # ADR-150: Tailscale-served local frontier model + concurrent benchmark tracks
 
-**Status**: Proposed (architecture + harness support implemented; live run gated on the Mac being online)
+**Status**: Proposed (architecture + gemini support implemented; live run gated on the Mac being online)
 **Date**: 2026-06-18
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-148 (cheap→frontier escalation), ADR-259 (local ruvllm mutator), ADR-144/146/149 (SWE-bench), ADR-135 (model frontier)
 
-> A 48 GB-unified-memory Mac (Studio/mini) on the tailnet is a private, $0-inference "frontier-tier" OpenAI-compatible endpoint. A `Qwen2.5-Coder-32B` GGUF (Q4/Q5, ~19–23 GB) fits alongside Docker (~12 GB) under 48 GB with metal acceleration. Over Tailscale it looks exactly like the OpenAI API to the Darwin harness — but free and air-gapped. This rewrites ADR-148's economics: the 35B model becomes the *baseline* solver, not a budgeted escalation, so the full repair loop can run on all 300 instances "over the weekend" for the cost of electricity.
+> A 48 GB-unified-memory Mac (Studio/mini) on the tailnet is a private, $0-inference "frontier-tier" OpenAI-compatible endpoint. A `Qwen2.5-Coder-32B` GGUF (Q4/Q5, ~19–23 GB) fits alongside Docker (~12 GB) under 48 GB with metal acceleration. Over Tailscale it looks exactly like the OpenAI API to the Darwin gemini — but free and air-gapped. This rewrites ADR-148's economics: the 35B model becomes the *baseline* solver, not a budgeted escalation, so the full repair loop can run on all 300 instances "over the weekend" for the cost of electricity.
 
 ## Decision
 
 1. **Inference server (Mac):** `ruvllm serve` (or llama.cpp/Ollama) on the Mac, bound to its tailscale IP (`100.x:PORT`), exposing OpenAI-compatible `POST /v1/chat/completions`.
-2. **Harness (orchestrator, here):** the SWE-bench solvers accept a configurable `--base-url` (OpenAI-compatible). Default stays OpenRouter; pointing it at the Mac's tailscale endpoint routes inference to the free local model. No other harness change — the Mac is just another endpoint.
+2. **Gemini (orchestrator, here):** the SWE-bench solvers accept a configurable `--base-url` (OpenAI-compatible). Default stays OpenRouter; pointing it at the Mac's tailscale endpoint routes inference to the free local model. No other gemini change — the Mac is just another endpoint.
 3. **Concurrent benchmark tracks:** because inference is decoupled by endpoint, multiple benchmark processes run **concurrently** — e.g. the hosted `deepseek` track (OpenRouter) and a local `qwen-coder-32b` track (Mac) over the same corpus, each writing its own predictions/report. Combined with the per-run `--concurrency` pool (ADR: solve-repair), this gives two axes of parallelism: within a track (instances) and across tracks (models/endpoints).
 
-## Harness support (implemented this session)
+## Gemini support (implemented this session)
 
 - `solve.mjs` / `solve-repair.mjs`: `--base-url <url>` (OpenAI-compatible; default `https://openrouter.ai/api/v1`) + `--api-key-env <VAR>` so a keyless local endpoint works. Verified the flag plumbs through to the chat-completions call.
 - This makes a concurrent local-Mac track a one-command launch once the server is up:
@@ -44,7 +44,7 @@ stratified-25 sample, official `swebench` Docker eval:
 
 Honest read vs the hosted deepseek pilot on the *same* 25 (~12–16%): the free 7B lands **~⅓–¼**
 the hosted resolve-rate — below, as predicted by the reasoning ceiling. The *story* is the
-**harness-lift at the apply layer**: qwen-7b went from **0/25 → 13/25 applied** once the harness
+**gemini-lift at the apply layer**: qwen-7b went from **0/25 → 13/25 applied** once the gemini
 (a) served a 32k context (ollama default 4096 truncated the code prompts), (b) carried the
 search/replace format contract in a **system message + worked example**, and (c) **shrank per-file
 context** (`--slice`) so the prompt fit the window and the instruction survived truncation. Without
@@ -78,7 +78,7 @@ comes from a batch eval — including ADR-149's 46/300, which is therefore unaff
 harden `evalOne`'s resolve detection (suspected stale-report or flaky-pass read) so the in-loop
 signal is trustworthy; until then it's a progress indicator only, never a reported number.
 
-Net for ADR-150: the **harness-lift is real at the apply layer** (0→13/25 applied, format wall
+Net for ADR-150: the **gemini-lift is real at the apply layer** (0→13/25 applied, format wall
 broken) but **does not convert to resolves on a 7B** — the model is the binding constraint. The
 open path is a **stronger local model** (gpt-oss:20b on the Mac, qwen-32b) where repair has correct
 patches to converge toward, mirroring the hosted result (deepseek 7.7%→15.3%, ADR-149).

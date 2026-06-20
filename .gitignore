@@ -34,7 +34,7 @@ coverage/
 *.lcov
 .nyc_output/
 
-.harness/cache/
+.gemini/cache/
 .gist-staging/
 
 # Darwin Mode (ADR-070) evolution work tree — transient run artifacts

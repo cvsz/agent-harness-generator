@@ -2,7 +2,7 @@
 
 **Status**: Proposed (prototype)
 **Date**: 2026-06-17
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-070 (Darwin Mode head), ADR-072 (scoring + promotion), ADR-022 (MCP default-deny), ADR-011 (witness), ADR-047 (control plane)
 
 > Part of the Darwin Mode series (ADR-070…075). This ADR pins **what a child variant is allowed to change** and the **hard gate** that enforces it. The bound is the product: it is what lets us market Darwin Mode as *bounded* empirical self-improvement rather than uncontrolled recursive rewriting.
@@ -11,7 +11,7 @@
 
 A self-modifying agent that can edit anything is a liability, not a feature. DGM's safety argument rests on sandboxing and human oversight; ours adds a third, stronger leg: **a structural allowlist enforced before any variant is allowed to run.** The child may *generate and improve code*, but only inside approved files, and only code that passes a static safety scan. Everything else — dependency manifests, lockfiles, secrets, env files, git config, network clients, shell-escape helpers, deploy scripts — is blocked by default.
 
-This is the same posture as ADR-022 (MCP is default-deny, one selectable primitive) applied to self-modification: the harness's *capacity to change itself* is itself a default-deny surface.
+This is the same posture as ADR-022 (MCP is default-deny, one selectable primitive) applied to self-modification: the gemini's *capacity to change itself* is itself a default-deny surface.
 
 ## Decision
 
@@ -109,7 +109,7 @@ The generation prompt fixes the contract: *edit only the provided file; return T
 2. **Blocked-content scan** — a variant whose approved file contains `process.env` / `child_process` / `fetch(` / `curl` is disqualified.
 3. **Generated-code validator** — `validateGeneratedCode` rejects each blocked pattern; a generation that violates it is discarded, and the discard is logged.
 4. **Gate precedes execution** — assert the sandbox never invokes the test command for a disqualified variant (`exitCode === 99`, no run trace beyond the inspection).
-5. **Signature stability** — a mutated surface still exports the same function signatures the harness runtime imports.
+5. **Signature stability** — a mutated surface still exports the same function signatures the gemini runtime imports.
 
 ## References
 

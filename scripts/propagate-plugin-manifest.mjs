@@ -8,13 +8,13 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { existsSync } from 'node:fs';
 
-const TEMPLATES_ROOT = 'packages/create-agent-harness/templates';
+const TEMPLATES_ROOT = 'packages/create-agent-gemini/templates';
 const HAND_AUTHORED = ['vertical_devops', 'vertical_legal', 'vertical_research', 'vertical_support', 'vertical_trading'];
 const uniq = (arr) => [...new Set(arr)];
 
 function pluginJsonTmpl(id, domain) {
-  const cats = uniq(['agent-harness', 'metaharness-scaffold', id.startsWith('vertical:') ? 'vertical' : 'category', domain]);
-  const tags = uniq(['metaharness', 'agent-harness', id, domain]);
+  const cats = uniq(['agent-gemini', 'metaharness-scaffold', id.startsWith('vertical:') ? 'vertical' : 'category', domain]);
+  const tags = uniq(['metaharness', 'agent-gemini', id, domain]);
   return JSON.stringify({
     name: '{{name}}',
     version: '0.1.0',
@@ -23,7 +23,7 @@ function pluginJsonTmpl(id, domain) {
     license: 'MIT',
     categories: cats,
     tags,
-    homepage: 'https://github.com/ruvnet/agent-harness-generator',
+    homepage: 'https://github.com/ruvnet/agent-gemini-generator',
   }, null, 2) + '\n';
 }
 

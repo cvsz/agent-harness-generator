@@ -22,7 +22,7 @@ const files = readdirSync(SRC).filter((f) => f.endsWith('.ts'));
 const QUERY = 'paretoFront returns dominated items; poincareDistance fails near the boundary';
 const TARGETS = ['pareto.ts', 'phenotype.ts'];
 
-// NEW: the harness's current generated contextBuilder (camelCase-aware).
+// NEW: the gemini's current generated contextBuilder (camelCase-aware).
 const hr = mkdtempSync(join(tmpdir(), 'cc-')); writeFileSync(join(hr, 'package.json'), '{"name":"h","version":"1.0.0"}');
 const base = await generateBaselineHarness(await profileRepo(hr), mkdtempSync(join(tmpdir(), 'cc-h-')));
 const { buildContext } = await import(`${base.dir}/context_builder.ts`);

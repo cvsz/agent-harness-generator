@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: MIT
 //
 // The pickable catalog: hosts + the templates / agents / skills / commands a
-// harness author can compose. The templates and the agent/skill/command pools
+// gemini author can compose. The templates and the agent/skill/command pools
 // are GENERATED from the canonical source of truth
-// (packages/create-agent-harness/templates/catalog.def.mjs) via
+// (packages/create-agent-gemini/templates/catalog.def.mjs) via
 // `npm run gen:templates`, so the UI never drifts from what the CLI scaffolds
 // or what the Rust template-catalog crate validates. Only HOSTS and the small
 // lookup helpers are hand-maintained here.

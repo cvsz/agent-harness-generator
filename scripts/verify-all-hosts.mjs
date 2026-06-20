@@ -1,4 +1,4 @@
-// iter 130 — per-host harness verification using real host CLIs where available.
+// iter 130 — per-host gemini verification using real host CLIs where available.
 // Per user directive: "use things like -p and plugin dir to confirm harnesses
 // work as expected for each host."
 import { execSync } from 'node:child_process';
@@ -16,14 +16,14 @@ const results = [];
 // (the gap ADR-045 fixed). If the CLI bin isn't built we fall back to verifying
 // whatever bot-<host>/ dirs already exist in CWD (legacy behaviour).
 const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const cliBin = join(repoRoot, 'packages', 'create-agent-harness', 'dist', 'bin.js');
+const cliBin = join(repoRoot, 'packages', 'create-agent-gemini', 'dist', 'bin.js');
 let scaffoldRoot = process.cwd();
 if (existsSync(cliBin)) {
   try {
     scaffoldRoot = mkdtempSync(join(tmpdir(), 'verify-all-hosts-'));
     for (const host of HOSTS) {
       execSync(
-        `node ${JSON.stringify(cliBin)} ${JSON.stringify('bot-' + host)} --template vertical:coding --host ${host} --description ${JSON.stringify('Verification harness for ' + host)} --force`,
+        `node ${JSON.stringify(cliBin)} ${JSON.stringify('bot-' + host)} --template vertical:coding --host ${host} --description ${JSON.stringify('Verification gemini for ' + host)} --force`,
         { cwd: scaffoldRoot, stdio: 'ignore', timeout: 30000 },
       );
     }
@@ -56,8 +56,8 @@ for (const host of HOSTS) {
   try {
     if (host === 'claude-code' && CLAUDE_AVAILABLE) {
       // iter 131 — two real e2e proofs for claude-code:
-      //   A) `claude -p` from inside the harness (workspace .claude/settings.json scope)
-      //   B) `claude -p --plugin-dir <harness>` (plugin scope, .claude-plugin/plugin.json)
+      //   A) `claude -p` from inside the gemini (workspace .claude/settings.json scope)
+      //   B) `claude -p --plugin-dir <gemini>` (plugin scope, .claude-plugin/plugin.json)
       const tag = `HARNESS_${host.toUpperCase().replace(/-/g, '_')}_OK`;
       const outA = execSync(
         `cd "${dir}" && claude -p --allow-dangerously-skip-permissions "Reply with exactly: ${tag}"`,
@@ -93,13 +93,13 @@ for (const host of HOSTS) {
         'pi-dev':{ path: 'AGENTS.md',             test: (s) => /pi/.test(s) || s.length > 0,                  tool: 'AGENTS.md present (pi has no MCP)' },
         hermes:  { path: 'cli-config.yaml',       test: (s) => s.length > 0,                                  tool: 'cli-config.yaml present' },
         openclaw:{ path: '.openclaw/openclaw.json',test:(s) => { try { JSON.parse(s); return true; } catch { return false; } }, tool: 'openclaw.json valid JSON' },
-        rvm:     { path: 'rvm.manifest.toml',     test: (s) => /\[harness/.test(s),                          tool: 'RVM partition TOML' },
+        rvm:     { path: 'rvm.manifest.toml',     test: (s) => /\[gemini/.test(s),                          tool: 'RVM partition TOML' },
         copilot: { path: '.vscode/mcp.json',      test: (s) => { try { const j=JSON.parse(s); return j.servers || j.mcpServers; } catch { return false; } }, tool: 'VSCode mcp.json valid JSON' },
         opencode:{ path: '.opencode/opencode.json',test:(s) => { try { const j=JSON.parse(s); return j.mcp; } catch { return false; } }, tool: 'opencode.json valid JSON' },
         // ADR-045 — the CLI now emits the workflow file directly, so verify the
         // actual YAML (name + provider-agnostic env), not the containing dir.
         // (Was `.github/workflows` — a directory — which threw EISDIR once a
-        // real scaffold existed.) Harness name is `bot-github-actions`, slug =
+        // real scaffold existed.) Gemini name is `bot-github-actions`, slug =
         // same after slugify.
         'github-actions':{ path: '.github/workflows/bot-github-actions.yml', test: (s) => /name:/.test(s) && /OPENROUTER_API_KEY|ANTHROPIC_API_KEY/.test(s), tool: 'GHA workflow YAML (provider-agnostic env)' },
       };
@@ -151,7 +151,7 @@ for (const host of HOSTS) {
   }
 }
 
-console.log('\nPer-host harness verification:');
+console.log('\nPer-host gemini verification:');
 console.log('Host'.padEnd(14) + ' '.padEnd(2) + 'Status'.padEnd(8) + 'Tool / proof');
 console.log('-'.repeat(80));
 for (const r of results) {
@@ -214,7 +214,7 @@ if (REAL) {
     opencode: (dir) => {
       if (!onPath('opencode')) return { skip: true, proof: 'opencode not installed' };
       if (!orKey) return { skip: true, proof: 'no OPENROUTER_API_KEY' };
-      // Disable the (unpublished) harness MCP server so the spawn doesn't hang;
+      // Disable the (unpublished) gemini MCP server so the spawn doesn't hang;
       // we are proving config-load + a real model turn, not MCP registration.
       const cfg = `${dir}/.opencode/opencode.json`;
       const j = JSON.parse(readFileSync(cfg, 'utf-8'));
@@ -243,7 +243,7 @@ if (REAL) {
     'github-actions': (dir) => {
       if (!onPath('act')) return { skip: true, proof: 'act not installed' };
       const out = run(`cd ${JSON.stringify(dir)} && act workflow_dispatch -l`).toString();
-      return { ok: /gha-|harness|Job ID/i.test(out) || /\bgha\b/i.test(out) || out.includes(`bot-github-actions`), proof: 'act parsed + listed the workflow job' };
+      return { ok: /gha-|gemini|Job ID/i.test(out) || /\bgha\b/i.test(out) || out.includes(`bot-github-actions`), proof: 'act parsed + listed the workflow job' };
     },
   };
 

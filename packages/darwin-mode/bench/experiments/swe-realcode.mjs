@@ -3,7 +3,7 @@
 // ADR-120: the SWE loop on THIS package's REAL production code (closes the
 // "hand-built toy repos" caveat of ADR-117/118). A real bug is introduced into a
 // COPY of the package's own `pareto.ts` (the committed package is never touched);
-// the harness's real contextBuilder selects among the 21 REAL src filenames; a
+// the gemini's real contextBuilder selects among the 21 REAL src filenames; a
 // real LLM is given the selected real source content + a failing test and must
 // fix the real TypeScript; a real test is the verdict. Bounded (1 call).
 //
@@ -48,7 +48,7 @@ function runTest() { try { execFileSync(process.execPath, ['--experimental-strip
 
 const before = runTest();
 
-// The harness's real contextBuilder (from a generated baseline) selects among the
+// The gemini's real contextBuilder (from a generated baseline) selects among the
 // 21 real package filenames. (buildContext is a generated surface, not a src file.)
 const harnessRepo = mkdtempSync(join(tmpdir(), 'realcode-h-'));
 mkdirSync(join(harnessRepo, 'src'), { recursive: true });

@@ -1,5 +1,5 @@
 {
-  "experiment": "Capstone (ADR-110): evolution improves a real LLM's real-test pass-rate by evolving the harness",
+  "experiment": "Capstone (ADR-110): evolution improves a real LLM's real-test pass-rate by evolving the gemini",
   "date": "2026-06-18",
   "method": "A mini evolution loop (real DeterministicMutator, 6 generations × 5 children) where each variant is scored by the REAL pipeline: its real contextBuilder selects files → if the buggy file is surfaced, a real LLM (gemini-2.5-flash) fix is applied → the REAL test command is the verdict. 3 tasks place the buggy file at increasing rank (~8/38/65), so solving more requires a wider context window. The LLM fix per bug is constant → cached → 1 real call total.",
   "model": "google/gemini-2.5-flash",

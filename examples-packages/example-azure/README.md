@@ -8,15 +8,15 @@
 [![npm downloads](https://img.shields.io/npm/dm/@metaharness/example-azure)](https://www.npmjs.com/package/@metaharness/example-azure)
 [![license](https://img.shields.io/npm/l/@metaharness/example-azure)](LICENSE)
 [![node](https://img.shields.io/node/v/@metaharness/example-azure)](https://nodejs.org)
-[![built with metaharness](https://img.shields.io/badge/built%20with-metaharness-6c6ef2)](https://github.com/ruvnet/agent-harness-generator)
+[![built with metaharness](https://img.shields.io/badge/built%20with-metaharness-6c6ef2)](https://github.com/ruvnet/agent-gemini-generator)
 
 ---
 
 ## Intro
 
-`@metaharness/example-azure` scaffolds a ready-to-run multi-agent harness pre-wired to the Microsoft Azure JavaScript SDK. One command gives you a project directory containing specialized agents, a scoped MCP policy, a `/azure` slash command, and safe defaults that prevent accidental mutations to your Azure environment.
+`@metaharness/example-azure` scaffolds a ready-to-run multi-agent gemini pre-wired to the Microsoft Azure JavaScript SDK. One command gives you a project directory containing specialized agents, a scoped MCP policy, a `/azure` slash command, and safe defaults that prevent accidental mutations to your Azure environment.
 
-**What it is**: a development scaffold and learning tool. It demonstrates how to structure an agent harness that drives Azure resource management (`@azure/arm-resources`), Blob storage (`@azure/storage-blob`), and Azure OpenAI chat completions (`openai` + `@azure/openai`) using `DefaultAzureCredential` from `@azure/identity`.
+**What it is**: a development scaffold and learning tool. It demonstrates how to structure an agent gemini that drives Azure resource management (`@azure/arm-resources`), Blob storage (`@azure/storage-blob`), and Azure OpenAI chat completions (`openai` + `@azure/openai`) using `DefaultAzureCredential` from `@azure/identity`.
 
 **What it is not**: a production-hardened, compliance-certified, or security-audited deployment. It is not HIPAA-compliant, PCI-DSS-certified, or FedRAMP-authorized out of the box. Conduct your own security review before using agent-driven Azure automation in any regulated or production context. This scaffold does NOT replace a qualified security architect or cloud compliance program.
 
@@ -27,7 +27,7 @@
 | MetaHarness capability | How this example shows it |
 |---|---|
 | **Tiered model routing** | Haiku for fan-out planning and verification re-checks; Sonnet for executor reasoning; Opus only for mutation approval |
-| **MCP default-deny** | `.harness/mcp-policy.json` grants only 6 read tools + 2 write tools (write tools require `allow_mutations` flag); all calls logged to `.harness/mcp-audit.jsonl` |
+| **MCP default-deny** | `.gemini/mcp-policy.json` grants only 6 read tools + 2 write tools (write tools require `allow_mutations` flag); all calls logged to `.gemini/mcp-audit.jsonl` |
 | **Slash command** | `/azure <goal>` routes to planner → executor → verifier |
 | **Specialized agents** | `planner` (Haiku), `executor` (Sonnet), `verifier` (Haiku) |
 | **Verification gate** | Verifier re-lists resource groups and blob containers after executor runs, cross-checks counts and names before reporting done |
@@ -99,7 +99,7 @@ AZURE_OPENAI_API_VERSION=2024-10-21
 ### How to get credentials
 
 1. **Azure subscription**: Sign up at https://azure.microsoft.com/free/ (free account includes $200 credit).
-2. **Service principal**: `az ad sp create-for-rbac --name my-harness-sp --role Reader --scopes /subscriptions/<id>` — copy `appId` (AZURE_CLIENT_ID), `tenant` (AZURE_TENANT_ID), `password` (AZURE_CLIENT_SECRET).
+2. **Service principal**: `az ad sp create-for-rbac --name my-gemini-sp --role Reader --scopes /subscriptions/<id>` — copy `appId` (AZURE_CLIENT_ID), `tenant` (AZURE_TENANT_ID), `password` (AZURE_CLIENT_SECRET).
 3. **Storage Blob Data Reader role**: `az role assignment create --assignee <clientId> --role "Storage Blob Data Reader" --scope /subscriptions/<id>/resourceGroups/<rg>/providers/Microsoft.Storage/storageAccounts/<account>`.
 4. **Cognitive Services OpenAI User role**: `az role assignment create --assignee <clientId> --role "Cognitive Services OpenAI User" --scope /subscriptions/<id>/resourceGroups/<rg>/providers/Microsoft.CognitiveServices/accounts/<resource>`.
 5. **Azure OpenAI endpoint**: Azure portal > your OpenAI resource > Keys and Endpoint. The endpoint format is `https://<resource-name>.openai.azure.com/`.
@@ -112,7 +112,7 @@ npm run azurite          # starts Azurite on localhost:10000/10001/10002
 # AZURE_STORAGE_CONNECTION_STRING=UseDevelopmentStorage=true
 ```
 
-The harness detects `UseDevelopmentStorage=true` and routes all blob operations to Azurite automatically. You still need a real Azure subscription for ARM resource listing and Azure OpenAI calls.
+The gemini detects `UseDevelopmentStorage=true` and routes all blob operations to Azurite automatically. You still need a real Azure subscription for ARM resource listing and Azure OpenAI calls.
 
 ### Developer auth (no service principal needed)
 
@@ -150,7 +150,7 @@ The command routes: planner (Haiku, decomposes goal) → executor (Sonnet, drive
 
 ### Enabling mutations (opt-in)
 
-The harness defaults to read-only. To allow writes, set the flag at scaffold time:
+The gemini defaults to read-only. To allow writes, set the flag at scaffold time:
 
 ```bash
 npx @metaharness/example-azure@latest my-bot --allow-mutations
@@ -158,7 +158,7 @@ npx @metaharness/example-azure@latest my-bot --allow-mutations
 
 Or set `HARNESS_ALLOW_MUTATIONS=true` in `.env` after scaffolding. With mutations enabled, the executor will:
 
-1. Generate a dry-run plan (logged to `.harness/mcp-audit.jsonl`)
+1. Generate a dry-run plan (logged to `.gemini/mcp-audit.jsonl`)
 2. Present the plan and ask for explicit confirmation
 3. Only then call the write SDK method (e.g. `resourceGroups.createOrUpdate`, `BlockBlobClient.upload`)
 4. Verifier re-checks the result via a read-back call
@@ -167,11 +167,11 @@ Or set `HARNESS_ALLOW_MUTATIONS=true` in `.env` after scaffolding. With mutation
 
 ## Safety
 
-- **Secrets via ENV only**: no credentials are ever written to scaffolded files. `.env.example` contains only placeholder values. `.gitignore` covers `.env`, `*.pem`, `*.pfx`, and `.harness/mcp-audit.jsonl`.
-- **Read-only by default**: mutation MCP tools (`azure.resourceGroups.createOrUpdate`, `azure.blobs.uploadBlob`) are granted in the policy but carry `requires_flag: allow_mutations`. The harness sets `HARNESS_ALLOW_MUTATIONS=false` by default.
+- **Secrets via ENV only**: no credentials are ever written to scaffolded files. `.env.example` contains only placeholder values. `.gitignore` covers `.env`, `*.pem`, `*.pfx`, and `.gemini/mcp-audit.jsonl`.
+- **Read-only by default**: mutation MCP tools (`azure.resourceGroups.createOrUpdate`, `azure.blobs.uploadBlob`) are granted in the policy but carry `requires_flag: allow_mutations`. The gemini sets `HARNESS_ALLOW_MUTATIONS=false` by default.
 - **No Azure sandbox**: Azure has no universal test-key mode. Read-only RBAC roles (Reader, Storage Blob Data Reader) prevent mutations at the platform level even if code attempts them. For local blob development, use Azurite.
-- **MCP audit log**: every tool call is appended to `.harness/mcp-audit.jsonl` with timestamp, tool name, calling agent, flag state, and whether it was allowed or denied.
-- **Verification gate**: the verifier agent always re-checks output against the live API before the harness reports done. Discrepancies are flagged, not silently dropped.
+- **MCP audit log**: every tool call is appended to `.gemini/mcp-audit.jsonl` with timestamp, tool name, calling agent, flag state, and whether it was allowed or denied.
+- **Verification gate**: the verifier agent always re-checks output against the live API before the gemini reports done. Discrepancies are flagged, not silently dropped.
 - **Not for production / not certified**: this scaffold is a developer starting point. It is not a security-hardened deployment and carries no compliance certifications (HIPAA, PCI-DSS, FedRAMP, ISO 27001, SOC 2). Azure platform certifications apply to Azure itself, not to code you build on top of it.
 
 ---
@@ -212,7 +212,7 @@ verifier (Haiku)
 
 ### MCP policy (granted tools)
 
-Defined in `.harness/mcp-policy.json` (default-deny):
+Defined in `.gemini/mcp-policy.json` (default-deny):
 
 | Tool | Tier | Mutation flag required |
 |---|---|---|
@@ -225,7 +225,7 @@ Defined in `.harness/mcp-policy.json` (default-deny):
 | `azure.resourceGroups.createOrUpdate` | 3 | Yes (`allow_mutations`) |
 | `azure.blobs.uploadBlob` | 3 | Yes (`allow_mutations`) |
 
-All other tools: denied. All calls audited to `.harness/mcp-audit.jsonl`.
+All other tools: denied. All calls audited to `.gemini/mcp-audit.jsonl`.
 
 ---
 
@@ -239,5 +239,5 @@ All other tools: denied. All calls audited to `.harness/mcp-audit.jsonl`.
 - `openai` npm (AzureOpenAI client): https://www.npmjs.com/package/openai
 - Azurite local emulator: https://learn.microsoft.com/en-us/azure/storage/common/storage-use-azurite
 - DefaultAzureCredential overview: https://aka.ms/azsdk/js/identity/credential-chains
-- ADR-054 (this design): https://github.com/ruvnet/agent-harness-generator/blob/main/docs/adrs/ADR-054-example-azure.md
-- ADR-051 (examples program): https://github.com/ruvnet/agent-harness-generator/blob/main/docs/adrs/ADR-051-third-party-sdk-showcase-examples.md
+- ADR-054 (this design): https://github.com/ruvnet/agent-gemini-generator/blob/main/docs/adrs/ADR-054-example-azure.md
+- ADR-051 (examples program): https://github.com/ruvnet/agent-gemini-generator/blob/main/docs/adrs/ADR-051-third-party-sdk-showcase-examples.md

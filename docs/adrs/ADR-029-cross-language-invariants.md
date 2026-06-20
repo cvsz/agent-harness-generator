@@ -9,8 +9,8 @@
 
 By iter 87 the project had **three places** the template catalog was asserted:
 
-1. **`packages/create-agent-harness/templates/catalog.json`** — source of truth, generated from `catalog.def.mjs`
-2. **`packages/create-agent-harness/__tests__/generated-templates.test.ts`** (TypeScript) — `templates.length).toBe(N)` and `loaded.length).toBe(N)`
+1. **`packages/create-agent-gemini/templates/catalog.json`** — source of truth, generated from `catalog.def.mjs`
+2. **`packages/create-agent-gemini/__tests__/generated-templates.test.ts`** (TypeScript) — `templates.length).toBe(N)` and `loaded.length).toBe(N)`
 3. **`crates/template-catalog/src/lib.rs`** (Rust) — `assert_eq!(c.templates.len(), N, "expected N templates")`
 
 iter 80 added `vertical:education` (16 → 17 templates). I updated (1) and (2) but missed (3). iter 83's CI run caught it red on all 3 OS targets two pushes later — `assertion left == right failed: expected 16 templates`. The fix in iter 85 was one line, but the architectural question was: **how do we make this drift class fail loudly at the earliest possible moment instead of in CI two pushes later?**
@@ -73,11 +73,11 @@ For invariants where "the count agrees" isn't enough — we also need "each inst
 
 Tour scripts have two non-obvious properties that distinguish them from per-instance unit tests:
 
-1. **They read the BUILT registry**, not a hardcoded list. iter-88's vertical-tour imports `TEMPLATES` from `packages/create-agent-harness/dist/index.js`. If someone adds a template to `catalog.def.mjs` but forgets to update `TEMPLATES`, the tour automatically surfaces the drift — the missing template doesn't appear in TEMPLATES, so it's not scaffolded, so the tour doesn't catch it... **wait, that's a problem**.
+1. **They read the BUILT registry**, not a hardcoded list. iter-88's vertical-tour imports `TEMPLATES` from `packages/create-agent-gemini/dist/index.js`. If someone adds a template to `catalog.def.mjs` but forgets to update `TEMPLATES`, the tour automatically surfaces the drift — the missing template doesn't appear in TEMPLATES, so it's not scaffolded, so the tour doesn't catch it... **wait, that's a problem**.
 
    The fix (iter 88): the tour script SHOULD also assert the TEMPLATES export size matches `catalog.json.templates.length`. iter-86's `catalogCount` check covers this case for now; future tour scripts should encode the count assertion as a tour precondition.
 
-2. **They emit a markdown table** for the human reader plus a `--json` mode for CI scripts. Same dual-output discipline as iter-73's `harness diag --json`.
+2. **They emit a markdown table** for the human reader plus a `--json` mode for CI scripts. Same dual-output discipline as iter-73's `gemini diag --json`.
 
 ### 4. When to add a new defense layer
 
@@ -127,7 +127,7 @@ The architecture is considered shipped when ALL of these are green:
 | 2 | `__tests__/healthcheck.test.ts` "runs all 8 checks by default" (iter 86) | catalogCount is in the default set |
 | 3 | `__tests__/workflows.test.ts` "ci.yml runs vertical-tour as a per-push smoke gate (iter 89)" | Layer 3 wiring + ordering after healthcheck |
 | 4 | `__tests__/examples-vertical-tour.test.ts` "scaffolds + validates every vertical on claude-code" (iter 88) | Layer 3 actually works |
-| 5 | `packages/create-agent-harness/__tests__/generated-templates.test.ts` "has a schema and N templates" (iter 80 + 87) | Layer 4 (TS) — per-template structural pin |
+| 5 | `packages/create-agent-gemini/__tests__/generated-templates.test.ts` "has a schema and N templates" (iter 80 + 87) | Layer 4 (TS) — per-template structural pin |
 | 6 | `crates/template-catalog/src/lib.rs::tests::embedded_json_parses` (iter 85 + 87) | Layer 4 (Rust) — per-template structural pin |
 
 A PR that breaks any of (1)-(6) fails CI at the corresponding layer.

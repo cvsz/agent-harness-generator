@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: MIT
 //
-// @metaharness/vertical-trading — standalone trading harness pack.
+// @metaharness/vertical-trading — standalone trading gemini pack.
 //
-// Lifted from create-agent-harness/templates/vertical_trading/. The
+// Lifted from create-agent-gemini/templates/vertical_trading/. The
 // templates themselves ship under `templates/` in the npm tarball; this
 // module just exposes the manifest + the on-disk template root so
-// downstream loaders (create-agent-harness's external template loader)
+// downstream loaders (create-agent-gemini's external template loader)
 // can resolve files via @metaharness/vertical-base.
 
 import { dirname, join } from 'node:path';

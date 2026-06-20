@@ -1,11 +1,11 @@
-# ADR-130: Darwin Mode — `runSweBenchTask` as a fitness function for harness selection
+# ADR-130: Darwin Mode — `runSweBenchTask` as a fitness function for gemini selection
 
 **Status**: Accepted (measured) — closes the loop between the SWE runner and the evolutionary engine
 **Date**: 2026-06-18
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-125–129 (the SWE runner), ADR-072/087 (efficiency tie-break above the capability ceiling), ADR-098 (external-benchmark strategy)
 
-> The whole SWE runner (ADR-123–129) exists so the harness can be *scored on real tasks*. This closes the loop: a config population is evaluated by the real resolved-criterion over a small corpus, and the SWE resolve-rate (tie-break: cost) **selects** the best harness configuration — the exact signal `evolve()` would optimize.
+> The whole SWE runner (ADR-123–129) exists so the gemini can be *scored on real tasks*. This closes the loop: a config population is evaluated by the real resolved-criterion over a small corpus, and the SWE resolve-rate (tie-break: cost) **selects** the best gemini configuration — the exact signal `evolve()` would optimize.
 
 ## Experiment
 
@@ -24,7 +24,7 @@ The SWE resolved-criterion ranks every config and selects `searchreplace/3` — 
 
 ## Significance
 
-This is the bridge from the runner to the evolutionary engine: `runSweBenchTask` is a *fitness function* over harness configurations. It is the literal signal `evolve()` would maximize when mutating surfaces — here exercised as a single-generation selection over a config population. It also instantiates the **efficiency tie-break** (ADR-072/087): above the capability ceiling (all configs resolve), fitness selects the cheaper harness — now driven by the real SWE objective rather than a synthetic score.
+This is the bridge from the runner to the evolutionary engine: `runSweBenchTask` is a *fitness function* over gemini configurations. It is the literal signal `evolve()` would maximize when mutating surfaces — here exercised as a single-generation selection over a config population. It also instantiates the **efficiency tie-break** (ADR-072/087): above the capability ceiling (all configs resolve), fitness selects the cheaper gemini — now driven by the real SWE objective rather than a synthetic score.
 
 ## Honest scope
 

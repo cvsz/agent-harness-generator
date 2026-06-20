@@ -1,6 +1,6 @@
 # Architecture
 
-A bird's-eye view of how `agent-harness-generator` is wired. The detail lives in `docs/adrs/`; this is the layered map.
+A bird's-eye view of how `agent-gemini-generator` is wired. The detail lives in `docs/adrs/`; this is the layered map.
 
 ## The three-layer model
 
@@ -8,8 +8,8 @@ A bird's-eye view of how `agent-harness-generator` is wired. The detail lives in
 ┌──────────────────────────────────────────────────────────────────┐
 │ Layer 3 — User-facing surface                                    │
 │                                                                  │
-│   create-agent-harness (CLI)   examples/quickstart               │
-│   harness CLI subcommands       examples/federation              │
+│   create-agent-gemini (CLI)   examples/quickstart               │
+│   gemini CLI subcommands       examples/federation              │
 │   .claude-plugin/plugin.json    .codex/skills/*                  │
 └──────────────────────────────────────────────────────────────────┘
                               │
@@ -77,7 +77,7 @@ Three commands at different cadence levels:
 
 | Command | When | Wall time | What it does |
 |---|---|---|---|
-| `harness validate <path> --skip-gcp` | Per-scaffolded-harness | <1s | doctor + witness verify + path-guard + mcp + (optional) GCP secret check |
+| `gemini validate <path> --skip-gcp` | Per-scaffolded-gemini | <1s | doctor + witness verify + path-guard + mcp + (optional) GCP secret check |
 | `node scripts/healthcheck.mjs` | Per-commit / per-PR | <1s | 6 read-only structural checks across the meta-repo |
 | `node scripts/preflight.mjs` | Pre-release | ~30s | Every publish.yml gate, including `cargo test`, `wasm-pack build`, full vitest |
 | `node scripts/release.mjs <bump>` | Release | ~60s | Composes all primitives + tags |

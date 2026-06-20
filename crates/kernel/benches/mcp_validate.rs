@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 //
-// Benchmark mcp::validate hot path. This runs on every harness generation
+// Benchmark mcp::validate hot path. This runs on every gemini generation
 // and on every host adapter dispatch — needs to stay sub-microsecond.
 
 use criterion::{black_box, criterion_group, criterion_main, Criterion};

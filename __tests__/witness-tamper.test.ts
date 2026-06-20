@@ -21,11 +21,11 @@ import {
   verifyWitness,
   readAndVerify,
   findWitness,
-} from '../packages/create-agent-harness/src/witness-client.js';
+} from '../packages/create-agent-gemini/src/witness-client.js';
 
 const VALID_SHAPE = {
   schema: 1,
-  harness: 'demo-bot',
+  gemini: 'demo-bot',
   version: '0.1.0',
   entries: [
     { id: 'src/index.ts', desc: 'entry', marker: 'src/index.ts', sha256: 'a'.repeat(64) },
@@ -79,10 +79,10 @@ describe('witness shape gate (tamper detection)', () => {
     expect(r.reason).toMatch(/entries/);
   });
 
-  it('missing harness name rejected', async () => {
-    const r = await verifyWitness({ ...VALID_SHAPE, harness: '' });
+  it('missing gemini name rejected', async () => {
+    const r = await verifyWitness({ ...VALID_SHAPE, gemini: '' });
     expect(r.valid).toBe(false);
-    expect(r.reason).toMatch(/harness/);
+    expect(r.reason).toMatch(/gemini/);
   });
 
   it('missing version rejected', async () => {
@@ -104,11 +104,11 @@ describe('findWitness + readAndVerify (file conventions)', () => {
     }
   });
 
-  it('finds witness.json at .harness/witness.json (the canonical convention)', async () => {
+  it('finds witness.json at .gemini/witness.json (the canonical convention)', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'ahg-witness-'));
     try {
-      await mkdir(join(dir, '.harness'), { recursive: true });
-      const p = join(dir, '.harness', 'witness.json');
+      await mkdir(join(dir, '.gemini'), { recursive: true });
+      const p = join(dir, '.gemini', 'witness.json');
       await writeFile(p, JSON.stringify(VALID_SHAPE), 'utf-8');
       expect(findWitness(dir)).toBe(p);
     } finally {
@@ -131,7 +131,7 @@ describe('findWitness + readAndVerify (file conventions)', () => {
       const p = join(dir, 'witness.json');
       await writeFile(p, JSON.stringify(VALID_SHAPE), 'utf-8');
       const { manifest, result } = await readAndVerify(p);
-      expect(manifest.harness).toBe('demo-bot');
+      expect(manifest.gemini).toBe('demo-bot');
       expect(result.valid).toBe(true);
     } finally {
       await rm(dir, { recursive: true, force: true });

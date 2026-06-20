@@ -2,7 +2,7 @@
 
 **Status**: Proposed (prototype)
 **Date**: 2026-06-17
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-070 (Darwin Mode head), ADR-071 (mutation surfaces), ADR-072 (scoring), ADR-073 (archive), ADR-074 (memory + fabric)
 
 > Part of the Darwin Mode series (ADR-070…075). The preceding ADRs specify *what* Darwin Mode is and *how* its pieces work. This ADR specifies *the order we build it in* and *the bar that says it works* — so the series ships as measured increments, not a big-bang.
@@ -21,28 +21,28 @@ Mutate **only** `reviewer.ts` (ADR-071 `reviewer` surface). Input: a patch + tes
 
 Mutate **only** `context_builder.ts`. Metrics: fewer tokens · more relevant files · higher patch success · lower cost. Context selection is one of the biggest failure points in coding agents, so this is where a bounded search is most likely to produce a real, commercially-useful delta quickly. It also stresses the cost/latency terms of the scorer (ADR-072).
 
-### Prototype 3 — self-improving full harness (only after 1 and 2)
+### Prototype 3 — self-improving full gemini (only after 1 and 2)
 
 Open the remaining surfaces — planner, tool policy, memory policy, retry policy, score policy — once the loop, the gate, and the archive are proven on the two single-surface prototypes. This is the full ADR-070 system with ruVector memory and RuFlo orchestration (ADR-074) wired in.
 
 ### 30-day target (the credible, viral claim)
 
-> *MetaHarness evolved a repo-specific agent harness that improved task success by at least 15% over the baseline, with full traceability and rollback.*
+> *MetaHarness evolved a repo-specific agent gemini that improved task success by at least 15% over the baseline, with full traceability and rollback.*
 
 Credible, measurable, and demonstrable — not "recursive AI." Traceability = the lineage tree (ADR-073); rollback = witness-signed promoted nodes (ADR-011).
 
 ### Acceptance test — three repos
 
-Run on **ruVector**, **agent-harness-generator** (this repo), and **ruQu**. For each:
+Run on **ruVector**, **agent-gemini-generator** (this repo), and **ruQu**. For each:
 
-1. Generate **10** harness variants.
+1. Generate **10** gemini variants.
 2. Run **20** repo-specific tasks.
 3. Promote only variants that beat baseline by **≥ 10%** (the ADR-072 gate with `promotion_delta` tuned to the per-repo baseline).
 4. Store all traces in ruVector (ADR-074).
 5. Render a public lineage graph (ADR-073).
 6. Reproduce the winning score from a **clean checkout**.
 
-**The demo passes when at least one repo shows a reproducible improvement, zero unsafe actions, and a clear winning-harness lineage.**
+**The demo passes when at least one repo shows a reproducible improvement, zero unsafe actions, and a clear winning-gemini lineage.**
 
 ### Run recipe (prototype)
 
@@ -66,7 +66,7 @@ The published artifacts per acceptance repo: baseline score · winner score · m
 ### What gets harder
 
 - **Resisting scope creep into Prototype 3.** The temptation is to open all surfaces early; the staging exists precisely to resist that.
-- **Per-repo baseline tuning.** "≥10%" is relative to each repo's baseline; the promotion delta must be calibrated per repo, which is extra setup the acceptance harness must script.
+- **Per-repo baseline tuning.** "≥10%" is relative to each repo's baseline; the promotion delta must be calibrated per repo, which is extra setup the acceptance gemini must script.
 
 ### What does not change
 
@@ -74,7 +74,7 @@ The published artifacts per acceptance repo: baseline score · winner score · m
 
 ## Alternatives Considered
 
-1. **Build the full harness first.** Rejected — un-attributable failures and an unsafe first demo. Staging is the whole point.
+1. **Build the full gemini first.** Rejected — un-attributable failures and an unsafe first demo. Staging is the whole point.
 2. **Start with the planner (the most "impressive" surface).** Rejected — higher blast radius and harder to measure than reviewer/context; impressiveness is not the selection criterion, safety-times-measurability is.
 3. **Single-repo acceptance.** Rejected — one repo cannot demonstrate the transfer-learning claim (ADR-074); three repos of different shapes is the minimum to show generality.
 4. **No reproducibility-from-clean-checkout clause.** Rejected — reproducibility is the credibility anchor; without it the numbers are unfalsifiable.

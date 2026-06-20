@@ -2,7 +2,7 @@
 //
 // Deterministic surface-driven task runner (ADR-102) — Tier 1 of the
 // Agent-Executing Sandbox (ADR-101). The real sandbox scores a variant by the
-// REPO's test command, which is independent of the harness surfaces, so every
+// REPO's test command, which is independent of the gemini surfaces, so every
 // trace is identical and the behavioural manifold collapses (measured:
 // nicheEntropy=0, ADR-099). This runner makes the trace a PURE FUNCTION of the
 // variant's surface parameters, so a mutation to retryPolicy / contextBuilder /

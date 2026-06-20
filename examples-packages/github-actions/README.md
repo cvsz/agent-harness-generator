@@ -1,13 +1,13 @@
 # MetaHarness × GitHub Actions
 
-A one-command scaffold for a **non-interactive** agent harness that runs on
+A one-command scaffold for a **non-interactive** agent gemini that runs on
 the GitHub Actions runner — no human at the keyboard. It drops a trigger
 workflow and a reusable composite action into `.github/`, wires least-privilege
 token permissions, and is ready to run from a webhook (manual dispatch, issue
 comment, push, PR, or schedule).
 
 This is the 9th MetaHarness host (ADR-033) and the only one built for CI/CD:
-the harness must complete a task autonomously, emit structured output, and exit
+the gemini must complete a task autonomously, emit structured output, and exit
 cleanly. It is not an interactive workspace — for that, use
 `@metaharness/claude-code` or one of the other host wrappers.
 
@@ -16,7 +16,7 @@ cleanly. It is not an interactive workspace — for that, use
 ```bash
 npx @metaharness/github-actions@latest my-bot
 cd my-bot
-git add .github && git commit -m "add harness workflow" && git push
+git add .github && git commit -m "add gemini workflow" && git push
 ```
 
 Then add your model-provider key as a repo secret
@@ -29,16 +29,16 @@ from the **Actions** tab, or by commenting on an issue.
   `workflow_dispatch` + `issue_comment` (the safest pair); `push`,
   `pull_request`, and `schedule` are commented-out opt-ins.
 - `.github/actions/<name>/action.yml` — a reusable composite action the
-  workflow calls, so the harness logic works across multiple workflows.
+  workflow calls, so the gemini logic works across multiple workflows.
 - `install.md` — the wiring + permissions runbook.
-- `.harness/manifest.json` — signed-shape provenance.
+- `.gemini/manifest.json` — signed-shape provenance.
 - `.claude-plugin/plugin.json` — so the same folder also loads as a Claude
   Code plugin (`claude -p --plugin-dir my-bot`).
 
 ## Default-deny → least-privilege token (ADR-022)
 
 The workflow's `permissions:` block starts at `contents: read` and grants only
-what the harness policy's allow-list implies:
+what the gemini policy's allow-list implies:
 
 | allow token | GitHub scope |
 |---|---|
@@ -59,15 +59,15 @@ npm run doctor
 # Full umbrella gate
 npm run validate
 
-# Scan the harness's permission surface (flags over-broad grants)
-npx harness mcp-scan
+# Scan the gemini's permission surface (flags over-broad grants)
+npx gemini mcp-scan
 ```
 
 ## FAQ
 
 **Q: How is this different from the other MetaHarness hosts?**
 A: Every other host is interactive — a human starts a session. GitHub Actions
-is webhook-triggered with no human present; the harness runs to completion on
+is webhook-triggered with no human present; the gemini runs to completion on
 the runner and exits.
 
 **Q: Do I need an Anthropic key to scaffold?**

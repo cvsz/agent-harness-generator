@@ -23,7 +23,7 @@ describe('@metaharness/host-github-actions (ADR-033)', () => {
     it('slugifies names safely', () => {
       expect(ghaSlug('My Bot')).toBe('my-bot');
       expect(ghaSlug('  Weird__Name!! ')).toBe('weird-name');
-      expect(ghaSlug('')).toBe('harness');
+      expect(ghaSlug('')).toBe('gemini');
     });
   });
 

@@ -1,11 +1,11 @@
 ---
 name: list-templates
-description: List the available harness templates and what each one ships with. Use when the user asks "what templates are available", "what verticals does the harness generator support", or "show me what I can scaffold".
+description: List the available gemini templates and what each one ships with. Use when the user asks "what templates are available", "what verticals does the gemini generator support", or "show me what I can scaffold".
 ---
 
 # list-templates
 
-Lists every harness template `create-agent-harness` can scaffold from.
+Lists every gemini template `create-agent-gemini` can scaffold from.
 
 ## Templates today (Iter 2)
 
@@ -17,7 +17,7 @@ Lists every harness template `create-agent-harness` can scaffold from.
 | `vertical:legal` | Iter 6 | 3 | 5 | 2 (kernel + citation-search) | Contract review, redline |
 | `vertical:support` | Iter 6 | 4 | 4 | 2 (kernel + ticket-routing) | Customer support, escalation |
 | `vertical:research` | Iter 6 | 6 | 5 | 3 (kernel + web-search + dossier) | Multi-source research dossiers |
-| `eject-from-ruflo` | Iter 4 | — | — | — | Convert an existing ruflo install into your own harness |
+| `eject-from-ruflo` | Iter 4 | — | — | — | Convert an existing ruflo install into your own gemini |
 
 ## Hosts each template supports
 
@@ -30,4 +30,4 @@ Lists every harness template `create-agent-harness` can scaffold from.
 ## Roadmap
 
 - Vertical packs ship as separate npm packages (`@metaharness/vertical-trading`, etc.) so each pack can be owned by a domain expert
-- See [ADR-013](https://github.com/ruvnet/agent-harness-generator/blob/main/docs/adrs/ADR-013-vertical-packs-publishing.md)
+- See [ADR-013](https://github.com/ruvnet/agent-gemini-generator/blob/main/docs/adrs/ADR-013-vertical-packs-publishing.md)

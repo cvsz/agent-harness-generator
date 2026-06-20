@@ -2,7 +2,7 @@
 
 Each package here is a **thin, runnable wrapper** around the
 [`metaharness`](https://www.npmjs.com/package/metaharness) CLI. Running one
-scaffolds a ready-to-edit agent harness pre-wired for a specific host or a
+scaffolds a ready-to-edit agent gemini pre-wired for a specific host or a
 specific vertical workflow — no flags to remember.
 
 ```bash
@@ -31,7 +31,7 @@ npx @metaharness/coding          my-bot   # engineering pod
 ```
 
 ```bash
-# Third-party SDK showcases (ADR-051) — each wires a harness to a real platform
+# Third-party SDK showcases (ADR-051) — each wires a gemini to a real platform
 # SDK across every host. Read-only / sandbox / test-mode by default; mutations
 # need --allow-mutations. Add --host all to emit every host's config.
 npx @metaharness/example-aws         my-bot   # AWS (S3/EC2/Lambda/DynamoDB, dry-run)
@@ -56,7 +56,7 @@ npx @metaharness/example-bio         my-bot   # Bioinformatics (NCBI/Ensembl loo
 
 Every scaffold ships:
 
-- a `.harness/manifest.json` (signed-shape provenance),
+- a `.gemini/manifest.json` (signed-shape provenance),
 - host-specific config (`.claude/`, `.codex/config.toml`, `cli-config.yaml`, …),
 - a `.claude-plugin/plugin.json` so `claude -p --plugin-dir <bot>` loads it as a plugin,
 - and the matching `@metaharness/host-<name>` adapter dependency.
@@ -65,8 +65,8 @@ After scaffolding:
 
 ```bash
 cd my-bot && npm install
-npx harness doctor          # health-check the scaffold
-npx harness validate        # full umbrella: doctor + verify + path-guard + mcp
+npx gemini doctor          # health-check the scaffold
+npx gemini validate        # full umbrella: doctor + verify + path-guard + mcp
 ```
 
 Each package has its own `README.md` (intro / quickstart / features / advanced
@@ -76,5 +76,5 @@ templates, so a scaffold from `@metaharness/devops` is byte-identical to
 `npx metaharness my-bot --template vertical:devops --host claude-code`.
 
 > These wrappers exist purely for discoverability and one-command ergonomics.
-> The full CLI (20 templates × 8 hosts, plus `harness` subcommands) lives in
+> The full CLI (20 templates × 8 hosts, plus `gemini` subcommands) lives in
 > [`metaharness`](https://www.npmjs.com/package/metaharness).

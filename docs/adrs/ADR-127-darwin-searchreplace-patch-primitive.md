@@ -2,7 +2,7 @@
 
 **Status**: Accepted (measured) — new default patch primitive; resolves the ADR-126 finding
 **Date**: 2026-06-18
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-126 (whole-file repair regresses large files), ADR-124 (raw diffs corrupt), ADR-125 (runner)
 
 > ADR-126 found whole-file repair reliable on small files but regressing `PASS_TO_PASS` on large ones (a full rewrite changes more than intended). ADR-124 found raw LLM unified diffs corrupt. The middle path — used by real coding agents (Aider) — is a **search/replace** edit: an exact `old → new` block. This makes it the runner default and validates it on the exact case ADR-126 could not resolve.
@@ -37,7 +37,7 @@ Both faults fixed by surgical edits to both files in a single reply, with **no `
 
 ## A second finding (file selection)
 
-The instance only resolved once the `problem_statement` used **bare filename tokens** (`pareto`, `phenotype`). The harness's contextBuilder ranks by filename↔task term overlap, and a camelCase identifier like `paretoFront` tokenises to `paretofront` — which does **not** match the file `pareto.ts`. So natural-language bug reports that name camelCase symbols can mis-select files. Noted for step 3: the selection query should be normalized (split camelCase, or index symbol→file), or the contextBuilder should match on symbol tokens, not just path tokens.
+The instance only resolved once the `problem_statement` used **bare filename tokens** (`pareto`, `phenotype`). The gemini's contextBuilder ranks by filename↔task term overlap, and a camelCase identifier like `paretoFront` tokenises to `paretofront` — which does **not** match the file `pareto.ts`. So natural-language bug reports that name camelCase symbols can mis-select files. Noted for step 3: the selection query should be normalized (split camelCase, or index symbol→file), or the contextBuilder should match on symbol tokens, not just path tokens.
 
 ## Consequences
 

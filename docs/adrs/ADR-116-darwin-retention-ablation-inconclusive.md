@@ -2,7 +2,7 @@
 
 **Status**: Accepted (measured — partial/inconclusive, honestly)
 **Date**: 2026-06-18
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-115 (archive retention is the mechanism), ADR-073 (retention), ADR-114
 
 > ADR-115 claimed whole-archive retention enables sequential two-surface accumulation, making crossover optional — and predicted that *without* retention, crossover becomes necessary. This ablation tests both halves. The first is partially supported; the second is not. Recorded honestly, including the inconclusiveness.
@@ -35,4 +35,4 @@ Five ablation experiments (105/114/115/116 + the strong-deception probe) have ch
 
 ## Validation
 
-Harness + result committed (`bench/experiments/retention-ablation.mjs`, `bench/results/retention-ablation.json`); `selectionPool` config added (350 tests unaffected). Inconclusive result recorded rather than dropped or spun.
+Gemini + result committed (`bench/experiments/retention-ablation.mjs`, `bench/results/retention-ablation.json`); `selectionPool` config added (350 tests unaffected). Inconclusive result recorded rather than dropped or spun.

@@ -25,7 +25,7 @@
     "model-routing",
     "llm-routing",
     "cost-optimal",
-    "agent-harness",
+    "agent-gemini",
     "metaharness",
     "draco",
     "knn",
@@ -33,18 +33,18 @@
   ],
   "author": "rUv <ruv@ruv.net>",
   "license": "MIT",
-  "homepage": "https://github.com/ruvnet/agent-harness-generator",
+  "homepage": "https://github.com/ruvnet/agent-gemini-generator",
   "repository": {
     "type": "git",
-    "url": "https://github.com/ruvnet/agent-harness-generator"
+    "url": "https://github.com/ruvnet/agent-gemini-generator"
   },
   "engines": {
     "node": ">=20.0.0"
   },
   "devDependencies": {
-    "@ruvector/tiny-dancer": "^0.1.21",
-    "typescript": "^5.4.0",
-    "vitest": "^2.0.0"
+    "@ruvector/tiny-dancer": "^0.1.22",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.9"
   },
   "peerDependencies": {
     "@ruvector/tiny-dancer": "^0.1.21"

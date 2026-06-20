@@ -2,7 +2,7 @@
 
 **Status**: Accepted (measured) — generalization of ADR-117
 **Date**: 2026-06-18
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-117 (single-bug SWE nucleus), ADR-113 (ranking causal), ADR-098 (frontier)
 
 > ADR-117 fixed one real multi-file bug end-to-end. The obvious skeptic's question: a fluke? This runs five independent bugs across different domains through the same real loop. 5/5.
@@ -41,7 +41,7 @@ This is robust unit-level evidence that the ADR-098 evaluation loop works on *va
 ## Consequences
 
 - The real-substrate capability is now demonstrated across a small *suite*, not a single example — the strongest pre-SWE-bench evidence the series can produce without a real corpus.
-- The natural next rung (not done autonomously — token/scope) is wiring this evaluator into `evolve()` over a real multi-task corpus so the harness self-improves measured by real-LLM-real-test pass-rate at suite scale.
+- The natural next rung (not done autonomously — token/scope) is wiring this evaluator into `evolve()` over a real multi-task corpus so the gemini self-improves measured by real-LLM-real-test pass-rate at suite scale.
 
 ## Validation
 

@@ -5,9 +5,9 @@
 > environment, models, and inputs. Run the commands to see real results.
 
 
-A ready-made multi-agent scaffold for incident response on top of Claude Code. It provisions four specialized agents — `responder`, `runbook-runner`, `escalator`, and `postmortem` — wired together with tiered model routing, project-scoped settings, and a `harness doctor` health check. Use it to bootstrap an on-call assistant that triages alerts, executes runbooks, escalates when stuck, and writes the postmortem afterward.
+A ready-made multi-agent scaffold for incident response on top of Claude Code. It provisions four specialized agents — `responder`, `runbook-runner`, `escalator`, and `postmortem` — wired together with tiered model routing, project-scoped settings, and a `gemini doctor` health check. Use it to bootstrap an on-call assistant that triages alerts, executes runbooks, escalates when stuck, and writes the postmortem afterward.
 
-This scaffold is for SREs, platform engineers, and on-call developers who want a working incident-response harness in one command instead of assembling agents, prompts, and config by hand. It is NOT a hosted service, an alerting system, or a replacement for PagerDuty / Opsgenie / Grafana OnCall — it is the Claude Code layer that sits next to those tools.
+This scaffold is for SREs, platform engineers, and on-call developers who want a working incident-response gemini in one command instead of assembling agents, prompts, and config by hand. It is NOT a hosted service, an alerting system, or a replacement for PagerDuty / Opsgenie / Grafana OnCall — it is the Claude Code layer that sits next to those tools.
 
 ## Quickstart
 
@@ -31,7 +31,7 @@ claude -p --plugin-dir my-bot "page: api-gateway 5xx spike, last 10m"
 - `.claude/settings.json` — project-scoped Claude Code config with allow-listed tools (Read, Grep, Glob, Bash for read-only commands).
 - `mcp.json` — pre-wired MCP server stubs for log search and metrics queries; edit to point at your stack.
 - `runbooks/` — example runbook templates the `runbook-runner` agent consumes.
-- `package.json` with a `harness` bin shim so `npm run doctor` and `npm run validate` work out of the box.
+- `package.json` with a `gemini` bin shim so `npm run doctor` and `npm run validate` work out of the box.
 
 ## Advanced
 
@@ -39,11 +39,11 @@ Run the bundled doctor to verify the scaffold is healthy:
 
 ```bash
 $ npm run doctor
-[harness] node: v20.11.1  ok
-[harness] claude code: detected
-[harness] agents: 4 found (responder, runbook-runner, escalator, postmortem)
-[harness] mcp.json: 2 servers configured
-[harness] settings.json: valid
+[gemini] node: v20.11.1  ok
+[gemini] claude code: detected
+[gemini] agents: 4 found (responder, runbook-runner, escalator, postmortem)
+[gemini] mcp.json: 2 servers configured
+[gemini] settings.json: valid
 ok
 ```
 
@@ -51,14 +51,14 @@ Validate the agent frontmatter and tier assignments:
 
 ```bash
 $ npm run validate
-[harness] agents/responder.md      tier=sonnet  tools=Read,Grep,Bash  ok
-[harness] agents/runbook-runner.md tier=haiku   tools=Read,Bash       ok
-[harness] agents/escalator.md      tier=sonnet  tools=Read,WebFetch   ok
-[harness] agents/postmortem.md     tier=opus    tools=Read,Write      ok
+[gemini] agents/responder.md      tier=sonnet  tools=Read,Grep,Bash  ok
+[gemini] agents/runbook-runner.md tier=haiku   tools=Read,Bash       ok
+[gemini] agents/escalator.md      tier=sonnet  tools=Read,WebFetch   ok
+[gemini] agents/postmortem.md     tier=opus    tools=Read,Write      ok
 ok
 ```
 
-Drive the harness headlessly for CI or webhook integrations:
+Drive the gemini headlessly for CI or webhook integrations:
 
 ```bash
 claude -p --plugin-dir my-bot --output-format json \

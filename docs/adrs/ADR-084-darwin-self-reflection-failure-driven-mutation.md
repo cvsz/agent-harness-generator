@@ -2,7 +2,7 @@
 
 **Status**: Accepted (implemented)
 **Date**: 2026-06-18
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-070 (Darwin Mode head), ADR-071 (mutation surfaces + `CodeGenerator` contract), ADR-072 (scorer + promotion), ADR-077 (DGM foundation)
 
 > The `CodeGenerator` contract (ADR-071) always declared a reflection channel — `repoSummary`, `parentScore`, `failedTraces` — but the loop fed it nothing. This ADR records wiring that channel so a child mutation can target the parent's *actual* failures instead of mutating blind. It is the DGM "self-modify in response to evaluation" mechanism (ADR-077), at the mutation-operator level.
@@ -22,7 +22,7 @@ interface CodeGenerator {
 
 The `DeterministicMutator` ignores the last three fields by design (it is a seeded string-perturbation generator — reproducible, dependency-free). But `createChildVariant` **hardcoded** `repoSummary: ''`, `parentScore: 0`, `failedTraces: []` for *every* generator, including the LLM-backed `OpenRouterMutator`. So even a frontier model was asked to "improve this file" with no signal about what was wrong — it mutated blind.
 
-DGM (ADR-077) is credible precisely because each self-modification is a *response to an empirical result*: the agent reads how it failed and edits the harness to fix that. Without the failure signal, Darwin Mode's LLM path was missing that feedback edge — it was random search wearing an LLM costume.
+DGM (ADR-077) is credible precisely because each self-modification is a *response to an empirical result*: the agent reads how it failed and edits the gemini to fix that. Without the failure signal, Darwin Mode's LLM path was missing that feedback edge — it was random search wearing an LLM costume.
 
 A second, structural reason this matters: ADR-072's scorer is ceiling-bound (every safe, test-passing variant lands at `finalScore = 0.985`). When the *quality* signal is flat, the *direction* signal (what failed, fix it) is the only usable gradient an LLM mutator has. Feeding failures is therefore not a nicety — it is the mechanism that lets a model mutator do anything better than chance.
 

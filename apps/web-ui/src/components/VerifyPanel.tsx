@@ -43,7 +43,7 @@ export function VerifyPanel() {
       const files = await unzipToFileMap(file);
       setReport(verifyFileMap(files));
     } catch {
-      setError('Could not read that zip. Is it a harness exported from this Studio?');
+      setError('Could not read that zip. Is it a gemini exported from this Studio?');
       setReport(null);
     }
   }
@@ -52,12 +52,12 @@ export function VerifyPanel() {
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       <div className="space-y-5">
         <Section
-          title="Verify a harness"
+          title="Verify a gemini"
           desc="Drop a generated .zip — it's unzipped and checked entirely in your browser. Nothing is uploaded."
         >
           <label className="flex cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-ink-600 bg-ink-900/50 px-4 py-10 text-center transition hover:border-brand">
             <Upload size={22} className="text-brand-glow" />
-            <span className="text-sm text-slate-200">Choose a harness .zip</span>
+            <span className="text-sm text-slate-200">Choose a gemini .zip</span>
             <span className="text-xs text-slate-500">structure · kernel dep · host wiring · MCP policy · secrets</span>
             <input data-testid="verify-file" type="file" accept=".zip" className="hidden" onChange={onFile} />
           </label>
@@ -65,7 +65,7 @@ export function VerifyPanel() {
           {error && <div className="mt-3 rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-200">{error}</div>}
         </Section>
 
-        <Section title="What it checks" desc="The same class of checks as the CLI's harness validate + mcp-scan.">
+        <Section title="What it checks" desc="The same class of checks as the CLI's gemini validate + mcp-scan.">
           <ul className="list-disc space-y-1 pl-5 text-xs text-slate-400">
             <li>package.json parses, has a name, declares @metaharness/kernel</li>
             <li>generator manifest + at least one host adapter present</li>

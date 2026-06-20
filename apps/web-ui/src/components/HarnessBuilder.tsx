@@ -28,8 +28,8 @@ function defaultsFor(template: TemplateId): Pick<HarnessConfig, 'agents' | 'skil
 }
 
 const INITIAL: HarnessConfig = {
-  name: 'my-harness',
-  description: findTemplate(DEFAULT_TEMPLATE)?.harnessDesc ?? 'My AI agent harness',
+  name: 'my-gemini',
+  description: findTemplate(DEFAULT_TEMPLATE)?.harnessDesc ?? 'My AI agent gemini',
   hosts: ['claude-code'],
   template: DEFAULT_TEMPLATE,
   memory: 'agentdb',
@@ -77,15 +77,15 @@ export function HarnessBuilder({ seed }: { seed?: HarnessConfig }) {
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
       {/* ---- Left: configuration ---- */}
       <div className="space-y-5">
-        <Section title="Identity" desc="Your harness ships to npm under this name.">
+        <Section title="Identity" desc="Your gemini ships to npm under this name.">
           <div className="space-y-4">
-            <Field label="Harness name" hint={nameCheck.valid ? 'kebab-case, npm-publishable' : nameCheck.reason}>
+            <Field label="Gemini name" hint={nameCheck.valid ? 'kebab-case, npm-publishable' : nameCheck.reason}>
               <input
                 className={`input ${nameCheck.valid ? '' : 'border-red-500/70 focus:border-red-500 focus:ring-red-500/30'}`}
                 value={cfg.name}
                 spellCheck={false}
                 aria-invalid={!nameCheck.valid}
-                aria-label="Harness name"
+                aria-label="Gemini name"
                 onChange={(e) => patch({ name: e.target.value.trim() })}
               />
             </Field>
@@ -100,7 +100,7 @@ export function HarnessBuilder({ seed }: { seed?: HarnessConfig }) {
           </div>
         </Section>
 
-        <Section title="Hosts" desc="Where the harness runs. Pick one or more.">
+        <Section title="Hosts" desc="Where the gemini runs. Pick one or more.">
           <div className="flex flex-wrap gap-2">
             {HOSTS.map((h) => (
               <Chip
@@ -203,7 +203,7 @@ export function HarnessBuilder({ seed }: { seed?: HarnessConfig }) {
 
         <Section
           title="Primitives"
-          desc="MCP is one selectable primitive — not the whole product. Toggle what the harness ships."
+          desc="MCP is one selectable primitive — not the whole product. Toggle what the gemini ships."
         >
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-2">
@@ -274,7 +274,7 @@ export function HarnessBuilder({ seed }: { seed?: HarnessConfig }) {
                   <p className="mt-2 text-xs text-slate-500">
                     Emits <code className="text-slate-300">src/mcp/*</code> (server, tools, resources, prompts, policy, audit
                     {cfg.primitives.mcp === 'remote' ? ', auth' : ''}) + a scannable{' '}
-                    <code className="text-slate-300">.harness/mcp-policy.json</code>.
+                    <code className="text-slate-300">.gemini/mcp-policy.json</code>.
                   </p>
                 </div>
               )}
@@ -286,10 +286,10 @@ export function HarnessBuilder({ seed }: { seed?: HarnessConfig }) {
       {/* ---- Right: live preview ---- */}
       <div className="space-y-5 lg:sticky lg:top-5 lg:self-start">
         <Section
-          title="Generated harness"
+          title="Generated gemini"
           desc={`${files.length} files · ${(totalBytes(files) / 1024).toFixed(1)} KB uncompressed`}
           right={
-            <button data-testid="download-harness" className="btn btn-primary" onClick={download} disabled={!nameCheck.valid || busy}>
+            <button data-testid="download-gemini" className="btn btn-primary" onClick={download} disabled={!nameCheck.valid || busy}>
               {busy ? <Loader2 size={16} className="animate-spin" /> : <Download size={16} />}
               Download .zip
             </button>
@@ -309,7 +309,7 @@ export function HarnessBuilder({ seed }: { seed?: HarnessConfig }) {
             </div>
           ) : (
             <div className="flex items-center gap-2 rounded-lg border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-200">
-              <Package size={16} /> Fix the harness name to preview the scaffold.
+              <Package size={16} /> Fix the gemini name to preview the scaffold.
             </div>
           )}
         </Section>

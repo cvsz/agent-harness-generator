@@ -1,4 +1,4 @@
-# ADR-024: Agent Harness Studio + in-browser Verify
+# ADR-024: Agent Gemini Studio + in-browser Verify
 
 **Status**: Accepted
 **Date**: 2026-06-14
@@ -6,22 +6,22 @@
 
 ## Context
 
-The web UI started as a two-mode generator (full harness / single artifact). Three things pulled it toward a product surface rather than a tool page: the repo importer (ADR-023) needs a home, MCP policy (ADR-022) needs a trust-check, and the project's positioning is "the agent harness supply chain — idea → harness → package → install → audit," not "a scaffold picker." The supply chain has a missing link in-browser: **trust**. A user can generate a harness but has no zero-install way to confirm it is well-formed and its MCP policy is safe before they ship it.
+The web UI started as a two-mode generator (full gemini / single artifact). Three things pulled it toward a product surface rather than a tool page: the repo importer (ADR-023) needs a home, MCP policy (ADR-022) needs a trust-check, and the project's positioning is "the agent gemini supply chain — idea → gemini → package → install → audit," not "a scaffold picker." The supply chain has a missing link in-browser: **trust**. A user can generate a gemini but has no zero-install way to confirm it is well-formed and its MCP policy is safe before they ship it.
 
 ## Decision
 
-Reframe the app as **Agent Harness Studio** with four tabs, and add a **Verify** capability that closes the trust link entirely client-side.
+Reframe the app as **Agent Gemini Studio** with four tabs, and add a **Verify** capability that closes the trust link entirely client-side.
 
 ### Four tabs
 
-- **Repo → Harness** — paste a URL, get a recommended editable plan (ADR-023).
-- **Create harness** — the full branded-runtime builder (templates, primitives, MCP, policy). Accepts a `seed` config so a repo plan flows straight in via "Open in builder".
+- **Repo → Gemini** — paste a URL, get a recommended editable plan (ADR-023).
+- **Create gemini** — the full branded-runtime builder (templates, primitives, MCP, policy). Accepts a `seed` config so a repo plan flows straight in via "Open in builder".
 - **Skill / Agent / Command** — the Claude-artifact authoring path.
 - **Verify** — drop a generated `.zip`; it is unzipped and checked in the browser.
 
 ### Verify is the in-browser trust link
 
-`verifyFileMap(files)` is a pure verifier that runs the same *class* of checks as the CLI's `harness validate` + `mcp-scan`, over a file map: package.json parses + has a name + declares `@metaharness/kernel`; generator manifest present; at least one host adapter; **no unresolved `{{template vars}}`**; and — when an MCP surface exists — policy is default-deny, shell-gated, audited, and timeout-bounded; secrets (`.env`) denied. It returns pass/fail checks with severities and an overall `ok`.
+`verifyFileMap(files)` is a pure verifier that runs the same *class* of checks as the CLI's `gemini validate` + `mcp-scan`, over a file map: package.json parses + has a name + declares `@metaharness/kernel`; generator manifest present; at least one host adapter; **no unresolved `{{template vars}}`**; and — when an MCP surface exists — policy is default-deny, shell-gated, audited, and timeout-bounded; secrets (`.env`) denied. It returns pass/fail checks with severities and an overall `ok`.
 
 The Verify tab unzips a download with JSZip (stripping the single `<root>/` prefix) and renders the report. Nothing is uploaded; the same engine verifies the live scaffold or any zip the user drops in.
 
@@ -33,7 +33,7 @@ The Verify tab unzips a download with JSZip (stripping the single `<root>/` pref
 
 **What gets better**
 
-- The supply chain is now demonstrable end-to-end in one page: repo → plan → branded harness → **verify** → download.
+- The supply chain is now demonstrable end-to-end in one page: repo → plan → branded gemini → **verify** → download.
 - Verify reuses the generator's own types and (in spirit) the scanner's rules, so the browser trust-check and the CLI gate cannot drift far — and both are pure + tested.
 - The Studio framing matches the product thesis without adding a backend.
 
@@ -54,8 +54,8 @@ The Verify tab unzips a download with JSZip (stripping the single `<root>/` pref
 
 ## Test Contract
 
-- `verifyFileMap` passes a freshly generated secure harness (`ok: true`); flags a tampered `package.json` (HIGH); flags a policy weakened to `allowShell`/non-default-deny (HIGH); treats an MCP-off harness as clean info. (`apps/web-ui/src/generator/__tests__/verify.test.ts`.)
-- e2e: the four tabs render; Repo→Harness rejects a non-GitHub URL; Verify shows the dropzone + checklist. (`apps/web-ui/e2e/generator.spec.ts`.)
+- `verifyFileMap` passes a freshly generated secure gemini (`ok: true`); flags a tampered `package.json` (HIGH); flags a policy weakened to `allowShell`/non-default-deny (HIGH); treats an MCP-off gemini as clean info. (`apps/web-ui/src/generator/__tests__/verify.test.ts`.)
+- e2e: the four tabs render; Repo→Gemini rejects a non-GitHub URL; Verify shows the dropzone + checklist. (`apps/web-ui/e2e/generator.spec.ts`.)
 
 ## References
 

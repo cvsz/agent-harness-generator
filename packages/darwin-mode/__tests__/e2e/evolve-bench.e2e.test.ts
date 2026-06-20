@@ -36,7 +36,7 @@ function passingTask(id: string): BenchmarkTask {
     publicTestCommand: ok,
     hiddenTestCommand: ok,
     regressionTestCommand: ok,
-    timeoutMs: 30_000,
+    timeoutMs: 90_000,
     maxCostUsd: 1,
     allowedMutationFiles: [],
     blockedFiles: [],

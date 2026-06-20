@@ -1,5 +1,5 @@
 # iter 84: daily liveness probe of the live Studio at
-# https://ruvnet.github.io/agent-harness-generator/.
+# https://ruvnet.github.io/agent-gemini-generator/.
 #
 # Separate from pages.yml (which fires on push to apps/web-ui/**) so
 # the Studio is verified every 24h regardless of whether anyone
@@ -33,7 +33,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 26
       - name: Probe the live Studio (2-stage HTTP check)
         # Reuses the iter-72 implementation. If the Studio's index 404s
         # or the Vite bundle is broken, this job fails and the workflow

@@ -11,7 +11,7 @@
 //
 // This module is the thin, lazily-loaded adapter to that engine. It is OPTIONAL:
 // `@ruvector/tiny-dancer` is an optional peer, never a hard dependency, so a
-// generated harness that only needs the dependency-free KRR/k-NN router pulls
+// generated gemini that only needs the dependency-free KRR/k-NN router pulls
 // nothing native. Install tiny-dancer to unlock the native path; everything here
 // degrades to a clear error (or `available = false`) when it is absent.
 

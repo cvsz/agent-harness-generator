@@ -2,19 +2,19 @@
 
 **MetaHarness scaffold for Twilio — SMS, voice, and WhatsApp agents with test-credential sandbox and Messaging Service scoping**
 
-> **Illustrative output.** This package scaffolds example agent harness code for demonstration purposes. Generated code targets Twilio's test-credential sandbox by default. It is not certified for TCPA compliance, carrier compliance, or production communications without operator review. See [Safety](#safety) below.
+> **Illustrative output.** This package scaffolds example agent gemini code for demonstration purposes. Generated code targets Twilio's test-credential sandbox by default. It is not certified for TCPA compliance, carrier compliance, or production communications without operator review. See [Safety](#safety) below.
 
 [![npm version](https://img.shields.io/npm/v/@metaharness/example-twilio?style=flat-square)](https://www.npmjs.com/package/@metaharness/example-twilio)
 [![npm downloads](https://img.shields.io/npm/dw/@metaharness/example-twilio?style=flat-square)](https://www.npmjs.com/package/@metaharness/example-twilio)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue?style=flat-square)](./LICENSE)
 [![Node >=20](https://img.shields.io/badge/node-%3E%3D20-brightgreen?style=flat-square)](https://nodejs.org/)
-[![built with metaharness](https://img.shields.io/badge/built%20with-metaharness-7c3aed?style=flat-square)](https://github.com/ruvnet/agent-harness-generator)
+[![built with metaharness](https://img.shields.io/badge/built%20with-metaharness-7c3aed?style=flat-square)](https://github.com/ruvnet/agent-gemini-generator)
 
 ---
 
 ## Intro
 
-`@metaharness/example-twilio` is a one-command scaffold that generates a fully wired MetaHarness agent harness targeting the [Twilio](https://www.twilio.com/) communications platform. Running `npx @metaharness/example-twilio@latest my-bot` produces a project directory containing:
+`@metaharness/example-twilio` is a one-command scaffold that generates a fully wired MetaHarness agent gemini targeting the [Twilio](https://www.twilio.com/) communications platform. Running `npx @metaharness/example-twilio@latest my-bot` produces a project directory containing:
 
 - A three-agent pipeline (planner, executor, verifier) pre-wired to the `twilio` npm SDK
 - A `/sms` slash command that drives the full pipeline
@@ -37,7 +37,7 @@
 | **Test-mode sandbox** | Test credentials + magic numbers (`+15005550006` sender, any real-looking `to`) — no charge, no real delivery |
 | **Messaging Service scoping** | Use `messagingServiceSid` instead of `from` for multi-number pools with geomatch and opt-out built in |
 | **Tiered model routing** | Cheap (Haiku-class) for extraction/verify; Frontier (Sonnet/Opus) gated behind `TWILIO_TEST_MODE=false` |
-| **MCP default-deny** | `.harness/mcp-policy.json` grants exactly six tools; all others denied; every call audited to `.harness/audit.jsonl` |
+| **MCP default-deny** | `.gemini/mcp-policy.json` grants exactly six tools; all others denied; every call audited to `.gemini/audit.jsonl` |
 | **Verification gate** | Verifier agent reads back `messages.fetch(sid)` or `calls.fetch(sid)` and asserts status before reporting done |
 | **All hosts** | `--host all` emits config for every supported host adapter |
 
@@ -68,7 +68,7 @@ npx @metaharness/example-twilio@latest my-bot --host all
 
 ### Environment variables
 
-Set these before running the harness. Never commit them to source control.
+Set these before running the gemini. Never commit them to source control.
 
 | Variable | Required | Description | Where to get it |
 |---|---|---|---|
@@ -103,10 +103,10 @@ In this mode the executor agent automatically uses the magic number `+1500555000
 
 ### Enabling live sends (opt-in)
 
-Set `TWILIO_TEST_MODE=false` and pass `--allow-live` when running the harness. This escalates the executor to the frontier model tier and surfaces a confirmation prompt before any `client.messages.create()` or `client.calls.create()` call is issued with live credentials.
+Set `TWILIO_TEST_MODE=false` and pass `--allow-live` when running the gemini. This escalates the executor to the frontier model tier and surfaces a confirmation prompt before any `client.messages.create()` or `client.calls.create()` call is issued with live credentials.
 
 ```bash
-TWILIO_TEST_MODE=false node harness.mjs --allow-live
+TWILIO_TEST_MODE=false node gemini.mjs --allow-live
 ```
 
 ---
@@ -134,7 +134,7 @@ Parameters:
 
 ### Representative natural-language prompts
 
-Once the harness is running in your host:
+Once the gemini is running in your host:
 
 ```
 Send a confirmation SMS to +15555550100 saying their order #7842 has shipped.
@@ -162,7 +162,7 @@ In all cases the verifier agent reads back the returned `sid` and confirms the s
 - **Test mode by default.** `TWILIO_TEST_MODE=true` is the default. No real messages are sent; no account is charged; magic phone numbers simulate error paths without touching real devices.
 - **Live-send double-gate.** Two conditions must both be true before a live send executes: `TWILIO_TEST_MODE=false` AND `--allow-live` CLI flag. The executor agent cannot bypass this gate.
 - **Frontier model for live mutations.** Any live send escalates to the frontier model tier (ADR-026), ensuring a more capable model reviews the request before it leaves the system.
-- **MCP default-deny.** Only six tools are granted in `.harness/mcp-policy.json`. Every tool call is logged to `.harness/audit.jsonl`.
+- **MCP default-deny.** Only six tools are granted in `.gemini/mcp-policy.json`. Every tool call is logged to `.gemini/audit.jsonl`.
 - **No marketing scaffolding.** The scaffold generates transactional message patterns only. Bulk-send loops, subscriber list management, and opt-in collection are explicitly not included. Operators are responsible for TCPA compliance, carrier compliance, and Twilio's Acceptable Use Policy.
 - **WhatsApp Sandbox limitations.** The sandbox (`whatsapp:+14155238886`) requires each end user to opt in by sending `join <code>` to the sandbox number. The scaffold cannot automate this step. Do not use the sandbox for production traffic.
 
@@ -199,7 +199,7 @@ User prompt / /sms command
 
 ### MCP policy — granted tools
 
-The scaffolded `.harness/mcp-policy.json` grants exactly these tools (all others denied by default):
+The scaffolded `.gemini/mcp-policy.json` grants exactly these tools (all others denied by default):
 
 | Tool | Purpose |
 |---|---|
@@ -210,7 +210,7 @@ The scaffolded `.harness/mcp-policy.json` grants exactly these tools (all others
 | `twilio_lookups_v2` | Validate and format E.164 phone numbers |
 | `fs_read` | Read scaffold config and TwiML templates |
 
-Every invocation of a granted tool appends one JSON line to `.harness/audit.jsonl` containing the tool name, timestamp, and (redacted) parameters.
+Every invocation of a granted tool appends one JSON line to `.gemini/audit.jsonl` containing the tool name, timestamp, and (redacted) parameters.
 
 ### Host wiring
 
@@ -227,5 +227,5 @@ The scaffold delegates to the `metaharness` CLI and the relevant `@metaharness/h
 - [Twilio WhatsApp Sandbox](https://www.twilio.com/docs/whatsapp/sandbox)
 - [Twilio Programmable Voice API](https://www.twilio.com/docs/voice/api)
 - [Send SMS with Messaging Service (Node.js)](https://www.twilio.com/docs/messaging/tutorials/send-messages-with-messaging-services)
-- [ADR-058: example-twilio design record](https://github.com/ruvnet/agent-harness-generator/tree/main/docs/adrs/ADR-058-example-twilio.md)
-- [ADR-051: Third-party SDK showcase examples program](https://github.com/ruvnet/agent-harness-generator/tree/main/docs/adrs/ADR-051-third-party-sdk-showcase-examples.md)
+- [ADR-058: example-twilio design record](https://github.com/ruvnet/agent-gemini-generator/tree/main/docs/adrs/ADR-058-example-twilio.md)
+- [ADR-051: Third-party SDK showcase examples program](https://github.com/ruvnet/agent-gemini-generator/tree/main/docs/adrs/ADR-051-third-party-sdk-showcase-examples.md)

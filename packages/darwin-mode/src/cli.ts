@@ -169,7 +169,7 @@ async function main(): Promise<void> {
     promotionDelta: 0.05,
     tasks: [
       'run repository test suite',
-      'verify generated harness safety',
+      'verify generated gemini safety',
       'check trace quality',
     ],
     ...(benchSuite ? { benchSuite } : {}),

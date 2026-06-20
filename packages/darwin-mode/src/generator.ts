@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 //
 // Baseline generator (ADR-070 §generate) — turns a RepoProfile into the root
-// "baseline" harness variant: a directory holding exactly the seven approved
+// "baseline" gemini variant: a directory holding exactly the seven approved
 // mutation-surface files (ADR-071). Every emitted file is pure policy logic and
 // passes the safety inspection by construction.
 //
@@ -22,7 +22,7 @@ import {
 } from './templates.js';
 
 /**
- * Generate the baseline harness variant from a repo profile. Writes the seven
+ * Generate the baseline gemini variant from a repo profile. Writes the seven
  * mutation-surface files (filenames per FILE_BY_SURFACE) into
  * `<workRoot>/variants/baseline/`, creating directories as needed, and returns
  * the variant descriptor. Generation 0, no parent.

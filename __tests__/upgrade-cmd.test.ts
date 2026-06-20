@@ -5,8 +5,8 @@ import { mkdtemp, rm, readFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { scaffold } from '../packages/create-agent-harness/src/index.js';
-import { upgradeCmd } from '../packages/create-agent-harness/src/upgrade-cmd.js';
+import { scaffold } from '../packages/create-agent-gemini/src/index.js';
+import { upgradeCmd } from '../packages/create-agent-gemini/src/upgrade-cmd.js';
 
 const GENERATOR_VERSION = '0.1.0';
 
@@ -24,19 +24,19 @@ async function scaffoldFixture(): Promise<string> {
   return dir;
 }
 
-describe('harness upgrade', () => {
-  it('exits 1 if the directory is not a generated harness', async () => {
+describe('gemini upgrade', () => {
+  it('exits 1 if the directory is not a generated gemini', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'ahg-upg-empty-'));
     try {
       const r = await upgradeCmd([dir]);
       expect(r.code).toBe(1);
-      expect(r.lines.join('\n')).toMatch(/not a generated harness/);
+      expect(r.lines.join('\n')).toMatch(/not a generated gemini/);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
   });
 
-  it('reports "No drift" on a freshly scaffolded harness', async () => {
+  it('reports "No drift" on a freshly scaffolded gemini', async () => {
     const dir = await scaffoldFixture();
     try {
       const r = await upgradeCmd([dir]);
@@ -103,7 +103,7 @@ describe('harness upgrade', () => {
     const dir = await scaffoldFixture();
     try {
       // Tamper the manifest's template id
-      const mpath = join(dir, '.harness', 'manifest.json');
+      const mpath = join(dir, '.gemini', 'manifest.json');
       const m = JSON.parse(await readFile(mpath, 'utf-8'));
       m.template = 'this-template-does-not-exist';
       await writeFile(mpath, JSON.stringify(m, null, 2));

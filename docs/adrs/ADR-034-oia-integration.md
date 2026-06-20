@@ -2,7 +2,7 @@
 
 **Status**: Proposed
 **Date**: 2026-06-14
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-004 (host integration model), ADR-010 (TDD test contracts), ADR-022 (MCP as gated primitive), ADR-030 (Discovery Loop propagation)
 **Supersedes / Superseded-by**: none
 
@@ -29,9 +29,9 @@ OIA does **not** define a proprietary wire protocol, schema, or identity model. 
 
 ### Why OIA is relevant to MetaHarness
 
-MetaHarness currently generates harnesses targeting six confirmed host adapters (Claude Code, Codex, pi.dev, Hermes, OpenClaw, RVM) with two more proposed (Copilot: ADR-032; GitHub Actions: ADR-033). Every one of those hosts is a silo: a harness generated for Claude Code is not discoverable or callable by a Codex client, and vice versa. A user who hands a harness to a colleague running a different platform must regenerate or manually adapt it.
+MetaHarness currently generates harnesses targeting six confirmed host adapters (Claude Code, Codex, pi.dev, Hermes, OpenClaw, RVM) with two more proposed (Copilot: ADR-032; GitHub Actions: ADR-033). Every one of those hosts is a silo: a gemini generated for Claude Code is not discoverable or callable by a Codex client, and vice versa. A user who hands a gemini to a colleague running a different platform must regenerate or manually adapt it.
 
-OIA directly addresses this. Its nine-layer model provides a *common evaluation surface* across vendors and platforms. A harness that self-describes in OIA-aligned terms becomes:
+OIA directly addresses this. Its nine-layer model provides a *common evaluation surface* across vendors and platforms. A gemini that self-describes in OIA-aligned terms becomes:
 
 1. **Discoverable** by any OIA-aware client or registry — not just the host it was generated for.
 2. **Assessable** by architects and enterprise procurement using OIA as the evaluation rubric.
@@ -46,7 +46,7 @@ Three distinct shapes were evaluated:
 | Option | What it means |
 |---|---|
 | **(A) `@metaharness/host-oia`** | OIA becomes the 9th host adapter alongside Claude Code, Codex, etc. |
-| **(B) Cross-cutting manifest layer** | Every generated harness emits an OIA capability manifest in addition to its host config — a harness built for Claude Code is *also* OIA-described. |
+| **(B) Cross-cutting manifest layer** | Every generated gemini emits an OIA capability manifest in addition to its host config — a gemini built for Claude Code is *also* OIA-described. |
 | **(C) Selectable primitive (parallel to MCP)** | `oia: 'on/off'` in the generator, like `mcp: 'off/local/remote'` in ADR-022. |
 
 ---
@@ -55,17 +55,17 @@ Three distinct shapes were evaluated:
 
 ### Shape: Cross-cutting manifest layer (Option B)
 
-OIA is **not** a host adapter. A host adapter (ADR-004) is a runtime target — something the harness executes inside. OIA provides no runtime: there is no OIA CLI, no OIA server, no OIA execution environment at v0.1. Treating it as a 9th host (Option A) would be architecturally incorrect.
+OIA is **not** a host adapter. A host adapter (ADR-004) is a runtime target — something the gemini executes inside. OIA provides no runtime: there is no OIA CLI, no OIA server, no OIA execution environment at v0.1. Treating it as a 9th host (Option A) would be architecturally incorrect.
 
 OIA is also not a protocol primitive in the same sense as MCP (Option C). MCP is a transport that changes what files get generated (`src/mcp/*`, `mcp-policy.json`) and which hosts can connect at runtime. OIA, being a *reference architecture*, generates a self-description — a manifest — not wiring. The selectable-primitive framing implies toggling runtime behaviour; OIA's v0.1 contribution is evaluative, not executional.
 
-The correct shape is **Option B: a cross-cutting manifest layer**. Every generated harness, regardless of host selection, optionally emits an **OIA capability manifest** that expresses the harness's alignment to the OIA layer model. This manifest:
+The correct shape is **Option B: a cross-cutting manifest layer**. Every generated gemini, regardless of host selection, optionally emits an **OIA capability manifest** that expresses the gemini's alignment to the OIA layer model. This manifest:
 
-- Lives at `.harness/oia-manifest.json`.
+- Lives at `.gemini/oia-manifest.json`.
 - Is a structured self-description, not a runtime config file.
-- Is inert data — it does not change how the harness runs.
+- Is inert data — it does not change how the gemini runs.
 - Is scannable, fingerprintable, and witness-bound (ADR-011), just like `mcp-policy.json`.
-- Becomes discoverable by any OIA-aware registry or client that reads the harness's published package.
+- Becomes discoverable by any OIA-aware registry or client that reads the gemini's published package.
 
 This keeps OIA as **additive infrastructure** that does not touch the kernel, does not change the host adapters, and does not require a runtime dependency on an OIA SDK (which does not yet exist at v0.1 maturity).
 
@@ -76,7 +76,7 @@ This keeps OIA as **additive infrastructure** that does not touch the kernel, do
   "schema": 1,
   "oiaVersion": "0.1",
   "generatedAt": "<ISO 8601>",
-  "harnessId": "<harness-name>@<version>",
+  "harnessId": "<gemini-name>@<version>",
 
   "layerAlignment": {
     "L1_physicalCompute":        "not-applicable",
@@ -100,7 +100,7 @@ This keeps OIA as **additive infrastructure** that does not touch the kernel, do
   },
 
   "adjacentStandards": {
-    "mcp":           { "mode": "local",  "policyPath": ".harness/mcp-policy.json" },
+    "mcp":           { "mode": "local",  "policyPath": ".gemini/mcp-policy.json" },
     "a2a":           { "mode": "none",   "note": "not yet wired" },
     "acp":           { "mode": "none",   "note": "not yet wired" },
     "agentProtocol": { "mode": "none",   "note": "not yet wired" }
@@ -117,7 +117,7 @@ Layer names and horizontal span keys are **placeholder names** derived from OIA 
 
 OIA at v0.1 does not specify an identity or claims model. The v0.1 reader's digest does not enumerate a wire-level identity scheme. When OIA ships identity primitives (likely through OIDC-A, FIDO Agentic Authentication, or a bespoke credential envelope — none of those are confirmed), those primitives will need to compose with the MetaHarness claims-based authorization model (ADR-010) and the MCP default-deny gate (ADR-022).
 
-**Pre-emptive rule:** if OIA introduces a capability scope that would widen an MCP permission (e.g. an OIA "trusted peer" claim that implicitly grants `allowNetwork: true`), the composition is **denied at the policy gate**. The `mcp-policy.json` default-deny posture is not negotiable for external identity claims. An OIA caller that wants elevated capability must request it through the same approval gate any other caller uses. This is analogous to how ADR-033 (GHA) treats `GITHUB_TOKEN` — the external token scopes the available capability, but the in-harness `mcp-policy.json` may be narrower, and the narrower constraint wins.
+**Pre-emptive rule:** if OIA introduces a capability scope that would widen an MCP permission (e.g. an OIA "trusted peer" claim that implicitly grants `allowNetwork: true`), the composition is **denied at the policy gate**. The `mcp-policy.json` default-deny posture is not negotiable for external identity claims. An OIA caller that wants elevated capability must request it through the same approval gate any other caller uses. This is analogous to how ADR-033 (GHA) treats `GITHUB_TOKEN` — the external token scopes the available capability, but the in-gemini `mcp-policy.json` may be narrower, and the narrower constraint wins.
 
 ### What changes in the generator
 
@@ -129,11 +129,11 @@ oia: 'off' | 'manifest-only'
 
 Default: `'off'` for the current iteration (deferred implementation). When set to `'manifest-only'`:
 
-1. The generator emits `.harness/oia-manifest.json` with the self-assessed layer alignment filled in based on which primitives the harness was built with.
-2. The harness's `package.json` gains a `"harness.oia"` key pointing at the manifest path.
-3. `harness mcp-scan` is extended with an optional `--oia` flag that validates the manifest against the OIA schema (schema version check, required field presence, no unknown layer keys).
-4. The witness manifest (ADR-011) fingerprints `.harness/oia-manifest.json` alongside `mcp-policy.json`.
-5. The Discovery Loop (ADR-030) gains a 6th propagation surface: the OIA manifest is surfaced in the harness README table under a new "OIA Alignment" column.
+1. The generator emits `.gemini/oia-manifest.json` with the self-assessed layer alignment filled in based on which primitives the gemini was built with.
+2. The gemini's `package.json` gains a `"gemini.oia"` key pointing at the manifest path.
+3. `gemini mcp-scan` is extended with an optional `--oia` flag that validates the manifest against the OIA schema (schema version check, required field presence, no unknown layer keys).
+4. The witness manifest (ADR-011) fingerprints `.gemini/oia-manifest.json` alongside `mcp-policy.json`.
+5. The Discovery Loop (ADR-030) gains a 6th propagation surface: the OIA manifest is surfaced in the gemini README table under a new "OIA Alignment" column.
 
 No changes to:
 - `@metaharness/kernel` (OIA is content, not kernel — ADR-002)
@@ -150,8 +150,8 @@ ADR-030 specifies that every new user-facing surface must traverse 5 propagation
 |---|---|
 | 1. Build | `oia-manifest.json` emitted by generator |
 | 2. Surface in README | "OIA Alignment" column in the host table |
-| 3. Catalog | `harness.oia` key in `package.json`; entry in `dev-toolkit/plugin.json` |
-| 4. Contextual discovery | `harness mcp-scan --oia` surfaces gaps; `harness diag` reports OIA mode |
+| 3. Catalog | `gemini.oia` key in `package.json`; entry in `dev-toolkit/plugin.json` |
+| 4. Contextual discovery | `gemini mcp-scan --oia` surfaces gaps; `gemini diag` reports OIA mode |
 | 5. Test | `__tests__/oia-manifest.test.ts` (see Test Contract below) |
 
 ---
@@ -160,7 +160,7 @@ ADR-030 specifies that every new user-facing surface must traverse 5 propagation
 
 ### What gets better
 
-- Every generated harness becomes self-describing in a vendor-neutral vocabulary. An enterprise evaluator using OIA as their procurement rubric can inspect the harness package without running it.
+- Every generated gemini becomes self-describing in a vendor-neutral vocabulary. An enterprise evaluator using OIA as their procurement rubric can inspect the gemini package without running it.
 - The OIA manifest is inert data — no new runtime dependency, no SDK, no breaking change to any existing surface.
 - The witness (ADR-011) covers the OIA manifest automatically once it is a file in the tree, giving the manifest provenance for free.
 - When OIA ships a registry or discovery endpoint (not yet available at v0.1), harnesses can opt into discoverability with a one-line manifest update rather than a generator re-run.
@@ -169,7 +169,7 @@ ADR-030 specifies that every new user-facing surface must traverse 5 propagation
 ### What gets harder
 
 - **Schema stability risk.** OIA v0.1 is explicitly pre-stable. The manifest schema proposed here (`layerAlignment`, `horizontalSpans`) is derived from narrative description, not a machine-readable schema. The names will likely change at OIA v1.0. The `oiaVersion` envelope field and the `schema: 1` envelope handle migration: parsers can switch on `oiaVersion` to handle shape changes without breaking.
-- **Self-assessment is manual.** The layer alignment fields are self-reported by the generator based on which primitives the harness was built with. This is not verified by an external OIA compliance check (no such check exists at v0.1). A harness claiming `"L7_governanceAndPolicy": "full"` is stating a generator-computed assessment, not a certified result.
+- **Self-assessment is manual.** The layer alignment fields are self-reported by the generator based on which primitives the gemini was built with. This is not verified by an external OIA compliance check (no such check exists at v0.1). A gemini claiming `"L7_governanceAndPolicy": "full"` is stating a generator-computed assessment, not a certified result.
 - **Two-step propagation.** The OIA manifest is emitted when `oia: 'manifest-only'` is set. The generator defaults to `off`. Users who want OIA coverage must know to opt in — this is the same pattern as `mcp: 'local'` but requires more explanation because OIA's value proposition is less immediately visible than MCP's.
 - **No ADR-019 change yet.** Release orchestration (ADR-019) does not need to change for `manifest-only` mode — the manifest is a static JSON file. If OIA introduces a verification or publication step (e.g., submitting the manifest to an OIA registry on release), ADR-019 will need a follow-on amendment.
 
@@ -199,11 +199,11 @@ MCP (ADR-022) solves tool-access interoperability within a session. It does not 
 
 ### Alternative D: Wait for OIA v1.0 before writing any ADR
 
-The risk of waiting is that the schema design window closes: if the project ships a dozen harnesses before OIA stabilises, retroactively adding a manifest requires touching every generated harness. The `schema: 1` + `oiaVersion: "0.1"` envelope is precisely designed to tolerate forward incompatibility — the manifest can be emitted now with self-assessed v0.1 alignment and updated in-place when OIA v1.0 names the layers authoritatively. Deferring the ADR does not reduce schema risk; it defers the decision while locking in cost.
+The risk of waiting is that the schema design window closes: if the project ships a dozen harnesses before OIA stabilises, retroactively adding a manifest requires touching every generated gemini. The `schema: 1` + `oiaVersion: "0.1"` envelope is precisely designed to tolerate forward incompatibility — the manifest can be emitted now with self-assessed v0.1 alignment and updated in-place when OIA v1.0 names the layers authoritatively. Deferring the ADR does not reduce schema risk; it defers the decision while locking in cost.
 
 ### Alternative E: Ship a minimal OIA shim only when an OIA-native client first asks for one
 
-This is the same logic ADR-022 rejected for "MCP on demand": the safe path is to emit a governed, auditable surface by default (or at least on a known opt-in toggle) rather than scrambling to add compliance when a specific client demands it. The "demand-driven" approach produces ungoverned one-offs; the manifest approach produces a consistent, witness-bound artefact for every harness that opts in.
+This is the same logic ADR-022 rejected for "MCP on demand": the safe path is to emit a governed, auditable surface by default (or at least on a known opt-in toggle) rather than scrambling to add compliance when a specific client demands it. The "demand-driven" approach produces ungoverned one-offs; the manifest approach produces a consistent, witness-bound artefact for every gemini that opts in.
 
 ---
 
@@ -213,16 +213,16 @@ The following tests must exist before this ADR's implementation is considered sh
 
 | # | File | Test description | What it pins |
 |---|---|---|---|
-| 1 | `__tests__/oia-manifest.test.ts` | `generateOiaManifest()` with `oia: 'manifest-only'` emits `.harness/oia-manifest.json` containing `schema`, `oiaVersion`, `generatedAt`, `harnessId`, `layerAlignment`, `horizontalSpans`, `adjacentStandards` | Manifest shape |
+| 1 | `__tests__/oia-manifest.test.ts` | `generateOiaManifest()` with `oia: 'manifest-only'` emits `.gemini/oia-manifest.json` containing `schema`, `oiaVersion`, `generatedAt`, `harnessId`, `layerAlignment`, `horizontalSpans`, `adjacentStandards` | Manifest shape |
 | 2 | `__tests__/oia-manifest.test.ts` | `generateOiaManifest()` with `oia: 'off'` emits nothing | Off-mode gate |
 | 3 | `__tests__/oia-manifest.test.ts` | Manifest `oiaVersion` equals `"0.1"`; `schema` equals `1` | Envelope version |
 | 4 | `__tests__/oia-manifest.test.ts` | Manifest is valid JSON parseable without error | JSON integrity |
-| 5 | `__tests__/oia-manifest.test.ts` | A harness with `mcp: 'local'` sets `adjacentStandards.mcp.mode === 'local'`; a harness with `mcp: 'off'` sets it `'none'` | MCP reflection |
+| 5 | `__tests__/oia-manifest.test.ts` | A gemini with `mcp: 'local'` sets `adjacentStandards.mcp.mode === 'local'`; a gemini with `mcp: 'off'` sets it `'none'` | MCP reflection |
 | 6 | `__tests__/oia-manifest.test.ts` | `horizontalSpans.policyEnforcement.status === 'full'` when `mcp-policy.json` default-deny is present | Policy reflection |
-| 7 | `__tests__/harness-manifest.test.ts` (integration) | A generated harness with `oia: 'manifest-only'` stamps `primitives.oia === 'manifest-only'` into `.harness/manifest.json` | Manifest stamp |
-| 8 | `__tests__/harness-manifest.test.ts` (integration) | The witness (ADR-011) fingerprints `oia-manifest.json` when present; the fingerprint changes when the manifest changes | Witness coverage |
-| 9 | `__tests__/mcp-scan-oia.test.ts` | `harness mcp-scan --oia` returns exit 0 on a valid manifest; returns exit 1 with a structured error on a manifest missing the `oiaVersion` field | Scan gate |
-| 10 | `__tests__/mcp-scan-oia.test.ts` | `harness mcp-scan --oia` does not run when `oia: 'off'`; does not affect existing MCP scan exit code | Scan isolation |
+| 7 | `__tests__/gemini-manifest.test.ts` (integration) | A generated gemini with `oia: 'manifest-only'` stamps `primitives.oia === 'manifest-only'` into `.gemini/manifest.json` | Manifest stamp |
+| 8 | `__tests__/gemini-manifest.test.ts` (integration) | The witness (ADR-011) fingerprints `oia-manifest.json` when present; the fingerprint changes when the manifest changes | Witness coverage |
+| 9 | `__tests__/mcp-scan-oia.test.ts` | `gemini mcp-scan --oia` returns exit 0 on a valid manifest; returns exit 1 with a structured error on a manifest missing the `oiaVersion` field | Scan gate |
+| 10 | `__tests__/mcp-scan-oia.test.ts` | `gemini mcp-scan --oia` does not run when `oia: 'off'`; does not affect existing MCP scan exit code | Scan isolation |
 | 11 | `__tests__/oia-manifest.test.ts` | `layerAlignment` values are each one of `"full" | "partial" | "none" | "not-applicable"` | Enum constraint |
 | 12 | `__tests__/oia-composition.test.ts` | A simulated OIA identity claim that would widen `allowNetwork` is rejected at the policy gate; `mcp-policy.json` default-deny takes precedence | Security composition rule |
 

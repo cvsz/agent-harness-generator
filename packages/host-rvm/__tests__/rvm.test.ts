@@ -252,7 +252,7 @@ describe('buildCapabilityTableForSpec (ADR-044)', () => {
       .toBe(JSON.stringify(buildCapabilityTableForSpec(spec)));
   });
 
-  it('generateConfig now emits a non-empty capability table for a harness with perms', () => {
+  it('generateConfig now emits a non-empty capability table for a gemini with perms', () => {
     const out = adapter.generateConfig({
       name: 'real', permissions: { allow: ['mcp__mem__*'] },
     } as any);

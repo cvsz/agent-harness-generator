@@ -2,7 +2,7 @@
 
 **Status**: Accepted
 **Date**: 2026-06-15
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-037 (DRACO benchmark), ADR-038 (quality ceiling finding)
 
 ---
@@ -32,10 +32,10 @@ Pareto-dominance verdict. `draco-bin --cost-report` prints it offline.
 |--------|-------|---------|--------|-----------|-------------|
 | frontier vanilla | opus-4 | 0.7143 | 27,115 | $1.22 | 0.59 |
 | **cheap vanilla** | **haiku-4.5** | **0.7566** | 40,529 | **$0.12** | **6.22** |
-| frontier FUSION harness | opus+gpt-5+gemini | 0.6472 | 686,524 | **≥ $30.89** | ≤ 0.02 |
+| frontier FUSION gemini | opus+gpt-5+gemini | 0.6472 | 686,524 | **≥ $30.89** | ≤ 0.02 |
 
 **Cheap vanilla Pareto-DOMINATES frontier vanilla: +0.042 quality, 10.0× cheaper,
-10.6× more quality-per-dollar.** And the "ultimate research harness" (frontier
+10.6× more quality-per-dollar.** And the "ultimate research gemini" (frontier
 fusion) — the configuration the original thesis claimed would win — costs **≥250×
 the cheap direct call and scores LOWER** (0.6472 vs 0.7566).
 
@@ -46,7 +46,7 @@ order-of-magnitude gap is robust to the exact cents and is configurable.
 
 - The shippable "beyond SOTA" is on cost: **for DRACO-style cross-domain factual
   dossiers, route to a cheap model and ask directly.** Spending frontier money
-  on a multi-stage fusion harness is ~250× worse on quality-per-dollar.
+  on a multi-stage fusion gemini is ~250× worse on quality-per-dollar.
 - This is the MoE-routing thesis vindicated with data: the right model for this
   task is the cheap one, and a router that picks it is strictly Pareto-better
   than always-opus.

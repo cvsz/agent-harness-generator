@@ -9,14 +9,14 @@ Every release publishes these packages **at the same version**:
 | Package | What |
 |---|---|
 | `@metaharness/kernel` | The kernel — Rust → wasm + native (NAPI-RS) |
-| `@metaharness/sdk` | Typed convenience helpers for harness authors |
+| `@metaharness/sdk` | Typed convenience helpers for gemini authors |
 | `@metaharness/host-claude-code` | Claude Code adapter |
 | `@metaharness/host-codex` | Codex adapter |
 | `@metaharness/host-pi-dev` | pi.dev adapter |
 | `@metaharness/host-hermes` | Hermes adapter |
 | `@metaharness/host-openclaw` | OpenClaw adapter |
 | `@metaharness/host-rvm` | RVM adapter (hardware-isolated) |
-| `create-agent-harness` | The scaffolder CLI (also ships `harness` binary) |
+| `create-agent-gemini` | The scaffolder CLI (also ships `gemini` binary) |
 
 | `@metaharness/vertical-base` | Shared contract for vertical packs |
 | `@metaharness/vertical-trading` | Trading-vertical pack (loadable standalone) |
@@ -85,7 +85,7 @@ The push of `v*.*.*` triggers `.github/workflows/publish.yml`. The workflow:
    - 6 host adapters (`host-claude-code`, `host-codex`, `host-pi-dev`,
      `host-hermes`, `host-openclaw`, `host-rvm`)
    - 2 vertical packs (`vertical-base`, `vertical-trading`)
-   - `create-agent-harness`
+   - `create-agent-gemini`
 
 Both gates must pass before any `npm publish` runs. This is the
 "validation using keys from gcp secrets" requirement — if anything in
@@ -101,7 +101,7 @@ If your GCP variables aren't set, see [`setup/gcp-secrets.md`](setup/gcp-secrets
 # Each of the 9 packages should report the new version on @latest
 for pkg in @metaharness/kernel @metaharness/sdk @metaharness/host-claude-code \
            @metaharness/host-codex @metaharness/host-pi-dev @metaharness/host-hermes \
-           @metaharness/host-openclaw @metaharness/host-rvm create-agent-harness; do
+           @metaharness/host-openclaw @metaharness/host-rvm create-agent-gemini; do
   npm view "$pkg@latest" version
 done
 ```

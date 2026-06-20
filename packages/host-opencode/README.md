@@ -1,12 +1,12 @@
 # @metaharness/host-opencode
 
 > [OpenCode](https://opencode.ai) (sst/opencode) host adapter for
-> [agent-harness-generator](https://github.com/ruvnet/agent-harness-generator).
-> The 8th host adapter, per [ADR-036](https://github.com/ruvnet/agent-harness-generator/blob/main/docs/adrs/ADR-036-host-opencode.md).
+> [agent-gemini-generator](https://github.com/ruvnet/agent-gemini-generator).
+> The 8th host adapter, per [ADR-036](https://github.com/ruvnet/agent-gemini-generator/blob/main/docs/adrs/ADR-036-host-opencode.md).
 
 ## What it does
 
-Generates the config files a harness needs to run inside **OpenCode**, the
+Generates the config files a gemini needs to run inside **OpenCode**, the
 open-source terminal AI coding agent by SST.
 
 Emits per `adapter.generateConfig(spec)`:
@@ -44,8 +44,8 @@ Emits per `adapter.generateConfig(spec)`:
 ## Default-deny composition
 
 OpenCode evaluates `mcp.permissions.deny` **before** `allow`. This adapter
-copies the harness's `.harness/mcp-policy.json` deny rules verbatim, so the
-default-deny posture from [ADR-022](https://github.com/ruvnet/agent-harness-generator/blob/main/docs/adrs/ADR-022-mcp-primitive.md)
+copies the gemini's `.gemini/mcp-policy.json` deny rules verbatim, so the
+default-deny posture from [ADR-022](https://github.com/ruvnet/agent-gemini-generator/blob/main/docs/adrs/ADR-022-mcp-primitive.md)
 wins through OpenCode's own enforcement gate — no second source of truth.
 
 ## Constraints

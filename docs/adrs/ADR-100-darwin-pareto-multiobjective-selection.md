@@ -2,14 +2,14 @@
 
 **Status**: Accepted (implemented)
 **Date**: 2026-06-18
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-072 (scalar gate ceiling), ADR-086 (efficiency tie-break), ADR-091 (phenotype), ADR-099 (audit — trace degeneracy). Realizes the horizon-tracker's **P2** (escape the scalar ceiling) and the user's "complexity-vs-cost per niche" idea.
 
 > The scorer is a scalar GATE that ceilings at 0.985 — it cannot rank the passing variants, and a single scalar forces a false choice between competing goods. Pareto dominance keeps the whole non-dominated front, so a small/cheap "mini" variant and a capable "grand" variant both survive as parents instead of collapsing to one winner.
 
 ## Context
 
-ADR-099's audit showed the trace-derived behavioural manifold is **degenerate** (nicheEntropy = 0): the current sandbox scores a variant by running the *repo's* test command, which does not depend on the variant's harness surfaces, so every variant's runtime trace is identical. Behavioural objectives therefore can't discriminate *yet* (they await an agent-executing sandbox — a larger future build). But **code size is a genuinely non-degenerate, deterministic signal**: mutations and crossover change the surface files, so `variantBytes` differs across variants today. Parsimony (Occam: the smallest harness that still clears the gate) is a real, defensible secondary objective available now.
+ADR-099's audit showed the trace-derived behavioural manifold is **degenerate** (nicheEntropy = 0): the current sandbox scores a variant by running the *repo's* test command, which does not depend on the variant's gemini surfaces, so every variant's runtime trace is identical. Behavioural objectives therefore can't discriminate *yet* (they await an agent-executing sandbox — a larger future build). But **code size is a genuinely non-degenerate, deterministic signal**: mutations and crossover change the surface files, so `variantBytes` differs across variants today. Parsimony (Occam: the smallest gemini that still clears the gate) is a real, defensible secondary objective available now.
 
 ## Decision
 

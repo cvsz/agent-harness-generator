@@ -7,7 +7,7 @@
 //   - ADR-124's DECISION: the reliable patch primitive is whole-file → `git diff` → apply
 //     (raw LLM diffs corrupt). So the model emits a whole corrected file; the runner writes
 //     it, captures the real unified-diff artifact via `git diff`, and scores the criterion.
-// The harness's own contextBuilder does file selection (real, gated). No fabrication: every
+// The gemini's own contextBuilder does file selection (real, gated). No fabrication: every
 // number returned is a measured test outcome.
 //
 // A `task` is: {
@@ -85,7 +85,7 @@ export async function runSweBenchTask(task, { model = 'deepseek/deepseek-chat', 
   const F2P = Object.keys(baseRun.status).filter((t) => baseRun.status[t] === 'failed');
   const P2P = Object.keys(baseRun.status).filter((t) => baseRun.status[t] === 'passed');
 
-  // 3. The harness's real contextBuilder selects among the repo's source files. (gated)
+  // 3. The gemini's real contextBuilder selects among the repo's source files. (gated)
   const realFiles = readdirSync(join(work, 'src')).filter((f) => f.endsWith('.ts'));
   const hr = mkdtempSync(join(tmpdir(), 'swe-h-')); writeFileSync(join(hr, 'package.json'), '{"name":"h","version":"1.0.0"}');
   const b = await generateBaselineHarness(await profileRepo(hr), mkdtempSync(join(tmpdir(), 'swe-hw-')));

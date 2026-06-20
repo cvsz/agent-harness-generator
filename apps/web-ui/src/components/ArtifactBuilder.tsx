@@ -10,7 +10,7 @@ const CATALOG: Record<Kind, CatalogItem[]> = { skill: SKILLS, agent: AGENTS, com
 
 const BLURB: Record<Kind, string> = {
   skill: 'A Claude skill — a SKILL.md folder with YAML frontmatter. Drop it into your Claude skills directory.',
-  agent: 'An agent card — frontmatter + system prompt, ready to register in a harness or paste into a sub-agent.',
+  agent: 'An agent card — frontmatter + system prompt, ready to register in a gemini or paste into a sub-agent.',
   command: 'A slash-command body — Claude Code reads these from .claude/commands/<id>.md.',
 };
 

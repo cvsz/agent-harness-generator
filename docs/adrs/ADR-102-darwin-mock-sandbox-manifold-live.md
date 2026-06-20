@@ -2,10 +2,10 @@
 
 **Status**: Accepted (implemented + measured)
 **Date**: 2026-06-18
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-101 (the keystone requirement — this is its Tier 1), ADR-091/092/094/097/099/100 (the now-activated stack). Recommended Priority-1 by the hourly horizon scan #2.
 
-> ADR-101 named the keystone: traces must depend on the harness surfaces. This ADR ships the cheapest version of it — a deterministic, LLM-free, surface-driven agent-loop simulator — and **measures the manifold going live**.
+> ADR-101 named the keystone: traces must depend on the gemini surfaces. This ADR ships the cheapest version of it — a deterministic, LLM-free, surface-driven agent-loop simulator — and **measures the manifold going live**.
 
 ## Decision
 
@@ -29,7 +29,7 @@ Mock mode makes **both** the behavioural manifold (entropy 0 → 0.69) **and** t
 
 ## Honest scope
 
-- This is **Tier 1**: a *simulated* agent loop driven by surface *parameters* extracted via regex — not the surfaces' code executing, and not a real LLM coding task (Tier 2, ADR-101 / ADR-098). It is deliberately the smallest change that makes traces surface-dependent and reproducible, so the whole stack can be *validated* before spending LLM tokens or building the full agent harness.
+- This is **Tier 1**: a *simulated* agent loop driven by surface *parameters* extracted via regex — not the surfaces' code executing, and not a real LLM coding task (Tier 2, ADR-101 / ADR-098). It is deliberately the smallest change that makes traces surface-dependent and reproducible, so the whole stack can be *validated* before spending LLM tokens or building the full agent gemini.
 - The scripted tasks are synthetic; they exercise retry/context/plan behaviour, not real code correctness. Real-task fidelity is Tier 2.
 - The default remains `'real'`, so nothing about existing runs or the reproducibility suite changes.
 

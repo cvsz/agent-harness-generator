@@ -30,6 +30,6 @@ try {
   process.exit(typeof err.status === 'number' ? err.status : 1);
 }
 
-console.log(`\nScaffolded support harness at ./${name}`);
-console.log(`Next: cd ${name} && npm install && harness doctor`);
+console.log(`\nScaffolded support gemini at ./${name}`);
+console.log(`Next: cd ${name} && npm install && gemini doctor`);
 console.log(`Then: claude -p --plugin-dir ${name} "Triage ticket: <paste ticket here>"`);

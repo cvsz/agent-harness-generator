@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 //
-// Repo → Harness importer (ADR-023). Paste a GitHub URL; get a recommended,
-// editable harness plan; emit a deterministic scaffold.
+// Repo → Gemini importer (ADR-023). Paste a GitHub URL; get a recommended,
+// editable gemini plan; emit a deterministic scaffold.
 //
 // INVARIANT: embeddings recommend, rules generate, tests prove parity. This
 // module is the *rule-based* core and is intentionally PURE and deterministic:
@@ -102,7 +102,7 @@ const SAFE: McpPolicy = SAFE_MCP_POLICY;
 
 export const ARCHETYPES: Archetype[] = [
   {
-    id: 'ai-agent-framework-harness',
+    id: 'ai-agent-framework-gemini',
     label: 'AI agent framework',
     description: 'multi agent orchestration framework swarm planner worker tools llm',
     requiredSignals: [],
@@ -115,7 +115,7 @@ export const ARCHETYPES: Archetype[] = [
     policy: { mcp: 'local', policy: SAFE },
   },
   {
-    id: 'mcp-server-harness',
+    id: 'mcp-server-gemini',
     label: 'MCP server',
     description: 'mcp server tools protocol json rpc stdio streamable http resources prompts',
     requiredSignals: ['hasMcp'],
@@ -128,7 +128,7 @@ export const ARCHETYPES: Archetype[] = [
     policy: { mcp: 'remote', policy: SAFE },
   },
   {
-    id: 'rust-crate-harness',
+    id: 'rust-crate-gemini',
     label: 'Rust crate',
     description: 'rust crate cargo wasm systems performance library',
     requiredSignals: ['lang:rust'],
@@ -141,7 +141,7 @@ export const ARCHETYPES: Archetype[] = [
     policy: { mcp: 'local', policy: SAFE },
   },
   {
-    id: 'typescript-sdk-harness',
+    id: 'typescript-sdk-gemini',
     label: 'TypeScript SDK',
     description: 'typescript javascript sdk npm package library node esm',
     requiredSignals: ['lang:typescript'],
@@ -154,7 +154,7 @@ export const ARCHETYPES: Archetype[] = [
     policy: { mcp: 'local', policy: SAFE },
   },
   {
-    id: 'data-pipeline-harness',
+    id: 'data-pipeline-gemini',
     label: 'Data / ML pipeline',
     description: 'data pipeline machine learning training model evaluation dataset python',
     requiredSignals: ['lang:python'],
@@ -167,7 +167,7 @@ export const ARCHETYPES: Archetype[] = [
     policy: { mcp: 'local', policy: SAFE },
   },
   {
-    id: 'research-harness',
+    id: 'research-gemini',
     label: 'Research / docs',
     description: 'research documentation knowledge synthesis citations literature review',
     requiredSignals: [],
@@ -180,7 +180,7 @@ export const ARCHETYPES: Archetype[] = [
     policy: { mcp: 'local', policy: SAFE },
   },
   {
-    id: 'devops-harness',
+    id: 'devops-gemini',
     label: 'DevOps / infra',
     description: 'devops infrastructure kubernetes terraform ci incident on call deploy',
     requiredSignals: [],
@@ -193,7 +193,7 @@ export const ARCHETYPES: Archetype[] = [
     policy: { mcp: 'local', policy: SAFE },
   },
   {
-    id: 'consulting-harness',
+    id: 'consulting-gemini',
     label: 'Business / consulting',
     description: 'business strategy consulting product analytics metrics roadmap operations',
     requiredSignals: [],
@@ -300,7 +300,7 @@ export function scoreArchetypes(profile: RepoProfile, semanticScores?: Record<st
       : 0;
     const ci = profile.hasCi && (a.template === 'vertical:devops' || a.commands.includes('review-diff')) ? 1 : profile.hasCi ? 0.4 : 0;
     const structure =
-      (profile.hasClaude ? 0.34 : 0) + (profile.hasMcp && a.id === 'mcp-server-harness' ? 0.5 : 0) + (profile.languages.length ? 0.33 : 0);
+      (profile.hasClaude ? 0.34 : 0) + (profile.hasMcp && a.id === 'mcp-server-gemini' ? 0.5 : 0) + (profile.languages.length ? 0.33 : 0);
     const intent = a.requiredSignals.some((s) => s.startsWith('lang:')) && a.requiredSignals.every((s) => signalPresent(profile, s)) ? 1 : 0;
     const raw = 0.45 * semantic + 0.25 * manifest + 0.15 * ci + 0.1 * Math.min(1, structure) + 0.05 * intent;
     const score = eligible ? raw : raw * 0.25; // ineligible archetypes are heavily penalised, not excluded
@@ -326,7 +326,7 @@ export function recommendPlan(profile: RepoProfile, semanticScores?: Record<stri
   }));
 
   return {
-    name: toKebabCase(`${profile.name}-harness`),
+    name: toKebabCase(`${profile.name}-gemini`),
     hosts,
     template: a.template,
     archetypeId: a.id,
@@ -355,7 +355,7 @@ export function planToConfig(plan: HarnessPlan): HarnessConfig {
   const tmpl = findTemplate(plan.template);
   return {
     name: plan.name,
-    description: tmpl?.harnessDesc ?? `Agent harness for ${plan.name}`,
+    description: tmpl?.harnessDesc ?? `Agent gemini for ${plan.name}`,
     hosts: plan.hosts,
     template: plan.template,
     memory: 'agentdb',

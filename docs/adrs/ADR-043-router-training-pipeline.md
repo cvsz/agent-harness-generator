@@ -2,7 +2,7 @@
 
 **Status**: Accepted
 **Date**: 2026-06-15
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-040 (cost-optimal routing), `@metaharness/router`, `@ruvector/tiny-dancer`
 
 ---
@@ -125,7 +125,7 @@ already uses. `@metaharness/router` now exposes a lazily-loaded adapter to it
 | `resolveRouterBackend('auto')` | `'native'` when installed, else `'js'` |
 
 tiny-dancer is an **optional peer** — never a hard dependency — so a generated
-harness that only needs the dependency-free KRR/k-NN router pulls nothing native;
+gemini that only needs the dependency-free KRR/k-NN router pulls nothing native;
 the adapter degrades to a clear error (or `available = false`) when it is absent.
 Validated by `__tests__/native.test.ts`: when the binary loads it runs the genuine
 train → persist → load → route arc (train accuracy → ~1.0 on a separable set);

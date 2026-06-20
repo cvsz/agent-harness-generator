@@ -33,7 +33,7 @@ export interface PlanStep {
   description: string;
 }
 
-/** A one-line summary of the repository this harness was generated for. */
+/** A one-line summary of the repository this gemini was generated for. */
 export const repoSummary = ${JSON.stringify(profile.summary)};
 
 /**
@@ -229,7 +229,7 @@ export function toolPolicyTemplate(): string {
 // tool policy — mutation surface "toolPolicy" (ADR-071). Pure policy over
 // SYMBOLIC command kinds. No raw shell strings are embedded.
 
-/** The symbolic kinds of command the harness may schedule. */
+/** The symbolic kinds of command the gemini may schedule. */
 export type CommandKind = 'test' | 'build' | 'lint';
 
 /** The allow-listed kinds, in canonical order. */
@@ -265,7 +265,7 @@ export function memoryPolicyTemplate(): string {
 // memory policy — mutation surface "memoryPolicy" (ADR-071). Pure policy:
 // decide whether an outcome record is worth keeping.
 
-/** A record of one outcome the harness might choose to remember. */
+/** A record of one outcome the gemini might choose to remember. */
 export interface MemoryRecord {
   /** Whether the associated task ultimately succeeded. */
   success: boolean;

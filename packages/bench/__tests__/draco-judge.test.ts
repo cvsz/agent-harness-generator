@@ -112,7 +112,7 @@ describe('DRACO runner — judged mode (M4, offline)', () => {
     expect(report.perQuestion[0].mean).toBeCloseTo(1, 5); // 4 perfect dims
   });
 
-  it('a judge sharing the harness family is rejected BEFORE any call', async () => {
+  it('a judge sharing the gemini family is rejected BEFORE any call', async () => {
     const judge: OpenRouterTransport = async () => ({ text: 'FAITHFULNESS: 1', tokens: 1 });
     await expect(
       runDraco(corpus, { transport: richTransport, transportKind: 'live', checkUrl: allOk, judgeTransport: judge, judgeModel: 'anthropic/x' }),

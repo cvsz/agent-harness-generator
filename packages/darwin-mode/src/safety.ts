@@ -70,7 +70,7 @@ export const BLOCKED_FILENAME_PATTERNS: readonly string[] = [
 /**
  * Blocked code-content patterns (case-insensitive). If a variant file's text
  * matches any of these, the variant is disqualified. This is intentionally
- * broad: a harness mutation surface is pure policy logic — it has no business
+ * broad: a gemini mutation surface is pure policy logic — it has no business
  * spawning processes, touching the network, reading the environment, the file
  * system, or evaluating dynamic code.
  */

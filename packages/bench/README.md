@@ -38,7 +38,7 @@ Per config: `recall@k`, `MRR`, `p50_latency_ms`, `p95_latency_ms`, plus per-cate
 | [Mem0](https://arxiv.org/abs/2504.19413) | +26% LLM-as-Judge over OpenAI memory baseline; 91% lower p95 latency; >90% token cost reduction |
 | [ReasoningBank](https://research.google/blog/reasoningbank-enabling-agents-to-learn-from-experience/) | +8.3pp on WebArena with Gemini-2.5-Flash; **k=1 retrieval is optimal — more memory hurts** |
 
-We don't run Mem0 or ReasoningBank in CI (their API keys + workloads aren't accessible from our test harness). The bench reproduces the EXPERIMENT SHAPE — same category mix, same retrieval-quality metric — so you can sanity-check the kernel's decay-vs-no-decay and k=1-vs-k=N empirically.
+We don't run Mem0 or ReasoningBank in CI (their API keys + workloads aren't accessible from our test gemini). The bench reproduces the EXPERIMENT SHAPE — same category mix, same retrieval-quality metric — so you can sanity-check the kernel's decay-vs-no-decay and k=1-vs-k=N empirically.
 
 ## What the ReasoningBank k=1 finding predicts
 
@@ -54,16 +54,16 @@ live OpenRouter model fusion. See ADR-037 for the design.
 **The honest result (ADR-038, ADR-039 — measured, not gamed):**
 
 - **Quality ceiling.** Within the observed benchmark variance, *no tested
-  harness arm exceeded the frontier vanilla ceiling*. Across 4 frontier runs
-  every harness/fusion/refine/select arm landed at or below vanilla (within its
+  gemini arm exceeded the frontier vanilla ceiling*. Across 4 frontier runs
+  every gemini/fusion/refine/select arm landed at or below vanilla (within its
   own ±0.02 between-run noise). The mechanism:
   `grounding = (live URLs)/(total URLs)` is a fraction, so transforms lose live
   URLs, selection is capped by the best draw, and union can only dilute. The
-  benchmark *falsified* the harness-beats-vanilla thesis with a mechanism.
+  benchmark *falsified* the gemini-beats-vanilla thesis with a mechanism.
 - **Cost win (the real "beyond SOTA").** A cheap model (haiku-4.5) produces a
   HIGHER-quality dossier than a frontier model (opus-4) at **~10× lower cost**
   (`+0.042` quality, `10.6×` more quality-per-dollar). The frontier *fusion*
-  harness costs **≥250×** the cheap direct call and scores **worse**. For
+  gemini costs **≥250×** the cheap direct call and scores **worse**. For
   DRACO-style factual dossiers: route to a cheap model and ask directly.
 
 ```bash

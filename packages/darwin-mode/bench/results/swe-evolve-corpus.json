@@ -1,9 +1,9 @@
 {
-  "experiment": "ADR-133 — evolve the harness against a real cross-package SWE fitness",
+  "experiment": "ADR-133 — evolve the gemini against a real cross-package SWE fitness",
   "model": "google/gemini-2.5-flash",
   "corpus": [
     "kernel-js__rotate",
-    "create-agent-harness__constraints",
+    "create-agent-gemini__constraints",
     "vertical-base__validate"
   ],
   "genome": "patchMode × maxAttempts × selectK",

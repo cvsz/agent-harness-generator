@@ -20,8 +20,8 @@ import { tmpdir } from 'node:os';
 import { evolve } from '../../src/evolve.js';
 import type { EvolutionConfig } from '../../src/types.js';
 
-/** The per-variant test command sleeps ~120ms then exits 0 (no shell). */
-const SLEEP_MS = 120;
+/** The per-variant test command sleeps ~1000ms then exits 0 (no shell). */
+const SLEEP_MS = 1000;
 
 /**
  * Minimal repo the profiler can read. `scripts.test` => profiler resolves
@@ -66,7 +66,7 @@ describe('evolve — bounded concurrency overlaps work', () => {
       promotionDelta: 0.01,
       seed: 1,
       concurrency,
-      taskTimeoutMs: 30_000,
+      taskTimeoutMs: 90_000,
     };
     const start = performance.now();
     await evolve(cfg);

@@ -39,16 +39,16 @@ gcloud iam workload-identity-pools providers create-oidc "github-provider" \
   --display-name="GitHub OIDC" \
   --issuer-uri="https://token.actions.githubusercontent.com" \
   --attribute-mapping="google.subject=assertion.sub,attribute.repository=assertion.repository,attribute.ref=assertion.ref" \
-  --attribute-condition="assertion.repository == 'ruvnet/agent-harness-generator'"
+  --attribute-condition="assertion.repository == 'ruvnet/agent-gemini-generator'"
 ```
 
 ### 3. Create a publish-time service account
 
 ```bash
-gcloud iam service-accounts create "agent-harness-publisher" \
-  --display-name="agent-harness-generator npm publisher"
+gcloud iam service-accounts create "agent-gemini-publisher" \
+  --display-name="agent-gemini-generator npm publisher"
 
-PUBLISHER_SA="agent-harness-publisher@${PROJECT_ID}.iam.gserviceaccount.com"
+PUBLISHER_SA="agent-gemini-publisher@${PROJECT_ID}.iam.gserviceaccount.com"
 ```
 
 ### 4. Bind the pool to the SA (only this repo's `main` ref can impersonate)
@@ -56,7 +56,7 @@ PUBLISHER_SA="agent-harness-publisher@${PROJECT_ID}.iam.gserviceaccount.com"
 ```bash
 gcloud iam service-accounts add-iam-policy-binding "$PUBLISHER_SA" \
   --role="roles/iam.workloadIdentityUser" \
-  --member="principalSet://iam.googleapis.com/projects/${PROJECT_NUMBER}/locations/global/workloadIdentityPools/github-pool/attribute.repository/ruvnet/agent-harness-generator"
+  --member="principalSet://iam.googleapis.com/projects/${PROJECT_NUMBER}/locations/global/workloadIdentityPools/github-pool/attribute.repository/ruvnet/agent-gemini-generator"
 ```
 
 ### 5. Create the NPM_TOKEN secret
@@ -83,7 +83,7 @@ In **Settings → Secrets and variables → Actions → Variables**, add:
 |---|---|
 | `GCP_PROJECT_ID` | `<your-project-id>` |
 | `GCP_WIF_PROVIDER` | `projects/${PROJECT_NUMBER}/locations/global/workloadIdentityPools/github-pool/providers/github-provider` |
-| `GCP_WIF_SERVICE_ACCOUNT` | `agent-harness-publisher@${PROJECT_ID}.iam.gserviceaccount.com` |
+| `GCP_WIF_SERVICE_ACCOUNT` | `agent-gemini-publisher@${PROJECT_ID}.iam.gserviceaccount.com` |
 
 (Note: these are **variables**, not secrets — they're not sensitive on their own. The actual secret is `NPM_TOKEN`, which lives in GCP, not GitHub.)
 
@@ -152,19 +152,19 @@ resource "google_iam_workload_identity_pool_provider" "github" {
     "attribute.repository"  = "assertion.repository"
     "attribute.ref"         = "assertion.ref"
   }
-  attribute_condition = "assertion.repository == 'ruvnet/agent-harness-generator'"
+  attribute_condition = "assertion.repository == 'ruvnet/agent-gemini-generator'"
   oidc { issuer_uri = "https://token.actions.githubusercontent.com" }
 }
 
 resource "google_service_account" "publisher" {
-  account_id   = "agent-harness-publisher"
-  display_name = "agent-harness-generator npm publisher"
+  account_id   = "agent-gemini-publisher"
+  display_name = "agent-gemini-generator npm publisher"
 }
 
 resource "google_service_account_iam_member" "publisher_wif" {
   service_account_id = google_service_account.publisher.name
   role               = "roles/iam.workloadIdentityUser"
-  member             = "principalSet://iam.googleapis.com/projects/${data.google_project.this.number}/locations/global/workloadIdentityPools/${google_iam_workload_identity_pool.github.workload_identity_pool_id}/attribute.repository/ruvnet/agent-harness-generator"
+  member             = "principalSet://iam.googleapis.com/projects/${data.google_project.this.number}/locations/global/workloadIdentityPools/${google_iam_workload_identity_pool.github.workload_identity_pool_id}/attribute.repository/ruvnet/agent-gemini-generator"
 }
 
 resource "google_secret_manager_secret" "npm_token" {

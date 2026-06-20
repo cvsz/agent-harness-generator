@@ -6,10 +6,10 @@ A ready-made customer-support multi-agent template for Claude Code. Scaffolds a 
 
 ```bash
 npx @metaharness/support@latest my-bot
-cd my-bot && npm install && harness doctor
+cd my-bot && npm install && gemini doctor
 ```
 
-`harness doctor` checks Node, the Claude CLI, MCP server reachability, and the agent files. Fix anything red before sending traffic.
+`gemini doctor` checks Node, the Claude CLI, MCP server reachability, and the agent files. Fix anything red before sending traffic.
 
 ## What you get
 
@@ -26,7 +26,7 @@ cd my-bot && npm install && harness doctor
 Validate the scaffold structure:
 
 ```bash
-harness validate
+gemini validate
 # ok agents/triager.md
 # ok agents/kb-searcher.md
 # ok agents/responder.md
@@ -55,7 +55,7 @@ Override an agent's tier without editing prompts — set `tier: opus` in the age
 A: No. The `tickets` MCP server in `mcp.json` is a stub. Replace its `command` with an MCP server that wraps your real ticketing API, or write a thin adapter — the agents only call MCP tools, not vendor SDKs.
 
 **Q: Where does the knowledge base live?**
-A: Wherever you point the `memory` MCP server. The default config uses a local AgentDB store at `./data/kb`. Index your KB once with `harness kb ingest <path>` (the scaffold ships the ingest script) and the kb-searcher agent will find it.
+A: Wherever you point the `memory` MCP server. The default config uses a local AgentDB store at `./data/kb`. Index your KB once with `gemini kb ingest <path>` (the scaffold ships the ingest script) and the kb-searcher agent will find it.
 
 **Q: Can I run this without the escalator agent?**
 A: Yes. Delete `agents/escalator.md` and remove the escalator handoff line in `CLAUDE.md`. The responder will then be the terminal node and you lose the human-handoff policy — wire one in your ticketing system instead.

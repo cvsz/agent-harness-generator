@@ -80,6 +80,6 @@ Any of these tests failing means the orchestration contract has drifted. CI runs
 - ADR-002a: Rust crate + WASM/NAPI-RS publishing pipeline (the layer below this)
 - ADR-005: Marketplace plugin design (step 3's output)
 - ADR-007: CI guards (the gates this orchestrates)
-- ADR-011: Witness + provenance (`harness sign` integrates downstream)
+- ADR-011: Witness + provenance (`gemini sign` integrates downstream)
 - `docs/RELEASE.md` — user-facing runbook documenting how to use `release.mjs`
 - `.github/workflows/publish.yml` — the server-side mirror of this flow

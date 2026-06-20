@@ -1,11 +1,11 @@
 # @metaharness/host-claude-code
 
-[Claude Code](https://code.claude.com/docs/en/mcp) host adapter for the [agent-harness-generator](https://github.com/ruvnet/agent-harness-generator) project.
+[Claude Code](https://code.claude.com/docs/en/mcp) host adapter for the [agent-gemini-generator](https://github.com/ruvnet/agent-gemini-generator) project.
 
-Generates the host-specific config a Claude Code-targeted harness needs:
+Generates the host-specific config a Claude Code-targeted gemini needs:
 
 - `.claude/settings.json` with hooks (event → matcher → handler[] three-level shape, 5 handler types)
-- `claude mcp add` command lines for the harness's MCP servers
+- `claude mcp add` command lines for the gemini's MCP servers
 - Permission allow/deny lists
 
 ## Usage

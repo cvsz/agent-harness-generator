@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 //
-// Federation: multi-instance harness coordination.
+// Federation: multi-instance gemini coordination.
 //
-// Per ADR-014 (Self-evolution + federation), a harness can talk to other
+// Per ADR-014 (Self-evolution + federation), a gemini can talk to other
 // instances of itself (or to other harnesses entirely) via a federated
 // transport. The kernel owns:
 //   - The PEER REGISTRY (who can we talk to?)
@@ -25,7 +25,7 @@ use std::collections::BTreeMap;
 pub struct Peer {
     /// Globally unique peer id (e.g. an Ed25519 public key hex).
     pub id: String,
-    /// Human-readable name (matches the harness's package name).
+    /// Human-readable name (matches the gemini's package name).
     pub name: String,
     /// Wire endpoint the host transport can dial (URL, dns:port, etc.).
     pub endpoint: String,

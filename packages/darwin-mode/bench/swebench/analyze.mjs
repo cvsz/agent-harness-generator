@@ -20,7 +20,7 @@ const byRepo = {};
 for (const r of solve.instances) { const repo = r.repo; (byRepo[repo] ||= { n: 0, patched: 0, resolved: 0 }); byRepo[repo].n++; if (r.blocksApplied) byRepo[repo].patched++; if ((rep.resolved_ids || []).includes(r.instance_id)) byRepo[repo].resolved++; }
 const out = {
   experiment: 'ADR-142 — SWE-bench Lite pilot (stratified 25, deepseek/searchreplace, single-shot)',
-  dataset: 'princeton-nlp/SWE-bench_Lite (test)', model: solve.model, harness: 'official swebench 4.1.0 (Docker)',
+  dataset: 'princeton-nlp/SWE-bench_Lite (test)', model: solve.model, gemini: 'official swebench 4.1.0 (Docker)',
   n, resolved: k, resolveRate: +(p * 100).toFixed(1), wilson95: [+(lo * 100).toFixed(1), +(hi * 100).toFixed(1)],
   patchApplied: solve.instances.filter((r) => r.blocksApplied).length, emptyPatch: rep.empty_patch_instances, errors: rep.error_instances,
   solveCost_usd: solve.totalCost_usd,

@@ -26,5 +26,5 @@ try {
 console.log('');
 console.log(`Next steps:`);
 console.log(`  cd ${name}`);
-console.log(`  git add .github && git commit -m "add harness workflow" && git push`);
+console.log(`  git add .github && git commit -m "add gemini workflow" && git push`);
 console.log(`  # Add ANTHROPIC_API_KEY as a repo secret, then run from the Actions tab.`);

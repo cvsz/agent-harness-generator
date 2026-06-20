@@ -2,14 +2,14 @@
 
 **Status**: Proposed
 **Date**: 2026-06-17
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-051 (examples program), ADR-022 (MCP default-deny), ADR-026 (tiered routing), ADR-050 (verification-gated output)
 
 ---
 
 ## Context
 
-Stripe is the dominant payments infrastructure for SaaS products, marketplaces, and subscription businesses. An agent harness that cannot safely drive Stripe covers none of the workflows most frequently asked about: creating or cancelling a subscription, issuing a refund, responding to a webhook event, or querying billing status. These are exactly the operations developers want to automate with an AI agent — but they are also the operations where a mistake means real money moves or a real customer is affected.
+Stripe is the dominant payments infrastructure for SaaS products, marketplaces, and subscription businesses. An agent gemini that cannot safely drive Stripe covers none of the workflows most frequently asked about: creating or cancelling a subscription, issuing a refund, responding to a webhook event, or querying billing status. These are exactly the operations developers want to automate with an AI agent — but they are also the operations where a mistake means real money moves or a real customer is affected.
 
 The Stripe Node.js SDK (`stripe`, currently v22.x on npm) is the canonical server-side library for the Stripe API. It ships as an ES-module-first package, supports TypeScript out of the box, and provides built-in idempotency-key wiring, automatic network retries, and raw-body webhook signature verification. Stripe's native test mode — enabled simply by using an `sk_test_` prefixed secret key — makes it possible to exercise every billing and payment API call without ever touching a real card network or real funds.
 
@@ -65,13 +65,13 @@ The routing decision is made by the planner based on a complexity score: operati
 
 ### MCP policy
 
-`.harness/mcp-policy.json` — default-deny per ADR-022. Granted tools (minimum necessary):
+`.gemini/mcp-policy.json` — default-deny per ADR-022. Granted tools (minimum necessary):
 
 ```json
 {
   "version": "1",
   "default": "deny",
-  "audit_log": ".harness/mcp-audit.jsonl",
+  "audit_log": ".gemini/mcp-audit.jsonl",
   "grants": [
     {
       "tool": "stripe_customers_create",
@@ -113,7 +113,7 @@ The routing decision is made by the planner based on a complexity score: operati
 }
 ```
 
-All tools not listed above are denied. Every grant is recorded in `.harness/mcp-audit.jsonl` with timestamp, tool name, agent identity, and call result.
+All tools not listed above are denied. Every grant is recorded in `.gemini/mcp-audit.jsonl` with timestamp, tool name, agent identity, and call result.
 
 ### Auth model
 
@@ -127,7 +127,7 @@ Test-mode keys begin with `sk_test_` and `pk_test_`. The SDK automatically opera
 
 ### Safety gates
 
-1. **Test mode by default**: the scaffold generates a harness that validates `STRIPE_SECRET_KEY` starts with `sk_test_` at startup and aborts with a clear error if a live key (`sk_live_`) is detected and `--live` was not passed.
+1. **Test mode by default**: the scaffold generates a gemini that validates `STRIPE_SECRET_KEY` starts with `sk_test_` at startup and aborts with a clear error if a live key (`sk_live_`) is detected and `--live` was not passed.
 2. **Mutation opt-in**: the `/stripe-billing` command defaults to a dry-run simulation mode that describes the intended API calls without executing them. Passing `--execute` triggers the executor agent. This applies to all three mutating operations: subscription creation, subscription cancellation, and refund issuance.
 3. **Idempotency keys**: all POST calls in the executor are wrapped with a V4 UUID idempotency key generated per-intent, preventing duplicate charges or refunds on retry.
 

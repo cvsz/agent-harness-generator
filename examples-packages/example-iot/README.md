@@ -3,8 +3,8 @@
 **IoT and robotics telemetry agent with guarded actuation — scaffold in one command.**
 
 > **Illustrative output notice:** The agents, prompts, and tool calls generated
-> by this scaffold are examples of what a metaharness IoT harness *could* do.
-> They are not a certified safety system. Do not use this harness to control
+> by this scaffold are examples of what a metaharness IoT gemini *could* do.
+> They are not a certified safety system. Do not use this gemini to control
 > safety-critical physical systems without independent hardware interlocks and
 > qualified engineering review.
 
@@ -12,18 +12,18 @@
 [![npm downloads](https://img.shields.io/npm/dm/@metaharness/example-iot.svg)](https://www.npmjs.com/package/@metaharness/example-iot)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Node >=20](https://img.shields.io/badge/node-%3E%3D20-brightgreen.svg)](https://nodejs.org/)
-[![built with metaharness](https://img.shields.io/badge/built%20with-metaharness-blueviolet)](https://github.com/ruvnet/agent-harness-generator)
+[![built with metaharness](https://img.shields.io/badge/built%20with-metaharness-blueviolet)](https://github.com/ruvnet/agent-gemini-generator)
 
 ---
 
 ## Intro
 
-`@metaharness/example-iot` scaffolds an AI agent harness pre-wired to:
+`@metaharness/example-iot` scaffolds an AI agent gemini pre-wired to:
 
 - **`mqtt` v5** (ESM, TypeScript-native) for MQTT broker connectivity — subscribe to device telemetry and, when you explicitly opt in, publish actuation commands.
 - **`roslib` v1.4** for ROS 2 integration via `rosbridge_server` — subscribe to and publish ROS topics from a Node.js agent without requiring a native ROS installation on the agent host.
 
-**What it IS:** a starting point that shows how to connect an agent harness to real IoT infrastructure, reason over a live telemetry stream, and send commands with a non-bypassable safety gate.
+**What it IS:** a starting point that shows how to connect an agent gemini to real IoT infrastructure, reason over a live telemetry stream, and send commands with a non-bypassable safety gate.
 
 **What it is NOT:** a certified safety system, a production SCADA replacement, a hardware fault-tolerant controller, or a substitute for physical emergency stops. Do not connect this to any system where an unexpected command could cause injury or damage.
 
@@ -34,7 +34,7 @@
 | Capability | How it is demonstrated |
 |---|---|
 | **Tiered model routing** | Tier 1 (Haiku/cheap) for JSON extraction and schema checks; Tier 2 (Sonnet/frontier) only for anomaly reasoning and action proposals |
-| **MCP default-deny** | `.harness/mcp-policy.json` grants exactly six tools; publish and ROS service calls are flagged `dangerous` and require both `ALLOW_ACTUATION=true` and operator approval |
+| **MCP default-deny** | `.gemini/mcp-policy.json` grants exactly six tools; publish and ROS service calls are flagged `dangerous` and require both `ALLOW_ACTUATION=true` and operator approval |
 | **`/iot-telemetry` slash command** | Subscribe to a topic pattern for 30 s, aggregate the stream, return a structured fleet health report — no actuation triggered |
 | **Three specialised agents** | `telemetry-monitor` (subscribe/buffer), `fleet-planner` (reason/propose), `actuation-executor` (bounds-check/publish/verify) |
 | **Verification gate** | After every actuation, reads back device status and compares to expected state; reports `UNVERIFIED` if no acknowledgement within 5 s |
@@ -53,7 +53,7 @@ npm install
 npm run doctor
 ```
 
-This scaffolds the harness into `my-bot/`, installs dependencies, and runs the health check. With default settings (no credentials, public broker, read-only mode) the doctor check should pass immediately.
+This scaffolds the gemini into `my-bot/`, installs dependencies, and runs the health check. With default settings (no credentials, public broker, read-only mode) the doctor check should pass immediately.
 
 To scaffold for a specific host:
 
@@ -147,7 +147,7 @@ The temperature sensor on devices/lab-a/sensor-03 shows 78°C — send a
 cooling command to the HVAC controller at devices/lab-a/hvac-01/commands
 and confirm it acknowledged.
 ```
-The harness will: validate the command schema → run safety bounds check → publish at QoS 1 → wait for acknowledgement topic → report DONE or UNVERIFIED.
+The gemini will: validate the command schema → run safety bounds check → publish at QoS 1 → wait for acknowledgement topic → report DONE or UNVERIFIED.
 
 **ROS 2 robot telemetry:**
 ```
@@ -160,7 +160,7 @@ summarise the robot's current state.
 ## Safety
 
 **Actuation is off by default.** The `iot__mqtt_publish` and `iot__ros_call_service`
-MCP tools are flagged `dangerous` in `.harness/mcp-policy.json` and are unreachable
+MCP tools are flagged `dangerous` in `.gemini/mcp-policy.json` and are unreachable
 unless:
 1. `ALLOW_ACTUATION=true` is set in the process environment, AND
 2. The host's approval gate confirms the action (in interactive hosts like Claude Code).
@@ -198,7 +198,7 @@ telemetry-monitor  →  fleet-planner  →  actuation-executor
 
 - **`telemetry-monitor`**: subscribes to MQTT/ROS topics via `iot__mqtt_subscribe`
   or `iot__ros_subscribe`; parses JSON payloads; emits structured `TelemetryEvent`
-  records to the harness memory namespace. Runs at Tier 1 — extraction only, no
+  records to the gemini memory namespace. Runs at Tier 1 — extraction only, no
   reasoning.
 - **`fleet-planner`**: reads buffered `TelemetryEvent` records; applies Tier 2
   frontier reasoning to detect anomalies, trends, and threshold breaches; emits an
@@ -221,7 +221,7 @@ sending a command.
 
 ### MCP policy — granted tools
 
-The generated `.harness/mcp-policy.json` grants exactly:
+The generated `.gemini/mcp-policy.json` grants exactly:
 
 | Tool | Purpose | Dangerous? |
 |---|---|---|
@@ -249,4 +249,4 @@ The audit log records every tool call for post-incident review.
 - **Mosquitto test broker**: https://test.mosquitto.org
 - **ADR-066** (this design): `docs/adrs/ADR-066-example-iot.md` in the generator repo
 - **ADR-051** (examples program): `docs/adrs/ADR-051-third-party-sdk-showcase-examples.md`
-- **metaharness repo**: https://github.com/ruvnet/agent-harness-generator
+- **metaharness repo**: https://github.com/ruvnet/agent-gemini-generator

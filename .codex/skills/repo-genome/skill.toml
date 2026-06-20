@@ -1,26 +1,26 @@
 # Codex skill: 7-section readiness scorecard for a local repo.
 #
-# Wraps the iter-110 `harness genome <repo>` CLI command. The "strongest
+# Wraps the iter-110 `gemini genome <repo>` CLI command. The "strongest
 # next commit" per the user's roadmap. Answers the question "is this
-# repo READY to have an agent harness scaffolded for it, and what's the
+# repo READY to have an agent gemini scaffolded for it, and what's the
 # risk?" on top of the analyze-repo deterministic profile.
 
 [skill]
 name = "repo-genome"
 version = "0.1.0"
-description = "7-section readiness scorecard for a LOCAL repo. Reports repo type + agent topology + MCP risk + test confidence + release readiness + recommended harness plan + scorecard. Exit 0 ready, 1 needs-work, 2 blocked. --json for the 6-field scorecard, --bundle for the ADR-031 schema-1 envelope."
+description = "7-section readiness scorecard for a LOCAL repo. Reports repo type + agent topology + MCP risk + test confidence + release readiness + recommended gemini plan + scorecard. Exit 0 ready, 1 needs-work, 2 blocked. --json for the 6-field scorecard, --bundle for the ADR-031 schema-1 envelope."
 author = "rUv <ruv@ruv.net>"
-homepage = "https://github.com/ruvnet/agent-harness-generator"
+homepage = "https://github.com/ruvnet/agent-gemini-generator"
 license = "MIT"
 
 [dispatch]
 type = "mcp_tool"
-server = "agent-harness-generator"
+server = "agent-gemini-generator"
 tool = "repo_genome"
 
 [command]
 name = "repo-genome"
-synopsis = "Is this repo READY for an agent harness, and what's the risk?"
+synopsis = "Is this repo READY for an agent gemini, and what's the risk?"
 
 [[args]]
 name = "path"

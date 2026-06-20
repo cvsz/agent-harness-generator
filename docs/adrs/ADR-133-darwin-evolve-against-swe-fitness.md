@@ -1,15 +1,15 @@
-# ADR-133: Darwin Mode — evolving the harness against a real cross-package SWE fitness (capstone)
+# ADR-133: Darwin Mode — evolving the gemini against a real cross-package SWE fitness (capstone)
 
 **Status**: Accepted (measured) — the "evolve it, optimize" capstone; unites all four pillars
 **Date**: 2026-06-18
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-130 (fitness function), ADR-132 (multi-package corpus), ADR-127 (search/replace), ADR-126 (repair loop)
 
-> The whole session built toward this: an actual evolutionary loop optimizing the harness against a **real SWE objective on real external code**. It unites the four pillars — evolutionary **engine** + SWE **runner** + multi-package **corpus** + **fitness function**.
+> The whole session built toward this: an actual evolutionary loop optimizing the gemini against a **real SWE objective on real external code**. It unites the four pillars — evolutionary **engine** + SWE **runner** + multi-package **corpus** + **fitness function**.
 
 ## Experiment
 
-A harness **genome** `{patchMode, maxAttempts, selectK}` is scored by the resolved-criterion over **3 external packages** (kernel-js, create-agent-harness, vertical-base — each a temp copy, own vitest suite). A `(1+λ)` evolutionary loop — **elitism + single-gene mutation**, genome-cached — climbs fitness (resolve-rate primary, cost tie-break) over generations from a diverse, deliberately-suboptimal gen-0 population. (`bench/experiments/swe-evolve-corpus.mjs`.)
+A gemini **genome** `{patchMode, maxAttempts, selectK}` is scored by the resolved-criterion over **3 external packages** (kernel-js, create-agent-gemini, vertical-base — each a temp copy, own vitest suite). A `(1+λ)` evolutionary loop — **elitism + single-gene mutation**, genome-cached — climbs fitness (resolve-rate primary, cost tie-break) over generations from a diverse, deliberately-suboptimal gen-0 population. (`bench/experiments/swe-evolve-corpus.mjs`.)
 
 ## Result (real, 2026-06-18)
 
@@ -29,7 +29,7 @@ The evolutionary loop ran end-to-end and **improved the elite** (gen0 → gen1: 
 
 ## Significance
 
-This closes the loop the series set out to build: the harness is **optimized by an evolutionary search against a real SWE objective**, end-to-end, autonomously, on real external code. `score(genome) = resolveRate(corpus)` (ADR-130) is now exercised by an actual mutate→evaluate→select loop over a real corpus (ADR-132) — the literal "evolve it, optimize."
+This closes the loop the series set out to build: the gemini is **optimized by an evolutionary search against a real SWE objective**, end-to-end, autonomously, on real external code. `score(genome) = resolveRate(corpus)` (ADR-130) is now exercised by an actual mutate→evaluate→select loop over a real corpus (ADR-132) — the literal "evolve it, optimize."
 
 ## Honest scope
 

@@ -2,7 +2,7 @@
 
 **Status**: Accepted (measured)
 **Date**: 2026-06-18
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-071 (`CodeGenerator` contract), ADR-076 (parent-vs-child benchmark), ADR-077 (DGM — cites Polyglot 14.2%→30.7%), ADR-084 (failure-driven mutation), ADR-037–040 (DRACO measured-win discipline)
 
 > The DRACO frontier (research-writing) suggested cheap models rival frontier ones, but the Darwin mutator emits **code**, not prose. This ADR records an **execution-scored** code benchmark across six languages to answer the mutator-routing question directly — and the answer is sharper than "cheap is fine."
@@ -13,7 +13,7 @@ ADR-084 wired failure-driven mutation; the natural next question is *which model
 
 ## Decision
 
-A self-contained harness (`packages/darwin-mode/bench/polyglot/`):
+A self-contained gemini (`packages/darwin-mode/bench/polyglot/`):
 
 - **Task**: merge overlapping intervals, with touching intervals merging. Chosen for a clean edge-case spread (empty, nested, adjacent, unsorted, negatives, disjoint).
 - **I/O contract**: plain line format (`N`, then `N` `"start end"` lines) — *no JSON library needed in any language*, so C and Rust are judged on the same footing as Python.
@@ -40,7 +40,7 @@ A self-contained harness (`packages/darwin-mode/bench/polyglot/`):
 | google/gemini-2.5-pro | 🇺🇸 USA | 7 | 50 | — | **0**·100·**0**·100·100·**0** |
 | qwen/qwen-2.5-coder-32b | 🇨🇳 China | 0.3 | — | — | excluded* |
 
-\* Qwen-2.5-Coder-32B: the default OpenRouter provider returned **empty output** for the benchmark prompt (a trivial prompt succeeds, and the same harness scores every other model) — recorded as a provider/endpoint issue, **not** a capability verdict.
+\* Qwen-2.5-Coder-32B: the default OpenRouter provider returned **empty output** for the benchmark prompt (a trivial prompt succeeds, and the same gemini scores every other model) — recorded as a provider/endpoint issue, **not** a capability verdict.
 
 ### Findings
 
@@ -48,10 +48,10 @@ A self-contained harness (`packages/darwin-mode/bench/polyglot/`):
 2. **Reliability is NOT monotonic with price.** `haiku-4.5` ($3) is perfect on Python/JS/TS but **fails to compile** Rust/C++/C; mid-tier `gemini-2.5-pro` ($7) is the least reliable model in the field. Ironically the *code-specialized* `codestral` fails Rust. Tier/price is a poor proxy for per-language code correctness.
 3. **Reasoning models are expensive here.** `deepseek-r1` passed almost everything but burned 5k–7.6k tokens and up to **260 s** on Rust/C++ — for a task the $0.4 V3 nails in ~500 tokens / ~10 s. Reasoning is the wrong tool for small, well-specified codegen.
 4. **The operational rule is per-language routing, not "use the cheapest."**
-5. **For the Darwin mutator (TypeScript):** every model except `gemini-2.5-pro` scores 100 on TS. The default `OpenRouterMutator` model is `google/gemini-2.5-flash` (fastest perfect-on-TS, $1); **`deepseek/deepseek-chat` is the top quality-per-dollar alternative** (100 on TS at $0.4, more reliable across languages, ~9 s vs ~2 s). Do **not** route to `haiku-4.5` if the harness ever emits a compiled language.
+5. **For the Darwin mutator (TypeScript):** every model except `gemini-2.5-pro` scores 100 on TS. The default `OpenRouterMutator` model is `google/gemini-2.5-flash` (fastest perfect-on-TS, $1); **`deepseek/deepseek-chat` is the top quality-per-dollar alternative** (100 on TS at $0.4, more reliable across languages, ~9 s vs ~2 s). Do **not** route to `haiku-4.5` if the gemini ever emits a compiled language.
 
 ## Consequences
 
 - The mutator's default model becomes a measured choice, not a guess. (Code change tracked separately; 0.1.0 is already published, so it ships on the next version bump.)
-- The harness is reusable: `node run-cell.mjs <model> <lang>` is the unit; the swarm script fans out the matrix. New languages slot in by adding a compile/run entry.
+- The gemini is reusable: `node run-cell.mjs <model> <lang>` is the unit; the swarm script fans out the matrix. New languages slot in by adding a compile/run entry.
 - Honesty boundary: results reflect *one* task. A single algorithmic problem is not a full coding-competence claim — it is a routing signal calibrated to the mutator's actual job (small, self-contained, signature-stable regenerations), which is exactly that shape. Broader suites (SWE-bench-style multi-file edits) remain future work under ADR-076's benchmark layer.

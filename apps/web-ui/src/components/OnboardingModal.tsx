@@ -4,7 +4,7 @@ import { X, Sparkles, GitBranch, FileText, ShieldCheck, ArrowRight, Boxes, Rocke
 const STORAGE_KEY = 'ahg-onboarding-dismissed-v1';
 
 /** Starting points the modal can launch into. App.tsx maps these to tabs. */
-export type StartingPoint = 'repo' | 'harness' | 'artifact' | 'verify';
+export type StartingPoint = 'repo' | 'gemini' | 'artifact' | 'verify';
 
 interface OnboardingModalProps {
   /** Programmatic open (e.g. from a Help button). When undefined, modal
@@ -22,7 +22,7 @@ const STEPS = [
     icon: Boxes,
     title: 'Welcome to MetaHarness Studio',
     blurb:
-      'Scaffold a focused, branded AI agent harness in your browser. 100% client-side — nothing leaves this page. Output is byte-compatible with the `npx create-agent-harness` CLI.',
+      'Scaffold a focused, branded AI agent gemini in your browser. 100% client-side — nothing leaves this page. Output is byte-compatible with the `npx create-agent-gemini` CLI.',
     bullets: [
       '4 tabs across the top match 4 starting points',
       'Pick whichever matches what you have today',
@@ -31,8 +31,8 @@ const STEPS = [
   },
   {
     icon: GitBranch,
-    title: 'Tab 1 — Repo → Harness',
-    blurb: 'You already have a GitHub repo and want a harness shaped to it.',
+    title: 'Tab 1 — Repo → Gemini',
+    blurb: 'You already have a GitHub repo and want a gemini shaped to it.',
     bullets: [
       'Paste a public GitHub URL',
       'Deterministic file inventory → archetype scoring → editable plan',
@@ -42,7 +42,7 @@ const STEPS = [
   },
   {
     icon: Sparkles,
-    title: 'Tab 2 — Create harness',
+    title: 'Tab 2 — Create gemini',
     blurb:
       'Blank slate. Pick a name, a vertical, the hosts you target, the agents and skills you want, the MCP mode, and your security primitives.',
     bullets: [
@@ -56,7 +56,7 @@ const STEPS = [
     icon: FileText,
     title: 'Tab 3 — Skill / Agent / Command',
     blurb:
-      'You don\'t want a whole harness — just a single SKILL.md folder you can drop into Claude desktop or claude.ai.',
+      'You don\'t want a whole gemini — just a single SKILL.md folder you can drop into Claude desktop or claude.ai.',
     bullets: [
       'Pick or author a single artifact',
       'Generated as a Claude-ready `SKILL.md` folder with YAML frontmatter',
@@ -87,11 +87,11 @@ const START_CHOICES: StartChoice[] = [
   {
     point: 'repo',
     label: 'Paste a GitHub URL',
-    blurb: 'I have a repo. Generate a harness shaped to it.',
+    blurb: 'I have a repo. Generate a gemini shaped to it.',
     icon: GitBranch,
   },
   {
-    point: 'harness',
+    point: 'gemini',
     label: 'Start from blank',
     blurb: 'Pick a vertical template, name it, download.',
     icon: Sparkles,
@@ -105,7 +105,7 @@ const START_CHOICES: StartChoice[] = [
   {
     point: 'verify',
     label: 'Verify a .zip',
-    blurb: 'Drag a downloaded harness in to inspect it safely.',
+    blurb: 'Drag a downloaded gemini in to inspect it safely.',
     icon: ShieldCheck,
   },
 ];

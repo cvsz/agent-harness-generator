@@ -19,8 +19,8 @@
 import { mkdtemp, rm, readdir, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { scaffold, TEMPLATES } from '../../packages/create-agent-harness/dist/index.js';
-import { validate } from '../../packages/create-agent-harness/dist/validate.js';
+import { scaffold, TEMPLATES } from '../../packages/create-agent-gemini/dist/index.js';
+import { validate } from '../../packages/create-agent-gemini/dist/validate.js';
 
 function parseFlag(name, fallback) {
   const arg = process.argv.find(a => a.startsWith(`--${name}=`));
@@ -84,7 +84,7 @@ async function main() {
   // the drift instead of pinning a duplicate list here.
   const templates = TEMPLATES.filter(t => t !== 'minimal');
 
-  process.stderr.write(`agent-harness-generator — vertical tour\n`);
+  process.stderr.write(`agent-gemini-generator — vertical tour\n`);
   process.stderr.write(`scaffolding ${templates.length} verticals on host ${host}\n\n`);
 
   const reports = [];

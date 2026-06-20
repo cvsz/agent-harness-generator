@@ -4,7 +4,7 @@ import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { publishCmd } from '../packages/create-agent-harness/src/publish-cmd.js';
+import { publishCmd } from '../packages/create-agent-gemini/src/publish-cmd.js';
 
 const MANIFEST = {
   template: 'minimal',
@@ -17,13 +17,13 @@ const MANIFEST = {
 async function makeHarness(opts: { withManifest?: boolean } = {}): Promise<string> {
   const dir = await mkdtemp(join(tmpdir(), 'ahg-pub-'));
   if (opts.withManifest !== false) {
-    await mkdir(join(dir, '.harness'), { recursive: true });
-    await writeFile(join(dir, '.harness', 'manifest.json'), JSON.stringify(MANIFEST));
+    await mkdir(join(dir, '.gemini'), { recursive: true });
+    await writeFile(join(dir, '.gemini', 'manifest.json'), JSON.stringify(MANIFEST));
   }
   return dir;
 }
 
-describe('harness publish (dry-run path)', () => {
+describe('gemini publish (dry-run path)', () => {
   let savedJwt: string | undefined;
   beforeEach(() => { savedJwt = process.env.PINATA_JWT; delete process.env.PINATA_JWT; });
   afterEach(() => { if (savedJwt !== undefined) process.env.PINATA_JWT = savedJwt; });
@@ -70,7 +70,7 @@ describe('harness publish (dry-run path)', () => {
       expect(r.code).toBe(1);
       const txt = r.lines.join('\n');
       expect(txt).toMatch(/PINATA_JWT env var not set/);
-      expect(txt).toMatch(/harness secrets fetch PINATA_JWT/);
+      expect(txt).toMatch(/gemini secrets fetch PINATA_JWT/);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }

@@ -2,16 +2,16 @@
 
 **Status**: Proposed
 **Date**: 2026-06-17
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-051 (examples program), ADR-022 (MCP default-deny), ADR-026 (tiered routing), ADR-050 (verification-gated output)
 
 ---
 
 ## Context
 
-Electronic Health Records (EHR) are among the most consequential data sources an AI agent could interact with. FHIR (Fast Healthcare Interoperability Resources) R4 has become the US federal mandate (21st Century Cures Act) and the de-facto international interchange standard for patient data, lab results, medical device telemetry, medications, and clinical observations. For an agent harness to be useful in health-tech contexts — clinical analytics platforms, IoT medical devices, patient-facing apps, population-health pipelines — it must be able to read, interpret, and act on FHIR resources in a safe, auditable, and regulation-aware way.
+Electronic Health Records (EHR) are among the most consequential data sources an AI agent could interact with. FHIR (Fast Healthcare Interoperability Resources) R4 has become the US federal mandate (21st Century Cures Act) and the de-facto international interchange standard for patient data, lab results, medical device telemetry, medications, and clinical observations. For an agent gemini to be useful in health-tech contexts — clinical analytics platforms, IoT medical devices, patient-facing apps, population-health pipelines — it must be able to read, interpret, and act on FHIR resources in a safe, auditable, and regulation-aware way.
 
-The agent-harness-generator user base includes health-tech startups building SMART on FHIR apps, hospital IT teams integrating wearables and implantable telemetry, and researchers who need to fan out queries across Patient/Observation/Device cohorts. Today a user generating a harness for these workflows starts from scratch. This example eliminates that first weekend of wiring.
+The agent-gemini-generator user base includes health-tech startups building SMART on FHIR apps, hospital IT teams integrating wearables and implantable telemetry, and researchers who need to fan out queries across Patient/Observation/Device cohorts. Today a user generating a gemini for these workflows starts from scratch. This example eliminates that first weekend of wiring.
 
 `fhir-kit-client` (npm: `fhir-kit-client`, maintained by Vermonster) is the most widely referenced Node.js FHIR R4 client. It is framework-agnostic, ESM-native as of v2.0.2 (May 2026), requires Node 18+, ships TypeScript types, supports both open and authenticated (Bearer token / SMART Backend Services) endpoints, and covers every FHIR REST operation the example needs: `read`, `search`, `operation`, `nextPage`, and `smartAuthMetadata`. It is the natural choice for a showcase targeting health/medical device data.
 
@@ -56,7 +56,7 @@ Receives a natural-language clinical query (e.g. "summarise all Observations for
 Executes the search plan against the FHIR endpoint using `fhir-kit-client`. Handles pagination via `client.nextPage({ bundle })`. For each patient, fans out in parallel to fetch linked Observation and Device resources. Passes raw bundles to the frontier model for clinical-context summarisation. Uses Tier 2 for raw resource retrieval and pagination; escalates to Tier 3 (Sonnet/Opus) for synthesising cross-resource clinical narratives.
 
 **3. `fhir-verifier` (Tier 2 — cheap model)**
-Re-reads each cited resource by ID via `client.read({ resourceType, id })` and confirms the response matches what the executor reported (resourceType, id, status, key codes). Flags any discrepancy as an unresolved inconsistency. The harness does not present output as done until this gate passes. Implements the ADR-050 verification-gated output pattern.
+Re-reads each cited resource by ID via `client.read({ resourceType, id })` and confirms the response matches what the executor reported (resourceType, id, status, key codes). Flags any discrepancy as an unresolved inconsistency. The gemini does not present output as done until this gate passes. Implements the ADR-050 verification-gated output pattern.
 
 **Slash command**: `/fhir-query`
 Drives the full planner → executor → verifier pipeline from a single prompt. Example:
@@ -75,7 +75,7 @@ Drives the full planner → executor → verifier pipeline from a single prompt.
 
 ### MCP Policy
 
-`.harness/mcp-policy.json` ships with default-deny and grants exactly the tools this platform needs:
+`.gemini/mcp-policy.json` ships with default-deny and grants exactly the tools this platform needs:
 
 ```json
 {
@@ -108,7 +108,7 @@ Drives the full planner → executor → verifier pipeline from a single prompt.
 
 Write and mutate tools (`fhir.create`, `fhir.update`, `fhir.patch`, `fhir.delete`, `fhir.batch`, `fhir.transaction`) are explicitly denied unless the opt-in flag `FHIR_ALLOW_WRITE=true` is set AND the user passes `--allow-write` at scaffold time. Even then, `requireApprovalForDangerous: true` surfaces an approval prompt for each mutation.
 
-Network is granted (`allowNetwork: true`) because all FHIR operations are HTTP calls. Shell and file-write remain denied. All tool calls are appended to `.harness/mcp-audit.jsonl`.
+Network is granted (`allowNetwork: true`) because all FHIR operations are HTTP calls. Shell and file-write remain denied. All tool calls are appended to `.gemini/mcp-audit.jsonl`.
 
 ### Auth Model
 
@@ -116,7 +116,7 @@ Network is granted (`allowNetwork: true`) because all FHIR operations are HTTP c
 Point `FHIR_BASE_URL` at `https://hapi.fhir.org/baseR4` or `https://r4.smarthealthit.org`. No token, no registration. Suitable for initial exploration and CI smoke tests.
 
 **Mode 2 — SMART Backend Services (production sandboxes: Epic, Cerner)**
-Set `FHIR_BASE_URL`, `FHIR_CLIENT_ID`, `FHIR_PRIVATE_KEY_PEM` (PEM-encoded RS384 or ES384 private key), `FHIR_TOKEN_URL` (discovered via `client.smartAuthMetadata()` if omitted), and `FHIR_SCOPE` (default: `system/Patient.rs system/Observation.rs system/Device.rs`). The harness exchanges a signed JWT assertion (`client_credentials` grant, `urn:ietf:params:oauth:client-assertion-type:jwt-bearer`) for an access token, sets `client.bearerToken = token`, and re-acquires before expiry. No secret ever appears in scaffolded files.
+Set `FHIR_BASE_URL`, `FHIR_CLIENT_ID`, `FHIR_PRIVATE_KEY_PEM` (PEM-encoded RS384 or ES384 private key), `FHIR_TOKEN_URL` (discovered via `client.smartAuthMetadata()` if omitted), and `FHIR_SCOPE` (default: `system/Patient.rs system/Observation.rs system/Device.rs`). The gemini exchanges a signed JWT assertion (`client_credentials` grant, `urn:ietf:params:oauth:client-assertion-type:jwt-bearer`) for an access token, sets `client.bearerToken = token`, and re-acquires before expiry. No secret ever appears in scaffolded files.
 
 Env vars:
 

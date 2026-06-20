@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: MIT
 //
-// DRACO M6 — the OPTIMIZED research harness + the single-model baseline to beat.
+// DRACO M6 — the OPTIMIZED research gemini + the single-model baseline to beat.
 //
-// "Push beyond SOTA" means: a research harness TUNED for the DRACO rubric that
+// "Push beyond SOTA" means: a research gemini TUNED for the DRACO rubric that
 // measurably beats a strong single model run end-to-end on the SAME corpus.
 // The win is not a bigger model — it's the FUSION ARCHITECTURE:
 //
@@ -48,7 +48,7 @@ export const DRACO_SINGLE_MODEL = 'anthropic/claude-opus-4';
 
 /**
  * CHEAP preset — confirm the pipeline works end-to-end (and the
- * vanilla<harness<fusion ordering reproduces) on inexpensive models BEFORE
+ * vanilla<gemini<fusion ordering reproduces) on inexpensive models BEFORE
  * spending on the frontier. Still a real fusion: the verifier (openai) +
  * judge (google) are different families than the synthesizer (anthropic).
  */
@@ -71,9 +71,9 @@ export const SINGLE_MODEL_PROMPT =
   'supports its claim before finalising.';
 
 /**
- * ARM 1 — VANILLA: ask one model the raw question in a single call, no harness
+ * ARM 1 — VANILLA: ask one model the raw question in a single call, no gemini
  * structure at all. This is the floor — what you get from a chat box. No
- * decompose, no source-grading, no verify. The thesis: a HARNESS beats this.
+ * decompose, no source-grading, no verify. The thesis: a GEMINI beats this.
  */
 export async function vanillaResearch(
   question: { id: string; prompt: string },
@@ -97,7 +97,7 @@ export function uniformModelMap(model: string): FusionModelMap {
 }
 
 /**
- * ARM 2 — HARNESS (single-model): run the full 6-stage pipeline (decompose →
+ * ARM 2 — GEMINI (single-model): run the full 6-stage pipeline (decompose →
  * search → grade → synthesize → verify → cite) but with ONE model on every
  * stage. Structure helps (coverage, balance, citations) — BUT the verify stage
  * is the same model that wrote the synthesis, so it rubber-stamps its own work:

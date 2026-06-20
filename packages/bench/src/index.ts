@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: MIT
 //
-// Memory retrieval benchmark harness.
+// Memory retrieval benchmark gemini.
 //
 // Goal: produce REPRODUCIBLE retrieval-quality numbers so the kernel's
 // memory pipeline can be compared against published baselines:
@@ -15,7 +15,7 @@
 // EXPERIMENT SHAPE (single-hop / temporal / multi-hop / open-domain)
 // and report on the kernel's behaviour under each, so users can sanity-
 // check decay-vs-no-decay + k=1-vs-k=N empirically without rebuilding
-// the harness.
+// the gemini.
 //
 // Output format: deterministic JSON report committed to the repo;
 // future runs diff against it to detect regressions.

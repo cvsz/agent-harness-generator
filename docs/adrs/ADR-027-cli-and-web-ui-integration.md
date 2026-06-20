@@ -2,24 +2,24 @@
 
 **Status**: Accepted
 **Date**: 2026-06-13
-**Related**: ADR-003 (generator architecture), ADR-007 (CI guards), ADR-010 (TDD test contracts), ADR-019 (release orchestration), ADR-020 (web generator UI), ADR-021 (client-side packaging + Pages deploy), ADR-022 (MCP primitive), ADR-023 (Repo→Harness importer), ADR-024 (Studio + Verify), ADR-026 (CLI repo analyzer)
+**Related**: ADR-003 (generator architecture), ADR-007 (CI guards), ADR-010 (TDD test contracts), ADR-019 (release orchestration), ADR-020 (web generator UI), ADR-021 (client-side packaging + Pages deploy), ADR-022 (MCP primitive), ADR-023 (Repo→Gemini importer), ADR-024 (Studio + Verify), ADR-026 (CLI repo analyzer)
 **Supersedes / Superseded-by**: none
 **Renumbered**: originally drafted as ADR-022 on iter 55 before the PR #1 ADRs landed; renumbered to 027 to avoid collision with PR #1's ADR-022 (MCP primitive).
 
 ## Context
 
-By iter 55, the project has TWO generator surfaces that can produce the same scaffolded harness:
+By iter 55, the project has TWO generator surfaces that can produce the same scaffolded gemini:
 
-1. **CLI generator** (`packages/create-agent-harness/`)
+1. **CLI generator** (`packages/create-agent-gemini/`)
    - Node-only, npm-published
-   - `npx create-agent-harness <name>` or `node packages/create-agent-harness/dist/bin.js`
-   - 12 `harness` subcommands for the post-scaffold lifecycle (sign / verify / validate / publish / upgrade / mcp / federate / secrets / doctor / completions / sbom / audit)
+   - `npx create-agent-gemini <name>` or `node packages/create-agent-gemini/dist/bin.js`
+   - 12 `gemini` subcommands for the post-scaffold lifecycle (sign / verify / validate / publish / upgrade / mcp / federate / secrets / doctor / completions / sbom / audit)
    - Backed by `crates/kernel/` (Rust → WASM + NAPI)
    - Shipped to **npm** via the 11-package release pipeline (ADR-019)
 
 2. **Web-UI generator** (`apps/web-ui/` — PR #1)
    - Browser-only (Vite + React + TS + Tailwind)
-   - Two modes: full-harness scaffolding (byte-compatible .zip download) + skill/agent/command authoring (SKILL.md folder with YAML frontmatter)
+   - Two modes: full-gemini scaffolding (byte-compatible .zip download) + skill/agent/command authoring (SKILL.md folder with YAML frontmatter)
    - Generator core **ported behaviour-for-behaviour** from the CLI renderer
    - 100% client-side — JSZip + Blob, nothing leaves the page
    - Shipped to **GitHub Pages** via `.github/workflows/pages.yml`
@@ -32,9 +32,9 @@ This ADR defines the integration contract.
 
 ### 1. Single source of truth for generation behaviour
 
-The CLI's `packages/create-agent-harness/src/renderer.ts` is the **canonical** generator. Its behaviour — the `{{var}}` templating rules, `validateHarnessName()` constraints, per-host file shapes, the manifest fingerprint algorithm — defines what a "correct" harness looks like.
+The CLI's `packages/create-agent-gemini/src/renderer.ts` is the **canonical** generator. Its behaviour — the `{{var}}` templating rules, `validateHarnessName()` constraints, per-host file shapes, the manifest fingerprint algorithm — defines what a "correct" gemini looks like.
 
-The web-UI's generator (`apps/web-ui/src/generator/`) is a **behaviour-port**. It does NOT import from `packages/create-agent-harness/` (different runtime constraints: no Node fs, must work in a browser sandbox). But it implements the same surface, and the **parity contract** below pins them together.
+The web-UI's generator (`apps/web-ui/src/generator/`) is a **behaviour-port**. It does NOT import from `packages/create-agent-gemini/` (different runtime constraints: no Node fs, must work in a browser sandbox). But it implements the same surface, and the **parity contract** below pins them together.
 
 ### 2. Parity contract — BEHAVIOURAL equivalence (byte-parity NOT currently enforced)
 
@@ -54,8 +54,8 @@ The web-UI's generator (`apps/web-ui/src/generator/`) is a **behaviour-port**. I
 The two surfaces aim to produce **behaviourally equivalent** output for the same
 `(name, host, template, options)` tuple — the same set of files with the same
 host/manifest semantics. The fingerprint algorithm (used by
-`.harness/manifest.json`) is the load-bearing detail; if the surfaces drift here,
-`harness validate`'s `doctor` check would reject web-UI output as hand-edited, so
+`.gemini/manifest.json`) is the load-bearing detail; if the surfaces drift here,
+`gemini validate`'s `doctor` check would reject web-UI output as hand-edited, so
 the manifest semantics are the part that must stay aligned.
 
 A PR that changes one surface's shared-subset output should either update both in
@@ -65,11 +65,11 @@ lockstep or document the intentional divergence in a follow-up ADR.
 
 The web-UI's **skill/agent/command authoring mode** (PR #1) has no CLI equivalent. That's fine — it's a strictly additive surface unique to the browser context (live editing, drag-drop, preview). The CLI continues to handle the post-scaffold lifecycle (sign / publish / upgrade) which the browser can't safely sandbox-execute.
 
-Asymmetric features are explicitly allowed; the **shared subset** (full-harness scaffolding) stays **behaviourally equivalent** (same file set + manifest semantics, not byte-identical — see the status correction above):
+Asymmetric features are explicitly allowed; the **shared subset** (full-gemini scaffolding) stays **behaviourally equivalent** (same file set + manifest semantics, not byte-identical — see the status correction above):
 
 | Feature | CLI | Web-UI |
 |---|---|---|
-| Full-harness scaffolding | yes | yes (behaviourally equivalent to CLI) |
+| Full-gemini scaffolding | yes | yes (behaviourally equivalent to CLI) |
 | Witness sign/verify (iter 3/8) | yes | no — key custody belongs out of browser |
 | Validate umbrella (iter 20) | yes | no — Node-only ops |
 | Publish to IPFS via Pinata (iter 46) | yes | no — CORS + JWT custody |
@@ -85,7 +85,7 @@ Asymmetric features are explicitly allowed; the **shared subset** (full-harness 
 ```
 crates/kernel/                        Rust kernel (both surfaces converge here via @metaharness/kernel)
 packages/kernel-js/                   @metaharness/kernel runtime bridge (Node + browser)
-packages/create-agent-harness/        CLI generator + 12 harness subcommands
+packages/create-agent-gemini/        CLI generator + 12 gemini subcommands
 apps/web-ui/                          Browser generator (Vite + React + TS) — PR #1
 .github/workflows/ci.yml              CLI matrix (Rust + WASM + Node + Bench + pack+install)
 .github/workflows/pages.yml           Web-UI build + Playwright + Pages deploy — PR #1
@@ -108,7 +108,7 @@ Releases are **decoupled**:
 
 The web-UI **embeds** the generator-core's version (read from `apps/web-ui/package.json`); on a CLI release, the web-UI's next push picks up any kernel-WASM version bumps via its package.json deps. There is **no** synchronous "publish both at the same tag" requirement.
 
-When a `harness validate` umbrella check would reject a downstream harness scaffolded by the web-UI as "wrong manifest hash", the cause is almost always **kernel version skew** — the CLI uses kernel v0.X.Y, the deployed Pages instance still uses v0.X.(Y-1). The parity test (point 2 above) is prevention; the kernel version in `meta.kernel_version` of the manifest is the diagnostic.
+When a `gemini validate` umbrella check would reject a downstream gemini scaffolded by the web-UI as "wrong manifest hash", the cause is almost always **kernel version skew** — the CLI uses kernel v0.X.Y, the deployed Pages instance still uses v0.X.(Y-1). The parity test (point 2 above) is prevention; the kernel version in `meta.kernel_version` of the manifest is the diagnostic.
 
 ### 6. Test contract
 
@@ -116,7 +116,7 @@ When a `harness validate` umbrella check would reject a downstream harness scaff
 |---|---|---|
 | Parity: byte-identical scaffold output | `apps/web-ui/__tests__/parity.test.ts` (PR #1) | (name, host, template) → same bytes both surfaces |
 | Web-UI Playwright e2e | `apps/web-ui/__tests__/e2e/*.spec.ts` (PR #1) | Desktop + Pixel viewport, zero console errors, downloads work |
-| CLI e2e lifecycle | `__tests__/e2e-lifecycle.test.ts` (iter 52) | All 12 harness subcommands work against scaffold output |
+| CLI e2e lifecycle | `__tests__/e2e-lifecycle.test.ts` (iter 52) | All 12 gemini subcommands work against scaffold output |
 | Per-host validate sweep | `__tests__/e2e-scaffold-validate.test.ts` (iter 23 + 30) | Each of 6 hosts: scaffold + validate → HEALTHY |
 | Plugin / marketplace schema | `__tests__/claude-marketplace-plugin.test.ts` (iter 24) | Both surfaces honour the marketplace plugin shape |
 | Workflows structural | `__tests__/workflows.test.ts` (iter 30) | Catches drift between `ci.yml` + `pages.yml` |
@@ -129,13 +129,13 @@ When the parity test passes AND the CLI e2e lifecycle passes against web-UI outp
 
 - The two surfaces can ship at their own cadence (CLI: tag-driven, web-UI: continuous-deploy) without weekly version-bump coordination ceremonies.
 - New contributors can pick the surface that matches their context (CLI for ops, web-UI for content authoring) without learning both.
-- The byte-parity contract gives users a guarantee: a harness scaffolded in the browser is bit-for-bit indistinguishable from one scaffolded in the terminal. `harness validate` reports the same verdict for both.
+- The byte-parity contract gives users a guarantee: a gemini scaffolded in the browser is bit-for-bit indistinguishable from one scaffolded in the terminal. `gemini validate` reports the same verdict for both.
 - The asymmetric-features table is explicit, so reviewers can reject "let's also add publish to the web-UI" with a clear rationale (key custody isn't safe in browsers).
 
 **Hurts**:
 
 - We now maintain TWO implementations of the generator (CLI's `renderer.ts` + the web-UI's port). Drift is a real risk; the parity test is the only thing preventing it.
-- A `@metaharness/kernel` version bump can cause silent skew between an installed CLI (latest npm) and a stale Pages deploy. The diagnostic — `meta.kernel_version` in manifest — must be surfaced in `harness validate` failure output; if this becomes a real pain point, file a follow-up.
+- A `@metaharness/kernel` version bump can cause silent skew between an installed CLI (latest npm) and a stale Pages deploy. The diagnostic — `meta.kernel_version` in manifest — must be surfaced in `gemini validate` failure output; if this becomes a real pain point, file a follow-up.
 - The web-UI's CI workflow (`pages.yml`) is independent of the main CI matrix (`ci.yml`), so a green main CI does not imply a green web-UI build. Operators reviewing PRs touching both surfaces must check both badges.
 - `node scripts/dev-toolkit.mjs` (iter 55) does not currently include the web-UI surface — TODO when PR #1 lands.
 
@@ -170,6 +170,6 @@ A pull request that breaks any of (1)–(6) is blocked by branch protection unti
 - ADR-019: Release orchestration (decoupled cadence)
 - ADR-020: Web generator UI (PR #1)
 - ADR-021: Client-side packaging + Pages deploy (PR #1)
-- PR #1: `feat(web-ui): browser-based agent harness generator + Claude skill/agent/command authoring` — https://github.com/ruvnet/agent-harness-generator/pull/1
+- PR #1: `feat(web-ui): browser-based agent gemini generator + Claude skill/agent/command authoring` — https://github.com/ruvnet/agent-gemini-generator/pull/1
 - `__tests__/e2e-lifecycle.test.ts` (iter 52)
 - `__tests__/workflows.test.ts` (iter 30)

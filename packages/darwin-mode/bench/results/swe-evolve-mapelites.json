@@ -2,7 +2,7 @@
   "experiment": "ADR-140 — MAP-Elites (per-model niches) + crossover + averaged fitness",
   "corpus": [
     "kernel-js",
-    "create-agent-harness",
+    "create-agent-gemini",
     "vertical-base"
   ],
   "runsAveraged": 3,

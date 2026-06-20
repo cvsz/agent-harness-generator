@@ -23,7 +23,7 @@ function cfg(over: Partial<HarnessConfig> = {}): HarnessConfig {
 }
 
 describe('verifyFileMap', () => {
-  it('passes a freshly generated, secure harness', () => {
+  it('passes a freshly generated, secure gemini', () => {
     const r = verifyFileMap(buildScaffold(cfg()));
     expect(r.ok).toBe(true);
     expect(r.failed).toBe(0);
@@ -41,7 +41,7 @@ describe('verifyFileMap', () => {
 
   it('flags an MCP server whose policy was weakened to allow shell', () => {
     const files: GenFile[] = buildScaffold(cfg());
-    const policy = files.find((f) => f.path === '.harness/mcp-policy.json')!;
+    const policy = files.find((f) => f.path === '.gemini/mcp-policy.json')!;
     policy.content = JSON.stringify({ ...SAFE_MCP_POLICY, allowShell: true, defaultDeny: false });
     const r = verifyFileMap(files);
     expect(r.ok).toBe(false);
@@ -49,7 +49,7 @@ describe('verifyFileMap', () => {
     expect(r.checks.some((c) => c.id === 'mcp-default-deny' && c.severity === 'high')).toBe(true);
   });
 
-  it('treats an MCP-off harness as clean (info, not fail)', () => {
+  it('treats an MCP-off gemini as clean (info, not fail)', () => {
     const r = verifyFileMap(buildScaffold(cfg({ primitives: { ...DEFAULT_PRIMITIVES, mcp: 'off' } })));
     expect(r.ok).toBe(true);
     expect(r.checks.some((c) => c.id === 'mcp-off')).toBe(true);
@@ -62,10 +62,10 @@ describe('verifyFileMap', () => {
     expect(cov).toBeDefined();
     expect(cov!.title).toMatch(/coverage: [2-4]\/4/);
     expect(cov!.detail).toContain('system-prompt');
-    expect(cov!.detail).toContain('verify-harness-live');
+    expect(cov!.detail).toContain('verify-gemini-live');
   });
 
-  it('detects an opencode harness host artifact + permissions coverage', () => {
+  it('detects an opencode gemini host artifact + permissions coverage', () => {
     const r = verifyFileMap(buildScaffold(cfg({ hosts: ['opencode'] })));
     expect(r.checks.some((c) => c.id === 'host' && c.severity === 'pass')).toBe(true);
     const cov = r.checks.find((c) => c.id === 'capability-coverage')!;

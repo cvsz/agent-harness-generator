@@ -2,20 +2,20 @@
 
 **Status**: Proposed
 **Date**: 2026-06-17
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-051 (examples program), ADR-022 (MCP default-deny), ADR-026 (tiered routing), ADR-050 (verification-gated output)
 
 ---
 
 ## Context
 
-GitHub is the central coordination surface for virtually every software team that would adopt metaharness. Pull request review, issue triage, and release-notes generation are not hypothetical use cases — they are the day-to-day operations of the same developers who will evaluate this scaffold. This makes `example-github` the canonical "dogfood" example in the ADR-051 catalog: an AI harness that does real work on the platform that hosts the harness generator itself.
+GitHub is the central coordination surface for virtually every software team that would adopt metaharness. Pull request review, issue triage, and release-notes generation are not hypothetical use cases — they are the day-to-day operations of the same developers who will evaluate this scaffold. This makes `example-github` the canonical "dogfood" example in the ADR-051 catalog: an AI gemini that does real work on the platform that hosts the gemini generator itself.
 
 The Octokit family (`@octokit/rest` v22, `@octokit/graphql` v8) is the official, first-party JavaScript SDK published by GitHub. It maps directly to GitHub's REST and GraphQL APIs, is actively maintained, ships native ESM, and has no meaningful competitors for this API surface — choosing an alternative (e.g., raw `fetch` or a thin wrapper) would sacrifice type-safety and the plugin ecosystem (pagination, throttling, retry) with no benefit.
 
 Agents driving GitHub need to do three things convincingly: (1) understand and summarise pull requests from their diff and review history, (2) triage issues by reading their content and existing labels, and (3) draft release notes from a milestone or tag range. All three are safely read-dominant; write operations (posting a review comment, applying a label, publishing a release) are the minority surface and must be gated.
 
-GitHub provides no "sandbox" API endpoint or test-key mechanism analogous to Stripe. Safe-by-default for a GitHub harness therefore means: read-only by default, mutations require an explicit `--allow-writes` opt-in flag, and all agent actions against real repos are prefixed with a read-back verification step before any write is submitted. The conventional best practice in the Octokit ecosystem for safe testing is to point the harness at a dedicated personal test repository (not the organisation's production repos) and rely on the `--dry-run` path until the operator removes the guard.
+GitHub provides no "sandbox" API endpoint or test-key mechanism analogous to Stripe. Safe-by-default for a GitHub gemini therefore means: read-only by default, mutations require an explicit `--allow-writes` opt-in flag, and all agent actions against real repos are prefixed with a read-back verification step before any write is submitted. The conventional best practice in the Octokit ecosystem for safe testing is to point the gemini at a dedicated personal test repository (not the organisation's production repos) and rely on the `--dry-run` path until the operator removes the guard.
 
 ## Decision
 
@@ -46,7 +46,7 @@ Three specialised agents are scaffolded:
 
 One slash command is scaffolded: `/review-pr <owner>/<repo>#<number>` — triggers the full pr-analyst + verification-gate pipeline for a single PR.
 
-A `verify` step runs after each agent output: the verifier re-fetches the PR/issue/release from the API and checks that any proposed labels or comments match the live state before presenting output as done (read-back verification per ADR-050). If the harness is operating in write mode, the verifier confirms the mutation was applied and matches the intent before marking the task complete.
+A `verify` step runs after each agent output: the verifier re-fetches the PR/issue/release from the API and checks that any proposed labels or comments match the live state before presenting output as done (read-back verification per ADR-050). If the gemini is operating in write mode, the verifier confirms the mutation was applied and matches the intent before marking the task complete.
 
 ### Routing tiers
 
@@ -58,7 +58,7 @@ A `verify` step runs after each agent output: the verifier re-fetches the PR/iss
 
 ### MCP policy — granted tools only
 
-The scaffolded `.harness/mcp-policy.json` is default-deny with the following explicit grants:
+The scaffolded `.gemini/mcp-policy.json` is default-deny with the following explicit grants:
 
 ```json
 {
@@ -81,7 +81,7 @@ The scaffolded `.harness/mcp-policy.json` is default-deny with the following exp
 }
 ```
 
-All write-access grants are blocked unless the operator sets `ALLOW_WRITES=true` in their shell environment and explicitly re-runs with that flag. The MCP policy is scannable via `harness mcp-scan` (static-only, flags any shell/network grants not on the allowlist).
+All write-access grants are blocked unless the operator sets `ALLOW_WRITES=true` in their shell environment and explicitly re-runs with that flag. The MCP policy is scannable via `gemini mcp-scan` (static-only, flags any shell/network grants not on the allowlist).
 
 ### Auth model
 
@@ -105,8 +105,8 @@ GitHub Apps authentication (`createAppAuth` from `@octokit/auth-app`) is documen
 1. **Read-only by default.** The MCP policy blocks all write tools unless `ALLOW_WRITES=true` is present in the environment. The scaffold's `.claude/settings.json` ships with `ALLOW_WRITES` absent (not set to `false` — absent, so there is no accidental `"true"` string that could be misread).
 2. **No sandbox endpoint.** GitHub has no test API. The recommended safe posture is to point `GITHUB_OWNER` and `GITHUB_REPO` at a personal test repository that the operator controls, and keep `ALLOW_WRITES=false` (the default) until they are confident in the output.
 3. **Read-back verification gate.** After any proposed write (comment, label, review), the `verify` step re-fetches the resource and asserts the mutation matches intent before the agent reports success. This applies even in write mode.
-4. **Rate-limit awareness.** The scaffold wires `@octokit/plugin-throttling` to automatically back off at GitHub's secondary rate limit threshold. This prevents the harness from burning the operator's API quota during a large triage sweep.
-5. **Token scope check.** On `harness doctor`, the scaffold calls `octokit.rest.users.getAuthenticated()` to confirm the token is valid and logs the token's `X-OAuth-Scopes` header (for classic PATs) or a sentinel-accessible-endpoint check (for fine-grained PATs) so the operator knows their permissions before the harness runs.
+4. **Rate-limit awareness.** The scaffold wires `@octokit/plugin-throttling` to automatically back off at GitHub's secondary rate limit threshold. This prevents the gemini from burning the operator's API quota during a large triage sweep.
+5. **Token scope check.** On `gemini doctor`, the scaffold calls `octokit.rest.users.getAuthenticated()` to confirm the token is valid and logs the token's `X-OAuth-Scopes` header (for classic PATs) or a sentinel-accessible-endpoint check (for fine-grained PATs) so the operator knows their permissions before the gemini runs.
 
 ## Consequences
 
@@ -115,7 +115,7 @@ GitHub Apps authentication (`createAppAuth` from `@octokit/auth-app`) is documen
 - Provides a one-command, immediately runnable demonstration that a metaharness-generated agent can drive real GitHub operations safely and verifiably.
 - The three showcased capabilities (PR review, issue triage, release notes) cover the full read-to-write spectrum and demonstrate both REST and GraphQL surfaces.
 - Read-only default means a first-time operator can run `npx @metaharness/example-github@latest my-bot` against their own repo with no risk of unintended mutations.
-- Serves as the dogfood test: this scaffold can be run against `ruvnet/agent-harness-generator` itself to validate each release.
+- Serves as the dogfood test: this scaffold can be run against `ruvnet/agent-gemini-generator` itself to validate each release.
 - The verification gate (read-back after any write) satisfies ADR-050 without requiring a separate sandbox infrastructure.
 
 ### Limitations
@@ -124,7 +124,7 @@ GitHub Apps authentication (`createAppAuth` from `@octokit/auth-app`) is documen
 - Fine-grained PAT scope introspection is limited — GitHub does not expose the full permission set of a fine-grained token in response headers, so the `doctor` check is a best-effort sentinel call rather than an authoritative scope audit.
 - `generateReleaseNotes` requires a pre-existing tag in the target repo; the agent cannot generate notes for an unreleased HEAD without creating a draft release first (which is a write operation).
 - GraphQL queries against large repos (thousands of issues) require pagination; the scaffold wires `octokit.paginate` for REST but GraphQL cursor pagination must be handled explicitly in agent prompts.
-- `@octokit/rest` v22 dropped Node 18 support; the scaffold requires Node >=20, consistent with the harness-wide engine floor.
+- `@octokit/rest` v22 dropped Node 18 support; the scaffold requires Node >=20, consistent with the gemini-wide engine floor.
 
 ### Not-for-production disclaimer
 

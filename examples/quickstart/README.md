@@ -3,7 +3,7 @@
 > Updated in iter 128.2 to track the published CLI name `metaharness` (https://www.npmjs.com/package/metaharness).
 > The script itself imports the workspace package directly, so no `npx metaharness …` is needed locally.
 
-> Zero-to-validated-harness in a single command. No npm install (beyond the workspace root), no network, no shell ceremony.
+> Zero-to-validated-gemini in a single command. No npm install (beyond the workspace root), no network, no shell ceremony.
 
 ## Run it
 
@@ -16,12 +16,12 @@ node examples/quickstart/quickstart.mjs
 Output (~1 second on a clean checkout):
 
 ```
-[step 1] Scaffold a "demo-bot" harness from template="minimal" host="claude-code"
+[step 1] Scaffold a "demo-bot" gemini from template="minimal" host="claude-code"
   output dir: C:\Users\…\Temp\ahg-quickstart-AbCdEf
-  wrote 13 files, manifest at .harness/manifest.json
+  wrote 13 files, manifest at .gemini/manifest.json
 
 [step 2] Validate the scaffolded output
-  harness validate — …\ahg-quickstart-AbCdEf
+  gemini validate — …\ahg-quickstart-AbCdEf
     PASS doctor     — …
     PASS verify     — no witness — skipped (sign first)
     PASS path-guard — no hardcoded /tmp, C:\, /Users, /home in TS/JS/Rust
@@ -40,7 +40,7 @@ Output (~1 second on a clean checkout):
 
 ## What it exercises
 
-This single script touches every layer the meta-harness ships:
+This single script touches every layer the meta-gemini ships:
 
 | Layer | Iter where it landed |
 |---|---|
@@ -58,7 +58,7 @@ If any of those layers regress, this script's exit code goes non-zero. CI runs i
 |---|---|
 | `--host=<id>` | Choose a different host (`claude-code`, `codex`, `pi-dev`, `hermes`, `openclaw`, `rvm`). Default `claude-code`. |
 | `--template=<id>` | Choose a different template (`minimal`, `vertical:trading`, `vertical:devops`, `vertical:legal`, `vertical:support`, `vertical:research`, `eject-from-ruflo`). Default `minimal`. |
-| `--name=<name>` | Override the generated harness name. Default `demo-bot`. |
+| `--name=<name>` | Override the generated gemini name. Default `demo-bot`. |
 | `--keep` | Don't clean up the temp directory at the end (inspect the output). |
 
 ### Examples

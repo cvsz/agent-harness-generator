@@ -26,4 +26,4 @@ try {
 console.log('');
 console.log(`Next steps:`);
 console.log(`  cd ${name} && npm install`);
-console.log(`  harness doctor   # verify OpenCode config + CLI are wired`);
+console.log(`  gemini doctor   # verify OpenCode config + CLI are wired`);

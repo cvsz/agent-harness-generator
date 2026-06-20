@@ -18,33 +18,33 @@ export const GUIDES: HostGuide[] = [
   {
     id: 'claude-code',
     name: 'Claude Code',
-    blurb: 'Anthropic\'s official terminal CLI. The harness drops in via `.claude/settings.json` + `.claude/commands/`.',
+    blurb: 'Anthropic\'s official terminal CLI. The gemini drops in via `.claude/settings.json` + `.claude/commands/`.',
     steps: [
       {
         title: '1. Unzip + install',
         body: 'Unzip the downloaded archive, then install dependencies.',
-        code: 'unzip my-harness.zip\ncd my-harness\nnpm install',
+        code: 'unzip my-gemini.zip\ncd my-gemini\nnpm install',
       },
       {
         title: '2. Run with Claude Code',
-        body: 'Open the harness directory in your terminal — Claude Code picks up `.claude/settings.json` automatically.',
+        body: 'Open the gemini directory in your terminal — Claude Code picks up `.claude/settings.json` automatically.',
         code: 'claude code',
       },
       {
         title: '3. Verify the agents loaded',
-        body: 'Claude Code will report the registered slash commands and MCP servers on startup. If you see warnings about missing permissions, the harness\'s allow/deny lists are documented in `.claude/settings.json`.',
+        body: 'Claude Code will report the registered slash commands and MCP servers on startup. If you see warnings about missing permissions, the gemini\'s allow/deny lists are documented in `.claude/settings.json`.',
       },
     ],
   },
   {
     id: 'codex',
     name: 'OpenAI Codex',
-    blurb: 'OpenAI\'s coding agent. The harness emits a `.codex/config.toml` and matching skills folder.',
+    blurb: 'OpenAI\'s coding agent. The gemini emits a `.codex/config.toml` and matching skills folder.',
     steps: [
       {
         title: '1. Unzip + install',
         body: 'Same as Claude Code.',
-        code: 'unzip my-harness.zip\ncd my-harness\nnpm install',
+        code: 'unzip my-gemini.zip\ncd my-gemini\nnpm install',
       },
       {
         title: '2. Point Codex at the config',
@@ -53,7 +53,7 @@ export const GUIDES: HostGuide[] = [
       },
       {
         title: '3. Launch',
-        body: 'Start a Codex session in the harness directory — the registered tools appear in the agent\'s tool list.',
+        body: 'Start a Codex session in the gemini directory — the registered tools appear in the agent\'s tool list.',
         code: 'codex',
       },
     ],
@@ -61,7 +61,7 @@ export const GUIDES: HostGuide[] = [
   {
     id: 'pi-dev',
     name: 'pi.dev',
-    blurb: 'Badlogic\'s pi-mono monorepo agent. Harness drops `AGENTS.md` + matching `.pi/` config.',
+    blurb: 'Badlogic\'s pi-mono monorepo agent. Gemini drops `AGENTS.md` + matching `.pi/` config.',
     steps: [
       {
         title: '1. Install pi',
@@ -69,16 +69,16 @@ export const GUIDES: HostGuide[] = [
         code: 'npm install -g @badlogic/pi',
       },
       {
-        title: '2. Run inside the harness',
+        title: '2. Run inside the gemini',
         body: 'pi auto-discovers `AGENTS.md` and the agents directory.',
-        code: 'cd my-harness\npi',
+        code: 'cd my-gemini\npi',
       },
     ],
   },
   {
     id: 'hermes',
     name: 'Hermes Agent',
-    blurb: 'Nous Research\'s open-weights agent runtime. Harness emits `cli-config.yaml`.',
+    blurb: 'Nous Research\'s open-weights agent runtime. Gemini emits `cli-config.yaml`.',
     steps: [
       {
         title: '1. Install Hermes CLI',
@@ -87,30 +87,30 @@ export const GUIDES: HostGuide[] = [
       {
         title: '2. Launch',
         body: 'Hermes reads `cli-config.yaml` from the working directory.',
-        code: 'cd my-harness\nhermes',
+        code: 'cd my-gemini\nhermes',
       },
     ],
   },
   {
     id: 'openclaw',
     name: 'OpenClaw',
-    blurb: 'Personal-AI fork. Harness emits OpenClaw policy + plugin manifest.',
+    blurb: 'Personal-AI fork. Gemini emits OpenClaw policy + plugin manifest.',
     steps: [
       {
         title: '1. Install OpenClaw',
         body: 'Refer to https://github.com/openclaw/openclaw for the current install steps.',
       },
       {
-        title: '2. Load the harness',
-        body: 'Point OpenClaw at the harness directory; it picks up `.openclaw/policy.yml`.',
-        code: 'openclaw run --harness ./my-harness',
+        title: '2. Load the gemini',
+        body: 'Point OpenClaw at the gemini directory; it picks up `.openclaw/policy.yml`.',
+        code: 'openclaw run --gemini ./my-gemini',
       },
     ],
   },
   {
     id: 'rvm',
     name: 'RVM',
-    blurb: 'Microhypervisor for hardware-isolated agents. Harness emits an `rvm-partition.toml`.',
+    blurb: 'Microhypervisor for hardware-isolated agents. Gemini emits an `rvm-partition.toml`.',
     steps: [
       {
         title: '1. Install RVM',
@@ -118,7 +118,7 @@ export const GUIDES: HostGuide[] = [
       },
       {
         title: '2. Launch partition',
-        body: 'RVM creates an isolated tenant from the harness manifest.',
+        body: 'RVM creates an isolated tenant from the gemini manifest.',
         code: 'rvm launch --partition ./rvm-partition.toml',
       },
     ],
@@ -126,12 +126,12 @@ export const GUIDES: HostGuide[] = [
   {
     id: 'copilot',
     name: 'GitHub Copilot',
-    blurb: 'VSCode 1.99+ with the Copilot Chat extension. Harness emits `.vscode/mcp.json` and an `install.md` runbook (ADR-032).',
+    blurb: 'VSCode 1.99+ with the Copilot Chat extension. Gemini emits `.vscode/mcp.json` and an `install.md` runbook (ADR-032).',
     steps: [
       {
-        title: '1. Open the harness folder in VSCode',
+        title: '1. Open the gemini folder in VSCode',
         body: 'Trust the workspace when prompted — VSCode requires it before loading .vscode/mcp.json.',
-        code: 'code ./my-harness',
+        code: 'code ./my-gemini',
       },
       {
         title: '2. Verify MCP servers loaded',
@@ -142,7 +142,7 @@ export const GUIDES: HostGuide[] = [
   {
     id: 'opencode',
     name: 'OpenCode',
-    blurb: 'sst/opencode — the open-source TUI agent. Harness emits `.opencode/opencode.json` with $schema-anchored MCP config (ADR-036).',
+    blurb: 'sst/opencode — the open-source TUI agent. Gemini emits `.opencode/opencode.json` with $schema-anchored MCP config (ADR-036).',
     steps: [
       {
         title: '1. Install OpenCode + log in',
@@ -150,26 +150,26 @@ export const GUIDES: HostGuide[] = [
         code: 'opencode auth login',
       },
       {
-        title: '2. Boot from the harness folder',
+        title: '2. Boot from the gemini folder',
         body: 'OpenCode reads .opencode/opencode.json on startup; /mcp verifies servers loaded.',
-        code: 'cd ./my-harness && opencode',
+        code: 'cd ./my-gemini && opencode',
       },
     ],
   },
   {
     id: 'github-actions',
     name: 'GitHub Actions',
-    blurb: 'The first non-interactive host (ADR-033). Harness emits `.github/workflows/<name>.yml` + a composite `action.yml` — runs autonomously on the runner, no human at the keyboard.',
+    blurb: 'The first non-interactive host (ADR-033). Gemini emits `.github/workflows/<name>.yml` + a composite `action.yml` — runs autonomously on the runner, no human at the keyboard.',
     steps: [
       {
         title: '1. Commit the workflow + action',
         body: 'Both files land under .github/. Push them to your default branch to register the workflow.',
-        code: 'git add .github && git commit -m "add harness workflow" && git push',
+        code: 'git add .github && git commit -m "add gemini workflow" && git push',
       },
       {
         title: '2. Add your provider key + trigger',
         body: 'Add ANTHROPIC_API_KEY as a repo secret (Settings → Secrets → Actions), then run it from the Actions tab or by commenting on an issue. Default permissions are contents:read (ADR-022 default-deny).',
-        code: 'gh workflow run my-harness',
+        code: 'gh workflow run my-gemini',
       },
     ],
   },
@@ -236,7 +236,7 @@ function HostGuideCard({ guide }: { guide: HostGuide }) {
 }
 
 /** Per-host integration guide. Renders only the hosts the user actually
- *  selected for their harness. */
+ *  selected for their gemini. */
 export function HostGuide({ hosts }: HostGuideProps) {
   const relevant = GUIDES.filter((g) => hosts.includes(g.id));
   if (relevant.length === 0) {
@@ -245,7 +245,7 @@ export function HostGuide({ hosts }: HostGuideProps) {
   return (
     <div className="mt-6 rounded-xl border border-ink-700 bg-ink-900/50 p-4 sm:p-5">
       <div className="mb-3">
-        <h3 className="text-sm font-semibold text-white">How to use your harness — per host</h3>
+        <h3 className="text-sm font-semibold text-white">How to use your gemini — per host</h3>
         <p className="mt-1 text-xs text-slate-400">
           You selected {relevant.length} host{relevant.length === 1 ? '' : 's'}. Expand each for the unzip + install + launch flow.
         </p>

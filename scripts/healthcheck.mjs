@@ -32,7 +32,7 @@ const JSON_OUT = args.includes('--json');
 const PROBE_PAGES = args.includes('--probe-pages');
 const onlyCheck = args.find(a => a.startsWith('--check='))?.slice('--check='.length);
 
-const STUDIO_URL = 'https://ruvnet.github.io/agent-harness-generator/';
+const STUDIO_URL = 'https://ruvnet.github.io/agent-gemini-generator/';
 
 const CHECKS = {
   async version() {
@@ -42,7 +42,7 @@ const CHECKS = {
     // packages/*
     const packages = await readdir(join(ROOT, 'packages'), { withFileTypes: true });
     // iter 149: the published CLI (metaharness) + its library wrapper
-    // (@ruvnet/agent-harness-generator) version INDEPENDENTLY of the
+    // (@ruvnet/agent-gemini-generator) version INDEPENDENTLY of the
     // @metaharness/* workspace packages — they ship to npm on their own semver
     // cadence. Exclude them from the workspace-coherence check.
     // @metaharness/router is likewise a standalone published library on its own
@@ -56,7 +56,7 @@ const CHECKS = {
     // independently-versioned, like metaharness/router/lib.
     const INDEPENDENT = new Set([
       'metaharness',
-      '@ruvnet/agent-harness-generator',
+      '@ruvnet/agent-gemini-generator',
       '@metaharness/router',
       '@metaharness/kernel',
       '@metaharness/host-claude-code',
@@ -172,15 +172,15 @@ const CHECKS = {
   // iter 86: surface the iter-85 lesson — catalog.json's template count
   // is asserted in THREE places that must move together:
   //   1. The catalog.json source file itself (.templates.length)
-  //   2. packages/create-agent-harness/__tests__/generated-templates.test.ts
+  //   2. packages/create-agent-gemini/__tests__/generated-templates.test.ts
   //      (`.templates.length).toBe(N)` and `expect(loaded.length).toBe(N)`)
   //   3. crates/template-catalog/src/lib.rs
   //      (`assert_eq!(c.templates.len(), N, "expected N templates")`)
   // iter 80 → 85 caught a divergence the hard way (CI red on iter 83).
   // This check fails LOUDLY before push when any of the three drifts.
   async catalogCount() {
-    const catalogPath = join(ROOT, 'packages', 'create-agent-harness', 'templates', 'catalog.json');
-    const tsTestPath = join(ROOT, 'packages', 'create-agent-harness', '__tests__', 'generated-templates.test.ts');
+    const catalogPath = join(ROOT, 'packages', 'create-agent-gemini', 'templates', 'catalog.json');
+    const tsTestPath = join(ROOT, 'packages', 'create-agent-gemini', '__tests__', 'generated-templates.test.ts');
     const rustLibPath = join(ROOT, 'crates', 'template-catalog', 'src', 'lib.rs');
     const missing = [catalogPath, tsTestPath, rustLibPath].filter(p => !existsSync(p));
     if (missing.length > 0) {
@@ -241,12 +241,12 @@ const CHECKS = {
         return { tag: 'FAIL', detail: `${STUDIO_URL} → HTTP ${idxRes.status}` };
       }
       const html = await idxRes.text();
-      // Brand check — the Studio was renamed Agent Harness Generator → MetaHarness
+      // Brand check — the Studio was renamed Agent Gemini Generator → MetaHarness
       // (iter-118). "MetaHarness" is in the <title>, og:title, and the rendered h1.
       if (!html.includes('MetaHarness')) {
         return { tag: 'FAIL', detail: 'index served but missing "MetaHarness" title/brand' };
       }
-      // Find a Vite bundle to probe — script src="/agent-harness-generator/assets/index-<hash>.js"
+      // Find a Vite bundle to probe — script src="/agent-gemini-generator/assets/index-<hash>.js"
       const m = html.match(/src="([^"]*\/assets\/index-[A-Za-z0-9_-]+\.js)"/);
       if (!m) {
         return { tag: 'WARN', detail: 'index HTML missing Vite bundle reference (deploy partial?)' };

@@ -2,7 +2,7 @@
 
 **Status**: Proposed
 **Date**: 2026-06-17
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-051 (examples program), ADR-022 (MCP default-deny), ADR-026 (tiered routing), ADR-050 (verification-gated output)
 
 ---
@@ -67,7 +67,7 @@ Frontier-tier calls (Opus) are not used in this example; the verification gate d
 
 ### MCP policy
 
-The scoped `.harness/mcp-policy.json` follows ADR-022 default-deny. Only the following tools are granted:
+The scoped `.gemini/mcp-policy.json` follows ADR-022 default-deny. Only the following tools are granted:
 
 ```json
 {
@@ -82,11 +82,11 @@ The scoped `.harness/mcp-policy.json` follows ADR-022 default-deny. Only the fol
   "denied": [
     "Bash", "Edit", "ListMcpResourcesTool", "mcp__*"
   ],
-  "audit": { "enabled": true, "path": ".harness/audit.jsonl" }
+  "audit": { "enabled": true, "path": ".gemini/audit.jsonl" }
 }
 ```
 
-`Bash` is denied by default to prevent shell-escape during unattended runs. If the user opts in to write operations via `--allow-write`, the policy emits a second file `.harness/mcp-policy.write.json` that additionally grants the `uploadFile` / `createRepo` hub functions, logged to the same audit trail.
+`Bash` is denied by default to prevent shell-escape during unattended runs. If the user opts in to write operations via `--allow-write`, the policy emits a second file `.gemini/mcp-policy.write.json` that additionally grants the `uploadFile` / `createRepo` hub functions, logged to the same audit trail.
 
 ### Auth model
 
@@ -109,7 +109,7 @@ Hugging Face has no test-mode key system. Safety is enforced structurally:
 1. **Read-only by default.** All scaffold operations use `listModels`, `listDatasets`, `listSpaces`, and `InferenceClient` inference calls. None of these mutate Hub state. Rate limits on the free HF Inference tier are enforced server-side.
 2. **Write operations gated behind `--allow-write`.** `createRepo` and `uploadFile` (from `@huggingface/hub`) are not scaffolded into any agent by default. They are only wired in when the user passes `--allow-write` at scaffold time, and the generated README prominently marks those code paths as mutating.
 3. **Inference cost awareness.** The free HF Inference provider is rate-limited and costs nothing beyond the token. Third-party providers (Together, Replicate, Groq, etc.) bill per token/image. The scaffold defaults to the HF Inference provider. Switching providers requires explicitly setting `HF_INFERENCE_PROVIDER` and understanding that third-party billing applies.
-4. **Verification gate (ADR-050).** The `verifier` agent re-runs a lightweight read-back check (re-classify or re-embed a subset of the inference output) before the harness marks the task done.
+4. **Verification gate (ADR-050).** The `verifier` agent re-runs a lightweight read-back check (re-classify or re-embed a subset of the inference output) before the gemini marks the task done.
 5. **No credentials in files.** The scaffold checks for accidental token embedding at `npm run doctor` time via a grep of scaffolded files for the `hf_` prefix pattern.
 
 ---

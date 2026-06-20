@@ -60,7 +60,7 @@ describe('buildScaffold', () => {
     expect(p).toContain('.codex/config.toml');
   });
 
-  it('package.json is valid JSON carrying the harness name', () => {
+  it('package.json is valid JSON carrying the gemini name', () => {
     const pkg = buildScaffold(base).find((f) => f.path === 'package.json')!;
     const parsed = JSON.parse(pkg.content);
     expect(parsed.name).toBe('legal-redline');

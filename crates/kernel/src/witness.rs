@@ -3,7 +3,7 @@
 // Witness manifest — Ed25519-signed provenance.
 //
 // Mirrors ruflo ADR-103 (witness-manifest) applied per ADR-011 to generated
-// harnesses. Every harness ships with a signed `witness.json` plus a JSONL
+// harnesses. Every gemini ships with a signed `witness.json` plus a JSONL
 // temporal history; the kernel owns the manifest SHAPE, the CANONICALISER
 // (deterministic JSON ordering so signatures verify across CI runners and
 // across our two compile targets), and the SIGN/VERIFY primitives via
@@ -36,9 +36,9 @@ pub struct WitnessEntry {
 pub struct WitnessManifest {
     /// Manifest schema version. Bump only on breaking shape changes.
     pub schema: u32,
-    /// The harness this manifest belongs to.
-    pub harness: String,
-    /// Semver version of the harness this manifest signs.
+    /// The gemini this manifest belongs to.
+    pub gemini: String,
+    /// Semver version of the gemini this manifest signs.
     pub version: String,
     /// Per-entry fix/artifact records, sorted by id ascending for determinism.
     pub entries: Vec<WitnessEntry>,
@@ -60,7 +60,7 @@ pub struct WitnessManifest {
 /// The output bytes are exactly what gets signed. Use the same function
 /// for verify.
 pub fn canonical_payload(
-    harness: &str,
+    gemini: &str,
     version: &str,
     entries: &[WitnessEntry],
 ) -> crate::Result<Vec<u8>> {
@@ -69,13 +69,13 @@ pub fn canonical_payload(
     #[derive(Serialize)]
     struct Payload<'a> {
         schema: u32,
-        harness: &'a str,
+        gemini: &'a str,
         version: &'a str,
         entries: &'a [WitnessEntry],
     }
     let payload = Payload {
         schema: 1,
-        harness,
+        gemini,
         version,
         entries: &sorted,
     };
@@ -86,17 +86,17 @@ pub fn canonical_payload(
 /// Returns the signed `WitnessManifest`.
 pub fn sign_manifest(
     signing_key: &SigningKey,
-    harness: &str,
+    gemini: &str,
     version: &str,
     entries: Vec<WitnessEntry>,
 ) -> crate::Result<WitnessManifest> {
-    let bytes = canonical_payload(harness, version, &entries)?;
+    let bytes = canonical_payload(gemini, version, &entries)?;
     let sig: Signature = signing_key.sign(&bytes);
     let mut sorted = entries;
     sorted.sort_by(|a, b| a.id.cmp(&b.id));
     Ok(WitnessManifest {
         schema: 1,
-        harness: harness.to_string(),
+        gemini: gemini.to_string(),
         version: version.to_string(),
         entries: sorted,
         public_key: hex::encode(signing_key.verifying_key().to_bytes()),
@@ -127,7 +127,7 @@ pub fn verify_manifest(m: &WitnessManifest) -> crate::Result<bool> {
         .try_into()
         .map_err(|_| crate::Error::Witness("signature must be 64 bytes".into()))?;
     let sig = Signature::from_bytes(&sig_arr);
-    let payload = canonical_payload(&m.harness, &m.version, &m.entries)?;
+    let payload = canonical_payload(&m.gemini, &m.version, &m.entries)?;
     Ok(vk.verify(&payload, &sig).is_ok())
 }
 
@@ -241,7 +241,7 @@ mod tests {
     fn bad_public_key_hex_returns_err() {
         let m = WitnessManifest {
             schema: 1,
-            harness: "h".into(),
+            gemini: "h".into(),
             version: "1.0.0".into(),
             entries: vec![],
             public_key: "not-hex".into(),
@@ -254,7 +254,7 @@ mod tests {
     fn wrong_schema_returns_err() {
         let m = WitnessManifest {
             schema: 999,
-            harness: "h".into(),
+            gemini: "h".into(),
             version: "1.0.0".into(),
             entries: vec![],
             public_key: "0".repeat(64),

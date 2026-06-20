@@ -13,7 +13,7 @@ try {
   console.log('');
   console.log(`Next steps:`);
   console.log(`  cd ${name} && npm install`);
-  console.log(`  harness doctor   # verify VSCode + mcp.json are wired up`);
+  console.log(`  gemini doctor   # verify VSCode + mcp.json are wired up`);
   console.log(`  code .           # open in VSCode and enable Copilot MCP servers`);
 } catch (err) {
   console.error(`metaharness scaffold failed: ${err.message}`);

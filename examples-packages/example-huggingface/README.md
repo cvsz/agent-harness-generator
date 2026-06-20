@@ -1,6 +1,6 @@
 # @metaharness/example-huggingface
 
-> One command scaffolds a multi-agent Hugging Face harness: model + dataset discovery, serverless inference, and Space exploration — wired to all MetaHarness hosts.
+> One command scaffolds a multi-agent Hugging Face gemini: model + dataset discovery, serverless inference, and Space exploration — wired to all MetaHarness hosts.
 
 > ⚠️ **Illustrative output.** Transcripts and example runs shown in this README are representative examples, not captured from a specific live run. Actual output depends on your HF token scope, chosen models, provider availability, and rate limits. Run the commands to see real results.
 
@@ -14,7 +14,7 @@
 
 ## Intro
 
-`@metaharness/example-huggingface` scaffolds a MetaHarness agent harness pre-wired to the official Hugging Face JavaScript SDK (`@huggingface/inference` + `@huggingface/hub`). One command produces a project with three specialized agents, tiered model routing, a scoped MCP policy, and a `/hf-discover` slash command — ready to run against any of the nine supported hosts (Claude Code, Codex, Copilot, GitHub Actions, Hermes, OpenClaw, OpenCode, pi-dev, RVM).
+`@metaharness/example-huggingface` scaffolds a MetaHarness agent gemini pre-wired to the official Hugging Face JavaScript SDK (`@huggingface/inference` + `@huggingface/hub`). One command produces a project with three specialized agents, tiered model routing, a scoped MCP policy, and a `/hf-discover` slash command — ready to run against any of the nine supported hosts (Claude Code, Codex, Copilot, GitHub Actions, Hermes, OpenClaw, OpenCode, pi-dev, RVM).
 
 **This scaffold IS:**
 - A ready-made starting point for agents that discover open models, run serverless inference, and explore Spaces.
@@ -37,7 +37,7 @@
 | **Serverless inference** | `inference-executor` calls `InferenceClient` for chat completion, text classification, feature extraction, and text-to-image against the HF Inference provider (free) or a named partner provider |
 | **Space exploration** | `hub-planner` lists Spaces (`listSpaces`) linked to the discovered model so the agent can surface live demo URLs |
 | **Tiered model routing** | Haiku for Hub API fan-out; Sonnet for model selection reasoning and verification |
-| **MCP default-deny** | `.harness/mcp-policy.json` grants only `WebFetch`, `WebSearch`, `Read`, `Write`; `Bash` and all MCP server tools are denied by default |
+| **MCP default-deny** | `.gemini/mcp-policy.json` grants only `WebFetch`, `WebSearch`, `Read`, `Write`; `Bash` and all MCP server tools are denied by default |
 | **Slash command** | `/hf-discover` fires the full three-agent pipeline from a natural-language task description |
 | **Verification gate** | `verifier` agent re-runs a lightweight read-back (e.g. re-classify a sample) before marking output done |
 | **All-host scaffolding** | `--host all` emits config for all nine MetaHarness hosts in one run |
@@ -151,7 +151,7 @@ Expected flow (illustrative):
 
 **`inference-executor`** (Tier 3 — Sonnet): Receives the ranked model list. Reasons about which model best fits the user's intent (task type, language, size trade-off). Calls `InferenceClient` with the appropriate method (`chatCompletion`, `textClassification`, `featureExtraction`, `textToImage`, etc.). Returns structured output with the model ID, provider used, and raw result.
 
-**`verifier`** (Tier 3 — Sonnet): Re-reads the inference result against the original task specification. For classification tasks, re-runs the inference on a distinct sample to confirm score consistency. For generation tasks, checks that the output length and format match expectations. Only after passing the verification gate does the harness mark the task as done.
+**`verifier`** (Tier 3 — Sonnet): Re-reads the inference result against the original task specification. For classification tasks, re-runs the inference on a distinct sample to confirm score consistency. For generation tasks, checks that the output length and format match expectations. Only after passing the verification gate does the gemini mark the task as done.
 
 ### Routing tiers
 
@@ -163,7 +163,7 @@ Expected flow (illustrative):
 
 ### MCP policy (granted tools only)
 
-The `.harness/mcp-policy.json` grants a minimal surface under ADR-022 default-deny:
+The `.gemini/mcp-policy.json` grants a minimal surface under ADR-022 default-deny:
 
 | Tool | Reason granted |
 |---|---|
@@ -172,7 +172,7 @@ The `.harness/mcp-policy.json` grants a minimal surface under ADR-022 default-de
 | `Read` | Read local agent prompt files and scaffolded config |
 | `Write` | Write inference result to a local output file for read-back verification |
 
-All other tools — including `Bash`, `Edit`, and all MCP server tools — are explicitly denied. An audit log is written to `.harness/audit.jsonl` on every tool call.
+All other tools — including `Bash`, `Edit`, and all MCP server tools — are explicitly denied. An audit log is written to `.gemini/audit.jsonl` on every tool call.
 
 ---
 
@@ -183,5 +183,5 @@ All other tools — including `Bash`, `Edit`, and all MCP server tools — are e
 - Hugging Face JS libraries docs: [huggingface.co/docs/huggingface.js/en/index](https://huggingface.co/docs/huggingface.js/en/index)
 - Inference Providers docs: [huggingface.co/docs/inference-providers/index](https://huggingface.co/docs/inference-providers/index)
 - HF Access Tokens: [huggingface.co/settings/tokens](https://huggingface.co/settings/tokens)
-- ADR-061 (this design): `docs/adrs/ADR-061-example-huggingface.md` in [ruvnet/agent-harness-generator](https://github.com/ruvnet/agent-harness-generator)
+- ADR-061 (this design): `docs/adrs/ADR-061-example-huggingface.md` in [ruvnet/agent-gemini-generator](https://github.com/ruvnet/agent-gemini-generator)
 - ADR-051 (examples program): `docs/adrs/ADR-051-third-party-sdk-showcase-examples.md`

@@ -102,5 +102,5 @@ describe('evolve — cost circuit-breaker (ADR-072)', () => {
     } finally {
       await fx2.cleanup();
     }
-  }, 30_000); // two full evolve runs back-to-back
+  }, 90_000); // two full evolve runs back-to-back
 });

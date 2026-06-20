@@ -2,7 +2,7 @@
 
 **Status**: Proposed
 **Date**: 2026-06-17
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-051 (examples program), ADR-022 (MCP default-deny), ADR-026 (tiered routing), ADR-050 (verification-gated output)
 
 ---
@@ -33,7 +33,7 @@ The alternative library **ethers.js v6** (npm package `ethers`) remains
 popular and is included as a documented secondary option, but viem is
 chosen as primary because its explicit `PublicClient` / `WalletClient`
 split enforces the read-vs-write boundary at the type level, which is the
-safest default for an agent harness.
+safest default for an agent gemini.
 
 This is a regulated-adjacent domain (financial assets) so the example
 operates on a **public testnet by default**, never holds mainnet private
@@ -95,7 +95,7 @@ One `/slash` command:
 
 ### MCP policy — granted tools
 
-The scoped `.harness/mcp-policy.json` applies **default-deny** (ADR-022)
+The scoped `.gemini/mcp-policy.json` applies **default-deny** (ADR-022)
 and grants only:
 
 ```json
@@ -115,7 +115,7 @@ and grants only:
 ```
 
 `web3_sendTransaction` is listed in the policy but blocked at the
-harness gate unless `--allow-send` is explicitly passed at scaffold time;
+gemini gate unless `--allow-send` is explicitly passed at scaffold time;
 the agent receives a clear error if it attempts the tool without the flag.
 
 ### Auth model
@@ -142,7 +142,7 @@ the agent receives a clear error if it attempts the tool without the flag.
 4. **No mainnet private keys**: the scaffold README and the generated
    `.env.example` carry a prominent warning that `WEB3_PRIVATE_KEY` must
    never hold a mainnet private key.
-5. **MCP audit log**: every tool call is logged to `.harness/audit.jsonl`
+5. **MCP audit log**: every tool call is logged to `.gemini/audit.jsonl`
    so the operator can review what the agent attempted.
 
 ---
@@ -151,7 +151,7 @@ the agent receives a clear error if it attempts the tool without the flag.
 
 ### Positive
 
-- Demonstrates that a generated harness can safely interact with a live
+- Demonstrates that a generated gemini can safely interact with a live
   blockchain without ever risking real funds, making it concrete for web3
   developers evaluating metaharness.
 - The `PublicClient`-first model and explicit `simulateContract` gate are

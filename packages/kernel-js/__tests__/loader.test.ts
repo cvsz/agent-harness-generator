@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 //
 // Loader + pure-JS fallback backend (ADR-002a §fallback). These tests pin the
-// invariant that made every generated harness fail before: loadKernel() must
+// invariant that made every generated gemini fail before: loadKernel() must
 // ALWAYS resolve to a working backend, even with no native NAPI package and no
 // wasm pkg/ present. On a plain CI host that means the js backend answers.
 

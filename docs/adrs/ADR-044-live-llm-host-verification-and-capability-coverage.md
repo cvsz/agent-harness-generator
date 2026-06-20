@@ -2,7 +2,7 @@
 
 **Status**: Proposed
 **Date**: 2026-06-16
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Supersedes**: none
 **Related**: ADR-004 (host integration model), ADR-022 (MCP primitive / default-deny), ADR-028 (skew detection & liveness), ADR-037 (DRACO OpenRouter fusion — source of the live transport), ADR-033 (host-github-actions)
 
@@ -18,7 +18,7 @@ against the kernel's `HarnessSpec` contract (`packages/kernel-js/src/types.ts`).
 (valid JSON/TOML, dep present) and runs a real `claude -p` end-to-end **only**
 for claude-code, and **only** when the Anthropic `claude` CLI is on PATH. The
 other eight hosts — and claude-code on CI — fall back to schema/dep checks.
-Nothing proves a generated harness's *content* (system prompt, agent roster,
+Nothing proves a generated gemini's *content* (system prompt, agent roster,
 tool/MCP manifest) is actually usable by a real model, and there is no path that
 exercises the non-Anthropic hosts against a live provider at all.
 
@@ -27,13 +27,13 @@ exercises the non-Anthropic hosts against a live provider at all.
 agents, hooks, permissions, statusLine`. Most adapters emit only a subset.
 Several drop load-bearing fields silently, and three contain concrete defects
 (below). The specs are populated by the CLI (`manifest.ts`); the loss is at the
-adapter layer, so a harness can declare agents/prompt/permissions and have the
+adapter layer, so a gemini can declare agents/prompt/permissions and have the
 host config never reflect them.
 
 ## Decision
 
-1. **Add a live-LLM verification tier** — `scripts/verify-harness-live.mjs` —
-   that extracts each harness's capability surface from its emitted config and
+1. **Add a live-LLM verification tier** — `scripts/verify-gemini-live.mjs` —
+   that extracts each gemini's capability surface from its emitted config and
    validates it against a **real model via OpenRouter** (provider-agnostic, so
    all nine hosts are covered, not just Anthropic). The key is sourced from the
    `OPENROUTER_API_KEY` GCP secret (env first, `gcloud secrets versions access`
@@ -66,13 +66,13 @@ host config never reflect them.
 
 - **⁸ opencode permissions wired to the wrong field.** `opencodeJson()` reads
   `(spec as any).mcpPolicy`, but the kernel field is `spec.permissions`. A
-  harness's allow/deny posture is silently never emitted — it always writes
+  gemini's allow/deny posture is silently never emitted — it always writes
   empty `allow:[]/deny:[]`. (`packages/host-opencode/src/index.ts`)
 - **⁷ opencode never emits `.opencode/agents/`** despite its own header comment
   documenting that surface. `spec.agents` is dropped.
 - **¹⁰ rvm capability table is always empty.** `generateConfig` calls
   `buildCapabilityTable([])` with a hard-coded empty array, so the entire RVM
-  capability-token security model emits nothing regardless of the harness's
+  capability-token security model emits nothing regardless of the gemini's
   claims. (`packages/host-rvm/src/index.ts`)
 
 ### Field-drop findings (capability gaps)
@@ -94,7 +94,7 @@ host config never reflect them.
 
 Tracked in REVIEW-PROGRESS.md. A host reaches 100% when, for every `HarnessSpec`
 field the host can represent: (a) the adapter emits it, (b) a unit test asserts
-the emission, and (c) `verify-harness-live.mjs` confirms a real model sees the
+the emission, and (c) `verify-gemini-live.mjs` confirms a real model sees the
 resulting capability surface. Fields genuinely N/A for a host (e.g. MCP on pi-dev/
 rvm by design) are excluded from the denominator and noted, never silently.
 

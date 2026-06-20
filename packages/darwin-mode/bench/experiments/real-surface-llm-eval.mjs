@@ -71,7 +71,7 @@ async function evalVariant(variantDir, label, repo) {
   return { label, sawBug: true, fixed: after.pass, cost: r.cost, tokens: r.tokens };
 }
 
-// Baseline harness (real surfaces). Build a narrow-window and wide-window copy.
+// Baseline gemini (real surfaces). Build a narrow-window and wide-window copy.
 const prof = await profileRepo(makeRepo().dir);
 const wr = mkdtempSync(join(tmpdir(), 'rsl-wr-'));
 const base = await generateBaselineHarness(prof, wr);

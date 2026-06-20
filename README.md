@@ -2,19 +2,19 @@
 
 # MetaHarness
 
-### Mint a custom AI agent harness from any repo.
+### Mint a custom AI agent gemini from any repo.
 
-`npx metaharness` · [open the Studio →](https://ruvnet.github.io/agent-harness-generator/)
+`npx metaharness` · [open the Studio →](https://ruvnet.github.io/agent-gemini-generator/)
 
-<sub>(Repo: `ruvnet/agent-harness-generator` · CLI: `metaharness` · Library: `@ruvnet/agent-harness-generator`)</sub>
+<sub>(Repo: `ruvnet/agent-gemini-generator` · CLI: `metaharness` · Library: `@ruvnet/agent-gemini-generator`)</sub>
 
-[![Open the Studio](https://img.shields.io/badge/Studio-open_in_browser_↗-7c5cff?style=for-the-badge&logo=githubpages&logoColor=white)](https://ruvnet.github.io/agent-harness-generator/)
+[![Open the Studio](https://img.shields.io/badge/Studio-open_in_browser_↗-7c5cff?style=for-the-badge&logo=githubpages&logoColor=white)](https://ruvnet.github.io/agent-gemini-generator/)
 [![User guide](https://img.shields.io/badge/User_guide-plain_language-22c55e?style=for-the-badge)](docs/USERGUIDE.md)
 [![Tests — 568 passing](https://img.shields.io/badge/tests-568%20passing-22c55e?style=for-the-badge)](docs/ARCHITECTURE.md)
-[![npm publish smoke](https://github.com/ruvnet/agent-harness-generator/actions/workflows/published-smoke.yml/badge.svg)](https://github.com/ruvnet/agent-harness-generator/actions/workflows/published-smoke.yml)
+[![npm publish smoke](https://github.com/ruvnet/agent-gemini-generator/actions/workflows/published-smoke.yml/badge.svg)](https://github.com/ruvnet/agent-gemini-generator/actions/workflows/published-smoke.yml)
 [![License MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](LICENSE)
 
-[![Agent Harness Studio](docs/web-ui/screenshot-desktop.png)](https://ruvnet.github.io/agent-harness-generator/)
+[![Agent Gemini Studio](docs/web-ui/screenshot-desktop.png)](https://ruvnet.github.io/agent-gemini-generator/)
 
 </div>
 
@@ -26,13 +26,13 @@
 
 `metaharness` mints those, on demand, from a GitHub URL or a blank slate. **It is not another agent framework. It is a factory for agent frameworks.**
 
-The model is replaceable. The harness is the product.
+The model is replaceable. The gemini is the product.
 
 ## What it gives you
 
 In under 60 seconds, in your browser, with nothing leaving your machine:
 
-- A custom AI agent harness for your repo (or any repo)
+- A custom AI agent gemini for your repo (or any repo)
 - Recommended agents, skills, slash commands, MCP tools
 - A scoped memory namespace + governance policy
 - Witness-signed provenance + release gates
@@ -44,7 +44,7 @@ Output is an npm-publishable `.zip` with **your name on it, your branding, your 
 
 - **Score any repo before you build it.** `npx metaharness score <repo>` reads
   the repo (never runs it) and prints a one-screen report card — how well a
-  harness fits, how likely it is to build, how safe the tools are, and the
+  gemini fits, how likely it is to build, how safe the tools are, and the
   rough **cost per run** — so you know what you'll get before scaffolding.
 - **Pick the cheapest model that's good enough.** [`@metaharness/router`](https://www.npmjs.com/package/@metaharness/router)
   routes each request to the right model from your own results — same quality,
@@ -52,34 +52,34 @@ Output is an npm-publishable `.zip` with **your name on it, your branding, your 
   data** for a sharper fit (`npm i @metaharness/router`). Add the optional
   [`@ruvector/tiny-dancer`](https://www.npmjs.com/package/@ruvector/tiny-dancer)
   to train a fast native model instead — same training data, no API change.
-- **Let your harness improve itself.** Every scaffold now ships with **Darwin Mode**
+- **Let your gemini improve itself.** Every scaffold now ships with **Darwin Mode**
   ([`@metaharness/darwin`](https://www.npmjs.com/package/@metaharness/darwin)) wired in —
-  run `npm run evolve` and the harness mutates its own config, tests each change in a
-  sandbox, and keeps only what *measurably* improves. The model stays frozen; the harness
+  run `npm run evolve` and the gemini mutates its own config, tests each change in a
+  sandbox, and keeps only what *measurably* improves. The model stays frozen; the gemini
   evolves. Safe by default (no network, no API key; pure refactor/tuning behind a safety
   gate). Validated on real **SWE-bench Lite** bug-fixing. `--no-darwin` to skip.
 
 ## Tune it to your project — then ship it as your own npm
 
-A generated harness is a **starting point you own**, not a fixed framework. Open
+A generated gemini is a **starting point you own**, not a fixed framework. Open
 it and make it yours:
 
 - **Keep only what your repo needs.** Delete the agents, skills, slash commands,
   and MCP servers you won't use — the scaffold ships a recommended set, but a
   payments service and a docs site want very different harnesses. A smaller,
-  targeted harness is faster, cheaper, and easier to reason about. `harness
-  doctor` / `harness validate` keep it healthy as you trim.
+  targeted gemini is faster, cheaper, and easier to reason about. `gemini
+  doctor` / `gemini validate` keep it healthy as you trim.
 - **Optimize the model routing for your work.** Swap the per-task model tiers,
   tighten the governance policy, point the memory namespace at your domain. The
-  harness is config you control, not a black box.
+  gemini is config you control, not a black box.
 - **Publish it as your own package for the whole org.** Rename it, set your
   scope, and `npm publish` — now anyone on your team runs
-  `npx @your-org/your-harness` and gets the *same* repo-tuned agent. One
+  `npx @your-org/your-gemini` and gets the *same* repo-tuned agent. One
   command, org-wide, versioned like any other dependency. (The 19
   [`@metaharness/*`](examples-packages/) examples are exactly this pattern,
   published live.)
 
-**Make older, cheaper models punch like frontier ones.** The right harness
+**Make older, cheaper models punch like frontier ones.** The right gemini
 isn't a pile of extra steps bolted onto an expensive model — it's putting the
 *right* model on each task and getting out of the way. Our [DRACO](packages/bench/draco/)
 benchmark proves it: a small, cheap model delivers **frontier-quality** research
@@ -94,9 +94,9 @@ learned from your own eval logs. `npm i @metaharness/router`.
 
 ```bash
 # In the browser — zero install, nothing leaves the page
-open https://ruvnet.github.io/agent-harness-generator/
+open https://ruvnet.github.io/agent-gemini-generator/
 
-# Or in the terminal — the same harness (behaviourally equivalent output)
+# Or in the terminal — the same gemini (behaviourally equivalent output)
 npx metaharness my-bot --template vertical:coding --host claude-code
 cd my-bot && npx . --help
 ```
@@ -107,11 +107,11 @@ cd my-bot && npx . --help
 npx metaharness --wizard
 ```
 
-**Already have a repo you want a harness for?**
+**Already have a repo you want a gemini for?**
 
 ```bash
-harness analyze-repo .                       # local — deterministic analysis only
-harness analyze-repo . --scaffold my-bot     # materialise the recommended harness
+gemini analyze-repo .                       # local — deterministic analysis only
+gemini analyze-repo . --scaffold my-bot     # materialise the recommended gemini
 ```
 
 No repository code is executed. Inferred build/test commands are emitted as `trust: inferred · execution: disabled`.
@@ -122,7 +122,7 @@ No repository code is executed. Inferred build/test commands are emitted as `tru
 
 ## Hosts
 
-The same harness output runs on **nine** agent hosts — eight interactive, plus GitHub Actions (CI/CD):
+The same gemini output runs on **nine** agent hosts — eight interactive, plus GitHub Actions (CI/CD):
 
 | Host | What ships | Notes |
 |---|---|---|
@@ -145,9 +145,9 @@ See [ADR-004 — Host integration model](docs/adrs/ADR-004-host-integration-mode
 MCP is included as a first-class **adapter surface, not the identity**. It is gated and default-deny ([ADR-022](docs/adrs/ADR-022-mcp-primitive.md)):
 
 - Modes: `off` · `local` (stdio) · `remote` (HTTPS + auth)
-- Emits `src/mcp/{server,tools,resources,prompts,policy,audit}.ts` + a scannable `.harness/mcp-policy.json`
+- Emits `src/mcp/{server,tools,resources,prompts,policy,audit}.ts` + a scannable `.gemini/mcp-policy.json`
 - Safe defaults: no network, no shell, no file-write, approve-dangerous, 30s timeout, 8 calls/turn, audit on
-- `harness mcp-scan <path>` — *"npm audit for agent tools"*: static-only scan flagging shell/network grants, missing audit/timeouts, wildcard permissions, unguarded secrets, unpinned deps. Exits 1 on any HIGH.
+- `gemini mcp-scan <path>` — *"npm audit for agent tools"*: static-only scan flagging shell/network grants, missing audit/timeouts, wildcard permissions, unguarded secrets, unpinned deps. Exits 1 on any HIGH.
 
 ---
 
@@ -215,29 +215,29 @@ All 18 are live on npm under [`@metaharness`](https://www.npmjs.com/org/metaharn
 
 ## Day-to-day commands
 
-After scaffolding, every harness has a `harness` CLI:
+After scaffolding, every gemini has a `gemini` CLI:
 
 | You're trying to … | Subcommand |
 |---|---|
-| Smoke-check the scaffold | `harness doctor` |
-| Run every release gate | `harness validate` |
-| Check kernel ↔ harness compatibility | `harness diag` |
-| Score the harness 0-100 with badges | `harness score` |
-| Pre-scaffold: is this REPO ready for an agent? | `harness genome <repo>` |
+| Smoke-check the scaffold | `gemini doctor` |
+| Run every release gate | `gemini validate` |
+| Check kernel ↔ gemini compatibility | `gemini diag` |
+| Score the gemini 0-100 with badges | `gemini score` |
+| Pre-scaffold: is this REPO ready for an agent? | `gemini genome <repo>` |
 | Pre-scaffold: fit/cost/safety report card for a repo | `metaharness score <repo>` |
-| MCP threat-model artifact for a PR review | `harness threat-model` |
-| Declare OIA v0.1 layer alignment | `harness oia-manifest` |
-| File a useful support ticket | `harness diag --bundle > bundle.json` |
-| Diff two harnesses | `harness compare a/ b/` |
-| Share MCP + Bash + claims config for review | `harness export-config` |
-| Run npm-audit per-harness | `harness audit --bundle > audit.json` |
-| Emit SPDX-2.3 SBOM | `harness sbom` |
-| Drift-detect against the latest template | `harness upgrade` |
-| Sign / verify the witness | `harness sign` · `harness verify` |
-| Pin the manifest to IPFS | `harness publish --confirm` |
-| Recommend a harness from a repo | `harness analyze-repo` |
+| MCP threat-model artifact for a PR review | `gemini threat-model` |
+| Declare OIA v0.1 layer alignment | `gemini oia-manifest` |
+| File a useful support ticket | `gemini diag --bundle > bundle.json` |
+| Diff two harnesses | `gemini compare a/ b/` |
+| Share MCP + Bash + claims config for review | `gemini export-config` |
+| Run npm-audit per-gemini | `gemini audit --bundle > audit.json` |
+| Emit SPDX-2.3 SBOM | `gemini sbom` |
+| Drift-detect against the latest template | `gemini upgrade` |
+| Sign / verify the witness | `gemini sign` · `gemini verify` |
+| Pin the manifest to IPFS | `gemini publish --confirm` |
+| Recommend a gemini from a repo | `gemini analyze-repo` |
 
-21 subcommands total. Every one respects `--help` / `-h`. Shell completion: `harness completions bash | zsh | fish`.
+21 subcommands total. Every one respects `--help` / `-h`. Shell completion: `gemini completions bash | zsh | fish`.
 
 📖 Full reference: [docs/USAGE.md](docs/USAGE.md)
 
@@ -255,7 +255,7 @@ across Rust × 3 OS + WASM × 3 OS + Node 20+22 × 3 OS + Bench + pack+install �
 |---|---|
 | Rust kernel (WASM + NAPI-RS) | Shipped — 7 subsystems |
 | 6 host adapters | claude-code · codex · pi-dev · hermes · openclaw · rvm |
-| 17 `harness` subcommands | Shipped |
+| 17 `gemini` subcommands | Shipped |
 | 7 Codex skills | Shipped |
 | Claude marketplace plugin | Shipped + schema-validated |
 | Witness signing (Ed25519) | Shipped + tamper-tested |
@@ -264,16 +264,16 @@ across Rust × 3 OS + WASM × 3 OS + Node 20+22 × 3 OS + Bench + pack+install �
 | CI matrix | 16 jobs green |
 | Security pipeline | cargo-audit · cargo-deny · npm-audit · CodeQL · SBOM (SPDX-2.3) |
 | Publish pipeline | GCP WIF + 2 gates + 11 packages + IPFS pin |
-| Agent Harness Studio | Live at <https://ruvnet.github.io/agent-harness-generator/> |
+| Agent Gemini Studio | Live at <https://ruvnet.github.io/agent-gemini-generator/> |
 
 ---
 
 ## Architecture in 30 seconds
 
 ```
-You (harness author)
-   └→ agent-harness-generator    ← the factory
-        └→ Your harness (.zip)    ← what you ship
+You (gemini author)
+   └→ agent-gemini-generator    ← the factory
+        └→ Your gemini (.zip)    ← what you ship
              ├ npx <your-name>     ← your identity
              ├ <your agents>       ← your content
              └ @metaharness/kernel       ← shared primitives (Rust + WASM + NAPI-RS)
@@ -281,7 +281,7 @@ You (harness author)
                        └→ LLM providers
 ```
 
-You operate the factory. The factory produces your harness. Your users never see the factory — only the brand and CLI you ship. The kernel ships as `@metaharness/kernel` (Rust → wasm-pack + NAPI-RS); your content stays yours.
+You operate the factory. The factory produces your gemini. Your users never see the factory — only the brand and CLI you ship. The kernel ships as `@metaharness/kernel` (Rust → wasm-pack + NAPI-RS); your content stays yours.
 
 📖 Deeper: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) · [docs/adrs/INDEX.md](docs/adrs/INDEX.md) (31 ADRs)
 
@@ -303,8 +303,8 @@ You operate the factory. The factory produces your harness. Your users never see
 ## Developer quick-start
 
 ```bash
-git clone https://github.com/ruvnet/agent-harness-generator
-cd agent-harness-generator
+git clone https://github.com/ruvnet/agent-gemini-generator
+cd agent-gemini-generator
 
 cargo test --workspace
 cargo clippy --workspace --all-targets -- -D warnings
@@ -321,7 +321,7 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Related
 
-- [**ruflo**](https://github.com/ruvnet/ruflo) — the meta-harness this generator factors apart
+- [**ruflo**](https://github.com/ruvnet/ruflo) — the meta-gemini this generator factors apart
 - [**ruvector**](https://github.com/ruvnet/ruvector) — vector + agentic database (memory backend)
 - [**@ruvector/emergent-time**](https://www.npmjs.com/package/@ruvector/emergent-time) — memory-decay clock the kernel uses
 
@@ -334,7 +334,7 @@ MIT — see [LICENSE](LICENSE).
 ### What is MetaHarness?
 
 MetaHarness is a CLI and browser Studio that turns any GitHub repo (or a
-blank slate) into a custom AI agent harness. The output is a branded,
+blank slate) into a custom AI agent gemini. The output is a branded,
 npm-publishable package with its own `npx <name>` CLI, MCP server, memory,
 governance policy, and Ed25519 witness-signed releases. Runs on Claude
 Code, OpenAI Codex, pi.dev, Hermes, OpenClaw, and RVM.
@@ -342,7 +342,7 @@ Code, OpenAI Codex, pi.dev, Hermes, OpenClaw, and RVM.
 ### How is MetaHarness different from an agent framework?
 
 Frameworks help **developers** build agents. MetaHarness helps
-**repositories** ship agents. The model is replaceable; the harness is
+**repositories** ship agents. The model is replaceable; the gemini is
 the product.
 
 ### Do I need to run a server?
@@ -371,10 +371,10 @@ boost recall for unusual repos.
 
 ### Is the output really npm-publishable?
 
-Yes — the generated harness ships with `package.json`, `bin`, a working
-CLI, and `harness validate` to gate releases. `harness sign` adds the
-Ed25519 witness; `harness sbom` emits SPDX-2.3.
+Yes — the generated gemini ships with `package.json`, `bin`, a working
+CLI, and `gemini validate` to gate releases. `gemini sign` adds the
+Ed25519 witness; `gemini sbom` emits SPDX-2.3.
 
 ---
 
-> **Keywords:** metaharness, AI agent CLI, AI agent scaffold, AI agent generator, repo to agent, GitHub repo to AI agent, agent harness, agent harness generator, agent framework alternative, agentic AI, agentic workflow, autonomous AI agents, multi-agent framework, multi-agent system, MCP, MCP server, model context protocol, Claude Code plugin, OpenAI Codex plugin, Anthropic agents, GPT agent, Codex agent, pi.dev extension, hermes agent, Nous Research, OpenClaw, RVM agent, vertical AI agents, custom AI CLI, npx metaharness, npm create AI agent, Rust WASM agent kernel, NAPI-RS, wasm-bindgen, agent memory, ReasoningBank, HNSW vector search, emergent time, witness manifest, Ed25519 signed, provenance, SBOM, SPDX, SLSA, plugin marketplace, IPFS registry, drift detection, anti-slop, TDD agents, self-evolving agents, federated agents, swarm intelligence, GCP Workload Identity Federation, Secret Manager, npm provenance, repo-aware AI, repo-native CLI, repo factory.
+> **Keywords:** metaharness, AI agent CLI, AI agent scaffold, AI agent generator, repo to agent, GitHub repo to AI agent, agent gemini, agent gemini generator, agent framework alternative, agentic AI, agentic workflow, autonomous AI agents, multi-agent framework, multi-agent system, MCP, MCP server, model context protocol, Claude Code plugin, OpenAI Codex plugin, Anthropic agents, GPT agent, Codex agent, pi.dev extension, hermes agent, Nous Research, OpenClaw, RVM agent, vertical AI agents, custom AI CLI, npx metaharness, npm create AI agent, Rust WASM agent kernel, NAPI-RS, wasm-bindgen, agent memory, ReasoningBank, HNSW vector search, emergent time, witness manifest, Ed25519 signed, provenance, SBOM, SPDX, SLSA, plugin marketplace, IPFS registry, drift detection, anti-slop, TDD agents, self-evolving agents, federated agents, swarm intelligence, GCP Workload Identity Federation, Secret Manager, npm provenance, repo-aware AI, repo-native CLI, repo factory.

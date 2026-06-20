@@ -1,6 +1,6 @@
 ---
 name: oia-manifest
-description: Emit .harness/oia-manifest.json declaring layer alignment with the OIA v0.1 9-layer reference architecture. Self-describes the harness's MCP wiring, witness signing, audit log, identity posture (always 'none' at v0.1). --check verifies an existing manifest, --dry-run prints without writing, --json emits to stdout.
+description: Emit .gemini/oia-manifest.json declaring layer alignment with the OIA v0.1 9-layer reference architecture. Self-describes the gemini's MCP wiring, witness signing, audit log, identity posture (always 'none' at v0.1). --check verifies an existing manifest, --dry-run prints without writing, --json emits to stdout.
 ---
 
 # oia-manifest
@@ -10,7 +10,7 @@ description: Emit .harness/oia-manifest.json declaring layer alignment with the 
 
 ## What it does
 
-Emits `.harness/oia-manifest.json` — the harness's self-assessment against
+Emits `.gemini/oia-manifest.json` — the gemini's self-assessment against
 the **Open Intelligence Architecture (OIA) v0.1** 9-layer reference model
 published by the Agentics Foundation at <https://oia.agentics.org>.
 
@@ -36,18 +36,18 @@ ABOVE the host adapter contract and BELOW the MCP policy gate.
 ## Usage from Codex
 
 ```
-/oia-manifest path=./my-harness
-/oia-manifest path=./my-harness check=true
-/oia-manifest path=./my-harness dry-run=true
+/oia-manifest path=./my-gemini
+/oia-manifest path=./my-gemini check=true
+/oia-manifest path=./my-gemini dry-run=true
 ```
 
 ## Equivalent CLI
 
 ```bash
-harness oia-manifest ./my-harness                # write .harness/oia-manifest.json
-harness oia-manifest ./my-harness --check        # validate existing manifest
-harness oia-manifest ./my-harness --dry-run      # stdout, no file write
-harness oia-manifest ./my-harness --json         # stdout JSON
+gemini oia-manifest ./my-gemini                # write .gemini/oia-manifest.json
+gemini oia-manifest ./my-gemini --check        # validate existing manifest
+gemini oia-manifest ./my-gemini --dry-run      # stdout, no file write
+gemini oia-manifest ./my-gemini --json         # stdout JSON
 ```
 
 ## Verdict + exit codes (--check)
@@ -56,7 +56,7 @@ harness oia-manifest ./my-harness --json         # stdout JSON
 |---|---|---|
 | `PASS` | 0 | manifest shape ok, oiaVersion echoed |
 | `DRIFT` | 1 | shape mismatch — per-field reasons surfaced |
-| `FAIL no manifest` | 2 | `.harness/oia-manifest.json` missing |
+| `FAIL no manifest` | 2 | `.gemini/oia-manifest.json` missing |
 
 ## Sample manifest (excerpt)
 
@@ -74,7 +74,7 @@ harness oia-manifest ./my-harness --json         # stdout JSON
     "security": { "status": "full", "implementation": "mcp-policy.json + ADR-022" }
   },
   "adjacentStandards": {
-    "mcp": { "mode": "local", "policyPath": ".harness/mcp-policy.json" }
+    "mcp": { "mode": "local", "policyPath": ".gemini/mcp-policy.json" }
   },
   "discoveryEndpoint": null,
   "registryUrl": null
@@ -89,9 +89,9 @@ default-deny posture is not negotiable for external identity claims.
 
 ## Related skills
 
-- `validate-harness` (iter 22) — release-readiness umbrella
+- `validate-gemini` (iter 22) — release-readiness umbrella
 - `threat-model` (iter 114) — MCP threat-model for PR/compliance review
-- `diag-harness` (iter 70) — kernel-version skew check
+- `diag-gemini` (iter 70) — kernel-version skew check
 
 ## See also
 

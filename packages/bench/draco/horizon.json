@@ -1,6 +1,6 @@
 {
-  "objective": "Build DRACO — Cross-Domain Benchmark for Deep Research (ADR-037) as the quality gate for the vertical:research harness, with a re-runnable PROOF score",
-  "repo": "ruvnet/agent-harness-generator",
+  "objective": "Build DRACO — Cross-Domain Benchmark for Deep Research (ADR-037) as the quality gate for the vertical:research gemini, with a re-runnable PROOF score",
+  "repo": "ruvnet/agent-gemini-generator",
   "adr": "docs/adrs/ADR-037-draco-deep-research-benchmark.md",
   "startedAt": "2026-06-14",
   "milestones": {
@@ -79,7 +79,7 @@
       }
     },
     "M5": {
-      "name": "harness draco subcommand + bench-baseline regression gate + CI job + README score row",
+      "name": "gemini draco subcommand + bench-baseline regression gate + CI job + README score row",
       "status": "COMPLETE",
       "completedParts": [
         "bench-baseline.mjs DRACO-aware (tokens/usd lower-is-better)",
@@ -87,13 +87,13 @@
         "README Quality-gates DRACO row"
       ],
       "remaining": [
-        "harness draco subcommand (ADR-031 bundle) — deferred to M5b; needs design re: running DRACO against a scaffolded research harness vs the corpus runner"
+        "gemini draco subcommand (ADR-031 bundle) — deferred to M5b; needs design re: running DRACO against a scaffolded research gemini vs the corpus runner"
       ]
     },
     "M6": {
       "name": "Fusion-vs-single-model ablation — the proof",
       "status": "COMPLETE",
-      "notes": "Run same corpus with single-model end-to-end vs fusion harness. Prove different-verifier-model design wins on grounding + faithfulness.",
+      "notes": "Run same corpus with single-model end-to-end vs fusion gemini. Prove different-verifier-model design wins on grounding + faithfulness.",
       "completedAt": "2026-06-14",
       "artifacts": [
         "packages/bench/src/draco/optimized.ts (DRACO_OPTIMIZED_MODELS + single-model baseline)",
@@ -104,25 +104,25 @@
       "metrics": {
         "testsAdded": 5,
         "totalBenchTests": 75,
-        "beyondSotaMechanism": "The optimised fusion harness uses an INDEPENDENT verifier (different model family) that catches fabricated citations + unsupported claims the single model self-approves. runAblation runs single vs fusion over the same corpus with the same transport + scorer, so the delta is attributable to ARCHITECTURE. fusionWins is strictly-greater (a tie is not a win).",
+        "beyondSotaMechanism": "The optimised fusion gemini uses an INDEPENDENT verifier (different model family) that catches fabricated citations + unsupported claims the single model self-approves. runAblation runs single vs fusion over the same corpus with the same transport + scorer, so the delta is attributable to ARCHITECTURE. fusionWins is strictly-greater (a tie is not a win).",
         "deterministicProof": "draco-ablation.test.ts crafts the real failure mode — single ships a dead/fabricated citation (grounding 0); fusion verify catches it, the fold drops it, fusion ships a resolving citation (grounding 1). fusionWins=true, delta>0, driven by grounding (and faithfulness with the judge). The MOCK --ablation CLI run is a tie (a mock cannot manufacture a win) — honest; the real beyond-SOTA delta needs --live and runs in the draco-judged cadence."
       }
     }
   },
   "lastSession": {
     "date": "2026-06-14",
-    "accomplished": "M6 complete: optimized fusion harness (DRACO_OPTIMIZED_MODELS) + single-model baseline + runAblation + --ablation CLI + 5 tests incl. a DETERMINISTIC proof that fusion catches a fabricated citation single ships (grounding 1 vs 0). 75/75 bench tests. The beyond-SOTA mechanism is proven offline; the real numeric delta runs in the keyed draco-judged cadence.",
-    "nextAction": "ALL 6 milestones (M1-M6) complete. Remaining: (a) the first REAL judged + ablation numbers when OPENROUTER_API_KEY is added to CI secrets (the draco-judged cadence writes runs/judged-*.json + an ablation result); (b) optional M5b harness draco subcommand (ADR-031 bundle) running DRACO against a scaffolded research harness. Update the README Benchmarks row with the real delta once the cadence has run."
+    "accomplished": "M6 complete: optimized fusion gemini (DRACO_OPTIMIZED_MODELS) + single-model baseline + runAblation + --ablation CLI + 5 tests incl. a DETERMINISTIC proof that fusion catches a fabricated citation single ships (grounding 1 vs 0). 75/75 bench tests. The beyond-SOTA mechanism is proven offline; the real numeric delta runs in the keyed draco-judged cadence.",
+    "nextAction": "ALL 6 milestones (M1-M6) complete. Remaining: (a) the first REAL judged + ablation numbers when OPENROUTER_API_KEY is added to CI secrets (the draco-judged cadence writes runs/judged-*.json + an ablation result); (b) optional M5b gemini draco subcommand (ADR-031 bundle) running DRACO against a scaffolded research gemini. Update the README Benchmarks row with the real delta once the cadence has run."
   },
   "liveFindings": {
     "date": "2026-06-14",
     "runs": "--threeway --live --limit=2 (frontier + cheap), pre cite-guard",
-    "result": "Thesis NOT reproduced at n=2 — orderings flip between runs (high variance). Frontier: vanilla 0.74 / harness 0.73 / fusion 0.34 (fusion collapsed — lossy cite=haiku stage truncated the dossier). Cheap: vanilla 0.76 / fusion 0.65 / harness 0.49.",
+    "result": "Thesis NOT reproduced at n=2 — orderings flip between runs (high variance). Frontier: vanilla 0.74 / gemini 0.73 / fusion 0.34 (fusion collapsed — lossy cite=haiku stage truncated the dossier). Cheap: vanilla 0.76 / fusion 0.65 / gemini 0.49.",
     "fixes": [
       "cite-guard: fuseResearch keeps the folded synthesis if a downstream stage returns <70% of its length (a citation pass must refine not discard) — landed after these runs",
       "DRACO_CHEAP_MODELS preset + --cheap flag for cheap confirmation before frontier spend"
     ],
     "honest": "Mechanism proven offline; live confirmation is WIP — needs the full 20-Q corpus + repeated runs (the weekly GCP-keyed draco-judged cadence accumulates these). No unearned beyond-SOTA claim. OPENROUTER_API_KEY added to GCP Secret Manager (cognitum-20260110, version 2, validated fetchable).",
-    "nextAction": "Run --threeway --live on the FULL corpus (no --limit) several times via the cadence to get a stable ordering; investigate whether the harness pipeline needs prompt tuning so structure reliably beats vanilla on coverage+faithfulness (the dims it should win)."
+    "nextAction": "Run --threeway --live on the FULL corpus (no --limit) several times via the cadence to get a stable ordering; investigate whether the gemini pipeline needs prompt tuning so structure reliably beats vanilla on coverage+faithfulness (the dims it should win)."
   }
 }

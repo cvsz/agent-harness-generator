@@ -1,15 +1,15 @@
 # MetaHarness: gaming vertical
 
-A ready-made multi-agent game-design pod scaffolded as a Claude Code harness. One command drops a working `claude-code` plugin directory on disk with four specialist agents wired up — a concept lead, a mechanics designer, a balance analyst, and a playtest critic — plus the project settings, slash commands, and MCP plumbing needed to actually run them. Aimed at solo designers, game-jam teams, and studios who want a structured pod for ideation and iteration instead of a single generalist prompt. This is a scaffold, not a game engine: it does not ship Unity/Unreal/Godot integrations, no asset pipeline, no live ops — it gives you the design loop, you bring the runtime.
+A ready-made multi-agent game-design pod scaffolded as a Claude Code gemini. One command drops a working `claude-code` plugin directory on disk with four specialist agents wired up — a concept lead, a mechanics designer, a balance analyst, and a playtest critic — plus the project settings, slash commands, and MCP plumbing needed to actually run them. Aimed at solo designers, game-jam teams, and studios who want a structured pod for ideation and iteration instead of a single generalist prompt. This is a scaffold, not a game engine: it does not ship Unity/Unreal/Godot integrations, no asset pipeline, no live ops — it gives you the design loop, you bring the runtime.
 
 ## Quickstart
 
 ```bash
 npx @metaharness/gaming@latest my-bot
-cd my-bot && npm install && harness doctor
+cd my-bot && npm install && gemini doctor
 ```
 
-The `harness doctor` step validates that Claude Code is on PATH, the plugin manifest parses, and each agent's model tier is reachable.
+The `gemini doctor` step validates that Claude Code is on PATH, the plugin manifest parses, and each agent's model tier is reachable.
 
 ## What you get
 
@@ -25,7 +25,7 @@ The `harness doctor` step validates that Claude Code is on PATH, the plugin mani
 
 ```bash
 # Validate the scaffold and the model routing
-harness doctor
+gemini doctor
 # => OK  plugin manifest
 # => OK  agents/concept-lead.md          (claude-opus)
 # => OK  agents/mechanics-designer.md    (claude-sonnet)
@@ -33,7 +33,7 @@ harness doctor
 # => OK  agents/playtest-critic.md       (claude-haiku)
 
 # Lint frontmatter, agent tier hints, and command routing
-harness validate
+gemini validate
 # => 4 agents, 4 commands, 0 errors
 
 # Run the pod headless against a design brief

@@ -1,4 +1,4 @@
-# Build, test, and deploy the Agent Harness Generator web UI to GitHub Pages.
+# Build, test, and deploy the Agent Gemini Generator web UI to GitHub Pages.
 # The UI is 100% client-side (no backend), so a static build is all Pages needs.
 name: pages
 
@@ -36,7 +36,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 26
           cache: npm
           cache-dependency-path: apps/web-ui/package-lock.json
 
@@ -51,7 +51,7 @@ jobs:
       - name: E2E (desktop + mobile)
         run: npm run e2e
 
-      - name: Build (base = /agent-harness-generator/)
+      - name: Build (base = /agent-gemini-generator/)
         run: npm run build
 
       # SPA + Pages: 404 falls back to index.html so deep links work.
@@ -92,10 +92,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 26
       - name: Wait for Pages CDN to settle
         # Pages serves through Fastly; new deploys take a few seconds
-        # to propagate. 30s is empirically enough on the agent-harness
+        # to propagate. 30s is empirically enough on the agent-gemini
         # repo without making the workflow slow.
         run: sleep 30
       - name: Probe the live Studio (2-stage HTTP check)

@@ -1,11 +1,11 @@
 {
   "name": "@metaharness/kernel",
   "version": "0.1.2",
-  "description": "Cross-platform kernel for the agent-harness-generator — wasm primary, NAPI-RS native fallback",
-  "homepage": "https://github.com/ruvnet/agent-harness-generator",
+  "description": "Cross-platform kernel for the agent-gemini-generator — wasm primary, NAPI-RS native fallback",
+  "homepage": "https://github.com/ruvnet/agent-gemini-generator",
   "repository": {
     "type": "git",
-    "url": "https://github.com/ruvnet/agent-harness-generator.git",
+    "url": "https://github.com/ruvnet/agent-gemini-generator.git",
     "directory": "packages/kernel-js"
   },
   "license": "MIT",
@@ -44,7 +44,7 @@
     "build:wasm": "RUSTFLAGS= wasm-pack build ../../crates/kernel-wasm --target nodejs --release --out-dir ../../packages/kernel-js/pkg && rm -f pkg/.gitignore && node -e \"const f=require('fs');const j=require('./pkg/package.json');j.type='commonjs';f.writeFileSync('./pkg/package.json',JSON.stringify(j,null,2)+'\\n')\""
   },
   "keywords": [
-    "agent-harness",
+    "agent-gemini",
     "mcp",
     "wasm",
     "kernel",

@@ -2,25 +2,25 @@
 
 > Brought up to date in iter 128.2 — published CLI is now `metaharness` (https://www.npmjs.com/package/metaharness). Install via `npx metaharness <name> ...`.
 
-Shows two harness instances coordinating via the federation transport.
+Shows two gemini instances coordinating via the federation transport.
 
 ## Scenario
 
-You have two instances of the same harness running on different machines (or in different processes). They share a tool registry and a memory namespace.
+You have two instances of the same gemini running on different machines (or in different processes). They share a tool registry and a memory namespace.
 
 ```bash
 # On host A:
 cd ops-bot/
-harness federate init host-A
-harness federate add host-B host-B ws://host-b.internal:9000 trusted
+gemini federate init host-A
+gemini federate add host-B host-B ws://host-b.internal:9000 trusted
 
 # On host B:
 cd ops-bot/
-harness federate init host-B
-harness federate add host-A host-A ws://host-a.internal:9000 trusted
+gemini federate init host-B
+gemini federate add host-A host-A ws://host-a.internal:9000 trusted
 ```
 
-Now either side can `harness federate list` to see the peer.
+Now either side can `gemini federate list` to see the peer.
 
 ## Trust tiers
 
@@ -51,7 +51,7 @@ The kernel only owns the envelope shape. Wire transport is host-side. Options:
 | QUIC (via midstreamer) | Low-latency LAN |
 | HTTP long-poll | Pi.dev (no MCP, no WS) |
 
-Pick one in your harness's init code and feed received envelopes to the kernel's admit logic.
+Pick one in your gemini's init code and feed received envelopes to the kernel's admit logic.
 
 ## What can't be federated yet
 

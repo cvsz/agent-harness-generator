@@ -1,8 +1,8 @@
-# What the benchmarks taught us → harness defaults
+# What the benchmarks taught us → gemini defaults
 
-Empirical findings from the full SWE-bench Lite (300) arc (official `swebench` Docker harness,
+Empirical findings from the full SWE-bench Lite (300) arc (official `swebench` Docker gemini,
 batch-verified — see `bench/results/RESULTS.md`). These are the *measured* reasons behind the
-recommended harness patterns. The headline: **the harness, not the model, is the dominant lever.**
+recommended gemini patterns. The headline: **the gemini, not the model, is the dominant lever.**
 
 ## 1. Closed-loop repair (test feedback) is the #1 lever — ~2× for free
 - open-loop single-shot: **7.7%** → + closed-loop repair (run the failing tests, feed the
@@ -18,7 +18,7 @@ recommended harness patterns. The headline: **the harness, not the model, is the
   retrieval. Don't assume better context = better output.
 
 ## 3. Format contract + fit-in-context unblocks weak/local models (0 → 13/25 applied)
-- A small local model emitted prose summaries instead of edits until the harness (a) served enough
+- A small local model emitted prose summaries instead of edits until the gemini (a) served enough
   context window, (b) carried the search/replace **format contract in a system message + worked
   example**, and (c) **shrank per-file context to fit the window** (truncation silently dropped the
   instruction). Apply-rate went 0 → ~50%.
@@ -42,8 +42,8 @@ recommended harness patterns. The headline: **the harness, not the model, is the
 ## 6. The repair lift is model-bound below a capability floor (~14B)
 - Repair did nothing for a 7B (4%→4%) but lifted a 14B (8%→12%) and doubled a hosted model. The loop
   needs the model to *occasionally* produce a correct-ish patch to converge toward.
-- **Recommendation:** don't expect harness scaffolding to rescue a model below the task's reasoning
-  floor; pick the smallest model *above* it, then let the harness multiply it.
+- **Recommendation:** don't expect gemini scaffolding to rescue a model below the task's reasoning
+  floor; pick the smallest model *above* it, then let the gemini multiply it.
 
 ## 7. Methodology: only batch-eval on final predictions is authoritative
 - In-loop "resolved" counters drifted from clean batch eval by 1.5–5× (both directions — flaky

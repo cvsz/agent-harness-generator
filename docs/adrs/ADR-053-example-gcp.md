@@ -2,22 +2,22 @@
 
 **Status**: Proposed
 **Date**: 2026-06-17
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-051 (examples program), ADR-022 (MCP default-deny), ADR-026 (tiered routing), ADR-050 (verification-gated output)
 
 ---
 
 ## Context
 
-Google Cloud Platform is the default cloud substrate for a large share of agent-harness deployments: Cloud Run hosts the harness runtime, Cloud Storage holds document corpora, BigQuery runs analytical workloads, and the Gemini family (accessed via Vertex AI) provides frontier inference inside the same IAM boundary. A generated harness that cannot drive GCP primitives forces the operator to maintain a separate glue layer — exactly the kind of weekend work `metaharness` exists to delete.
+Google Cloud Platform is the default cloud substrate for a large share of agent-gemini deployments: Cloud Run hosts the gemini runtime, Cloud Storage holds document corpora, BigQuery runs analytical workloads, and the Gemini family (accessed via Vertex AI) provides frontier inference inside the same IAM boundary. A generated gemini that cannot drive GCP primitives forces the operator to maintain a separate glue layer — exactly the kind of weekend work `metaharness` exists to delete.
 
-Three capabilities are universally relevant across harness verticals:
+Three capabilities are universally relevant across gemini verticals:
 
-1. **Cloud Storage** — list buckets and objects, read metadata, generate signed URLs for secure agent-accessible downloads. These are the read path for any RAG or document-processing harness.
+1. **Cloud Storage** — list buckets and objects, read metadata, generate signed URLs for secure agent-accessible downloads. These are the read path for any RAG or document-processing gemini.
 2. **BigQuery** — run parameterised SQL against structured data; the dry-run feature returns bytes-processed and cost estimates before a query touches quota, making it safe to expose to an autonomous agent.
 3. **Vertex AI / Gemini inference** — the `@google/genai` SDK (v2.8.0, the successor to the deprecated `@google-cloud/vertexai` removed June 2026) provides `generateContent`, streaming, and function-calling over Gemini 2.x models on the Vertex endpoint, authenticated via Application Default Credentials — no API key is required inside a GCP project.
 
-These three together cover the most common GCP use-case for an agent harness (retrieve data → query it → reason over it → verify output). The BigQuery dry-run capability is a natural fit for the ADR-050 verification gate: the verifier agent can re-run the query in dry-run mode to confirm row/byte estimates match what the planner proposed, before any results leave the harness.
+These three together cover the most common GCP use-case for an agent gemini (retrieve data → query it → reason over it → verify output). The BigQuery dry-run capability is a natural fit for the ADR-050 verification gate: the verifier agent can re-run the query in dry-run mode to confirm row/byte estimates match what the planner proposed, before any results leave the gemini.
 
 The auth model — Application Default Credentials (ADC) — is GCP-native, works identically in Cloud Run, GKE, Compute Engine (via attached service account), and locally (via `gcloud auth application-default login` or a `GOOGLE_APPLICATION_CREDENTIALS` key file), and requires zero changes to scaffolded code when moving from local dev to production. This is the credential model GCP client libraries pick up automatically with no constructor arguments.
 
@@ -45,7 +45,7 @@ An agent that:
 
 ### Agent and skill design
 
-Three specialised agents are defined inside the scaffolded harness:
+Three specialised agents are defined inside the scaffolded gemini:
 
 | Agent | Tier | Responsibility |
 |---|---|---|
@@ -62,11 +62,11 @@ One slash command is provided: `/gcp-query <natural-language question about your
 | Cheap | Flash Lite / haiku-class | `gcp-executor`, `gcp-verifier` | High-volume, low-reasoning work: SDK calls, JSON formatting, byte-count comparison |
 | Frontier | Flash / Sonnet-class | `gcp-planner` and final answer composition | Requires semantic understanding of the operator's question and the BigQuery schema |
 
-Routing is wired in the scaffolded `.harness/router.json`. The executor never calls the frontier tier — it routes cheap by default and only escalates if the executor returns a structured error that the planner must interpret.
+Routing is wired in the scaffolded `.gemini/router.json`. The executor never calls the frontier tier — it routes cheap by default and only escalates if the executor returns a structured error that the planner must interpret.
 
 ### MCP policy (ADR-022 default-deny)
 
-The scaffolded `.harness/mcp-policy.json` grants exactly the following tools, all others are denied:
+The scaffolded `.gemini/mcp-policy.json` grants exactly the following tools, all others are denied:
 
 ```
 gcp:storage:list-buckets          (read-only)
@@ -78,7 +78,7 @@ gcp:bigquery:get-job-status       (read-only, used by verifier)
 gcp:genai:generate-content        (inference only, no model training or deployment)
 ```
 
-An audit log of every MCP tool invocation is written to `.harness/audit/gcp-<timestamp>.jsonl`. No other MCP surface is exposed. The policy file is emitted at scaffold time; operators can narrow it further but cannot add tools outside this list without editing the policy and restarting the harness.
+An audit log of every MCP tool invocation is written to `.gemini/audit/gcp-<timestamp>.jsonl`. No other MCP surface is exposed. The policy file is emitted at scaffold time; operators can narrow it further but cannot add tools outside this list without editing the policy and restarting the gemini.
 
 ### Auth model
 

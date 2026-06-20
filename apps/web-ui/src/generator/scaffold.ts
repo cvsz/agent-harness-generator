@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 //
-// Builds the full harness file tree from a HarnessConfig — the "Download full
-// scaffold" path. The output mirrors packages/create-agent-harness/templates so
+// Builds the full gemini file tree from a HarnessConfig — the "Download full
+// scaffold" path. The output mirrors packages/create-agent-gemini/templates so
 // a downloaded zip is `npm install && npm test`-ready and matches what the CLI
 // would have produced for the same inputs.
 
@@ -62,7 +62,7 @@ export function buildScaffold(cfg: HarnessConfig): GenFile[] {
   }
 
   // Generator state + provenance stub (the CLI re-signs these on publish).
-  files.push({ path: '.harness/manifest.json', content: harnessManifest(cfg) });
+  files.push({ path: '.gemini/manifest.json', content: harnessManifest(cfg) });
   files.push({ path: 'witness.json', content: witnessStub(cfg) });
 
   return files.sort((a, b) => a.path.localeCompare(b.path));
@@ -87,14 +87,14 @@ function packageJson(cfg: HarnessConfig): string {
     scripts,
     dependencies: { [KERNEL_DEP]: KERNEL_VERSION },
     keywords: [
-      'agent-harness',
+      'agent-gemini',
       ...(mcpOn ? ['mcp'] : []),
       ...cfg.hosts,
       cfg.marketplace === 'powered-by' ? 'ruflo' : 'independent',
     ],
     license: 'MIT',
     engines: { node: '>=20.0.0' },
-    harness: {
+    gemini: {
       template: cfg.template,
       memory: cfg.memory,
       routing: cfg.routing,
@@ -111,7 +111,7 @@ const CLAUDE_MD_TMPL = `# {{name}}
 
 ## Behavioral rules
 
-- Use the harness's MCP tools (\`mcp__{{name}}__*\`) for orchestration
+- Use the gemini's MCP tools (\`mcp__{{name}}__*\`) for orchestration
 - Memory and routing are handled by the kernel — you don't need to learn them
 - Defer destructive operations to the user
 
@@ -127,7 +127,7 @@ After \`{{name}} init\`, the following are available:
 
 ## Architecture
 
-This harness uses [@metaharness/kernel](https://www.npmjs.com/package/@metaharness/kernel) for its primitives. The kernel is a Rust-compiled WASM module with a NAPI-RS native fallback — same code runs identically on every platform.
+This gemini uses [@metaharness/kernel](https://www.npmjs.com/package/@metaharness/kernel) for its primitives. The kernel is a Rust-compiled WASM module with a NAPI-RS native fallback — same code runs identically on every platform.
 `;
 
 function claudeMd(_cfg: HarnessConfig, vars: Record<string, string>): string {
@@ -136,7 +136,7 @@ function claudeMd(_cfg: HarnessConfig, vars: Record<string, string>): string {
 
 function initTs(cfg: HarnessConfig): string {
   return `// SPDX-License-Identifier: MIT
-// Entry point for the ${cfg.name} harness.
+// Entry point for the ${cfg.name} gemini.
 import { createKernel } from '${KERNEL_DEP}';
 
 export async function init() {
@@ -182,7 +182,7 @@ function agentIndex(ids: string[]): string {
 
 /**
  * ADR-044 parity: derive a Claude-Code-style allow/deny list from the web-UI's
- * boolean McpPolicy so opencode/openclaw/rvm reflect the harness's real posture
+ * boolean McpPolicy so opencode/openclaw/rvm reflect the gemini's real posture
  * instead of hard-coding it. Mirrors the host-adapter capability fixes (the
  * CLI side reads spec.permissions; the web UI derives it from the flags).
  */
@@ -199,7 +199,7 @@ function policyLists(cfg: HarnessConfig): { allow: string[]; deny: string[] } {
 
 /**
  * ADR-044 parity: pass-through env block for headless hosts — provider-agnostic
- * so a generated harness can run on OpenRouter/OpenAI, not just Anthropic.
+ * so a generated gemini can run on OpenRouter/OpenAI, not just Anthropic.
  */
 function providerEnvLines(indent: string): string[] {
   return [
@@ -226,7 +226,7 @@ function hostFiles(host: HostId, cfg: HarnessConfig): GenFile[] {
       return [
         { path: '.codex/config.toml', content: codexConfig(cfg) },
         // ADR-044 parity: Codex reads repo-root AGENTS.md for instructions.
-        { path: 'AGENTS.md', content: `# ${cfg.name}\n\n${cfg.description}\n\n## Behavioral rules\n\n- Use the harness's MCP tools (\`mcp__${cfg.name}__*\`) for orchestration.\n- Defer destructive operations to the user.\n` },
+        { path: 'AGENTS.md', content: `# ${cfg.name}\n\n${cfg.description}\n\n## Behavioral rules\n\n- Use the gemini's MCP tools (\`mcp__${cfg.name}__*\`) for orchestration.\n- Defer destructive operations to the user.\n` },
       ];
     case 'pi-dev':
       return [
@@ -261,7 +261,7 @@ function hostFiles(host: HostId, cfg: HarnessConfig): GenFile[] {
         return { rights, resource: pattern, proof_tier: rights.includes('EXECUTE') ? 'P2' : 'P1', expires_at: 0 };
       });
       return [
-        { path: 'rvm.manifest.toml', content: `[harness]\nname = "${cfg.name}"\nisolation = "hardware"\nwitness = "ed25519"\n` },
+        { path: 'rvm.manifest.toml', content: `[gemini]\nname = "${cfg.name}"\nisolation = "hardware"\nwitness = "ed25519"\n` },
         { path: 'capability-table.json', content: JSON.stringify(caps, null, 2) + '\n' },
       ];
     }
@@ -273,7 +273,7 @@ function hostFiles(host: HostId, cfg: HarnessConfig): GenFile[] {
         { path: '.vscode/mcp.json', content: JSON.stringify(body, null, 2) + '\n' },
         { path: 'install.md', content: `# Installing ${cfg.name} into GitHub Copilot (VSCode)\n\n1. Open this folder in VSCode 1.99+ and trust the workspace.\n2. Open the Copilot Chat panel and run \`/mcp\` to verify \`${cfg.name}\` is registered.\n` },
         // ADR-044 parity: Copilot reads .github/copilot-instructions.md.
-        { path: '.github/copilot-instructions.md', content: `# ${cfg.name}\n\n${cfg.description}\n\n## Behavioral rules\n\n- Use the harness's MCP tools (\`mcp__${cfg.name}__*\`) for orchestration.\n- Defer destructive operations to the user.\n` },
+        { path: '.github/copilot-instructions.md', content: `# ${cfg.name}\n\n${cfg.description}\n\n## Behavioral rules\n\n- Use the gemini's MCP tools (\`mcp__${cfg.name}__*\`) for orchestration.\n- Defer destructive operations to the user.\n` },
       ];
     }
     case 'opencode': {
@@ -300,9 +300,9 @@ function hostFiles(host: HostId, cfg: HarnessConfig): GenFile[] {
       // iter 147 — ADR-033: the first NON-INTERACTIVE host. Emits a trigger
       // workflow + a reusable composite action. Default-deny maps to the
       // workflow `permissions:` block (contents:read by default).
-      const slug = (cfg.name || 'harness').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'harness';
+      const slug = (cfg.name || 'gemini').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'gemini';
       const workflow = [
-        `# GitHub Actions harness: ${cfg.name}`,
+        `# GitHub Actions gemini: ${cfg.name}`,
         '# Generated by metaharness (host: github-actions, ADR-033).',
         `name: ${slug}`,
         '',
@@ -311,7 +311,7 @@ function hostFiles(host: HostId, cfg: HarnessConfig): GenFile[] {
         '  issue_comment:',
         '    types: [created]',
         '',
-        '# ADR-022 default-deny: contents:read only. Widen via the harness policy.',
+        '# ADR-022 default-deny: contents:read only. Widen via the gemini policy.',
         'permissions:',
         '  contents: read',
         '',
@@ -330,9 +330,9 @@ function hostFiles(host: HostId, cfg: HarnessConfig): GenFile[] {
       ].join('\n');
       const action = [
         `name: ${slug}`,
-        `description: ${JSON.stringify(cfg.description ?? 'Autonomous agent harness')}`,
+        `description: ${JSON.stringify(cfg.description ?? 'Autonomous agent gemini')}`,
         'inputs:',
-        '  task: { description: The task for the harness., required: true }',
+        '  task: { description: The task for the gemini., required: true }',
         'runs:',
         '  using: composite',
         '  steps:',
@@ -344,7 +344,7 @@ function hostFiles(host: HostId, cfg: HarnessConfig): GenFile[] {
       return [
         { path: `.github/workflows/${slug}.yml`, content: workflow },
         { path: `.github/actions/${slug}/action.yml`, content: action },
-        { path: 'install.md', content: `# Installing ${cfg.name} as a GitHub Actions harness\n\n1. Commit \`.github/workflows/${slug}.yml\` + \`.github/actions/${slug}/action.yml\`.\n2. Add your model-provider key as a repo secret — one of \`ANTHROPIC_API_KEY\`, \`OPENROUTER_API_KEY\`, or \`OPENAI_API_KEY\` (the workflow passes all three through; set whichever your harness uses).\n3. Trigger: Actions → ${slug} → Run workflow, or comment on an issue.\n` },
+        { path: 'install.md', content: `# Installing ${cfg.name} as a GitHub Actions gemini\n\n1. Commit \`.github/workflows/${slug}.yml\` + \`.github/actions/${slug}/action.yml\`.\n2. Add your model-provider key as a repo secret — one of \`ANTHROPIC_API_KEY\`, \`OPENROUTER_API_KEY\`, or \`OPENAI_API_KEY\` (the workflow passes all three through; set whichever your gemini uses).\n3. Trigger: Actions → ${slug} → Run workflow, or comment on an issue.\n` },
       ];
     }
   }
@@ -373,7 +373,7 @@ function codexConfig(cfg: HarnessConfig): string {
 function harnessManifest(cfg: HarnessConfig): string {
   return JSON.stringify(
     {
-      generator: 'agent-harness-generator/web-ui',
+      generator: 'agent-gemini-generator/web-ui',
       generatorVersion: '0.1.0',
       template: cfg.template,
       name: cfg.name,
@@ -398,7 +398,7 @@ function witnessStub(cfg: HarnessConfig): string {
     {
       schema: 'witness/v1',
       subject: cfg.name,
-      note: 'Provenance stub. Run `harness verify-witness` / `publish-harness` to produce the Ed25519-signed manifest.',
+      note: 'Provenance stub. Run `gemini verify-witness` / `publish-gemini` to produce the Ed25519-signed manifest.',
       signature: null,
     },
     null,
@@ -416,7 +416,7 @@ function readme(cfg: HarnessConfig): string {
 
 > ${cfg.description}
 
-Generated with the [agent-harness-generator](https://github.com/ruvnet/agent-harness-generator) web UI.
+Generated with the [agent-gemini-generator](https://github.com/ruvnet/agent-gemini-generator) web UI.
 
 - **Template:** ${tmpl?.name ?? cfg.template}
 - **Hosts:** ${hostNames}
@@ -435,13 +435,13 @@ ${agentRows ? `## Agents\n\n| Agent | Role |\n|---|---|\n${agentRows}\n` : ''}
 
 \`\`\`bash
 npm publish            # ship to npm under your own name
-npx ${cfg.name} init   # your users bootstrap the harness
+npx ${cfg.name} init   # your users bootstrap the gemini
 \`\`\`
 
 Built on [@metaharness/kernel](https://www.npmjs.com/package/@metaharness/kernel) — a Rust → WASM + NAPI-RS kernel that runs identically on every platform.
 `;
 }
 
-const GITIGNORE = `node_modules/\ndist/\n*.tgz\n.env\n.env.*\n!.env.example\n.harness/cache/\n`;
+const GITIGNORE = `node_modules/\ndist/\n*.tgz\n.env\n.env.*\n!.env.example\n.gemini/cache/\n`;
 
 const MIT_LICENSE = `MIT License\n\nCopyright (c) ${new Date().getFullYear()}\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software and associated documentation files (the "Software"), to deal\nin the Software without restriction...\n`;

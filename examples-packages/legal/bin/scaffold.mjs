@@ -28,4 +28,4 @@ try {
 console.log('');
 console.log(`Next steps:`);
 console.log(`  cd ${name} && npm install`);
-console.log(`  harness doctor   # verify Claude Code + MCP wiring, then drop contracts into inputs/`);
+console.log(`  gemini doctor   # verify Claude Code + MCP wiring, then drop contracts into inputs/`);

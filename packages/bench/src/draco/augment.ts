@@ -3,7 +3,7 @@
 // DRACO optimization arm 1 (ADR-038) — AUGMENT-not-replace.
 //
 // The frontier baseline (ADR-038) showed the 6-stage fusion pipeline DEGRADES
-// quality vs a single direct dossier call (harness 0.61 < vanilla 0.71): the
+// quality vs a single direct dossier call (gemini 0.61 < vanilla 0.71): the
 // decompose→grade→synthesize chain rebuilds the dossier from an intermediate
 // summary and sheds grounding (re-fetchable URLs). Fusion's verifier recovered
 // only ~0.035 of the lost 0.10.
@@ -38,7 +38,7 @@ export interface AugmentResult {
 /**
  * Assert the verifier is an independent family from the base writer — the whole
  * point of the augment pass is an INDEPENDENT check (a same-family verifier
- * rubber-stamps its own blind spots, exactly like the single-model harness).
+ * rubber-stamps its own blind spots, exactly like the single-model gemini).
  */
 export function assertAugmentDistinct(baseModel: string, verifyModel: string): void {
   if (modelFamily(baseModel) === modelFamily(verifyModel)) {

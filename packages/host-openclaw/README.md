@@ -1,10 +1,10 @@
 # @metaharness/host-openclaw
 
-[OpenClaw](https://github.com/openclaw/openclaw) host adapter for the [agent-harness-generator](https://github.com/ruvnet/agent-harness-generator) project.
+[OpenClaw](https://github.com/openclaw/openclaw) host adapter for the [agent-gemini-generator](https://github.com/ruvnet/agent-gemini-generator) project.
 
 > OpenClaw — Personal AI Assistant. Any OS. Any Platform. The lobster way. 🦞
 
-Generates the per-harness files an OpenClaw-targeted harness needs:
+Generates the per-gemini files an OpenClaw-targeted gemini needs:
 
 - `openclaw.json` — MCP server snippet to merge into `~/.openclaw/openclaw.json`
 - `SKILL.md` — workspace skill (placed at `~/.openclaw/workspace/skills/<name>/SKILL.md`)
@@ -47,7 +47,7 @@ const config = adapter.generateConfig({
 | MCP support | yes | yes | yes | yes | **no (by design)** |
 | Multi-platform messaging | **yes (built-in)** | no | no | no | no |
 
-OpenClaw is the only host with built-in multi-platform messaging (WhatsApp/Telegram/Slack/Discord). For a harness that needs to push notifications to the user across channels, OpenClaw is the natural fit.
+OpenClaw is the only host with built-in multi-platform messaging (WhatsApp/Telegram/Slack/Discord). For a gemini that needs to push notifications to the user across channels, OpenClaw is the natural fit.
 
 ## License
 

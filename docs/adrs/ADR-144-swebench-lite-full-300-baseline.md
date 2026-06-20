@@ -2,14 +2,14 @@
 
 **Status**: Accepted (measured) — the definitive, un-cherry-picked, tight-CI Darwin SWE-bench Lite number
 **Date**: 2026-06-18
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-142 (stratified-25 pilot), ADR-143 (closed-loop A/B), ADR-135/139 (deepseek default), ADR-145 (router proposal — this run is its baseline + labels)
 
-> ADR-142/143 measured cherry-picked stratified-25 samples (12–16%). This is the **whole benchmark**: all 300 SWE-bench Lite (test) instances, open-loop fixed-deepseek, scored by the official `swebench` Docker harness. No selection bias, n=300, a genuinely tight CI — the honest headline figure.
+> ADR-142/143 measured cherry-picked stratified-25 samples (12–16%). This is the **whole benchmark**: all 300 SWE-bench Lite (test) instances, open-loop fixed-deepseek, scored by the official `swebench` Docker gemini. No selection bias, n=300, a genuinely tight CI — the honest headline figure.
 
 ## Method
 
-Identical solver to ADR-142 (`bench/swebench/solve.mjs`, k=12), run over the **full 300** (`full-300.json`). Open-loop, single-shot, `deepseek/deepseek-chat`. Official `swebench` 4.1.0 Docker harness for resolved scoring. (200 instances produced no patch → auto-unresolved; the 100 patched were Docker-evaluated, 0 errors.)
+Identical solver to ADR-142 (`bench/swebench/solve.mjs`, k=12), run over the **full 300** (`full-300.json`). Open-loop, single-shot, `deepseek/deepseek-chat`. Official `swebench` 4.1.0 Docker gemini for resolved scoring. (200 instances produced no patch → auto-unresolved; the 100 patched were Docker-evaluated, 0 errors.)
 
 ## Result (real, 2026-06-18)
 

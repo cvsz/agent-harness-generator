@@ -6,7 +6,7 @@
 //
 //   - lazy: the ~25 MB model + onnxruntime are dynamically imported, so they
 //     are a separate chunk that never loads unless the user opts in. The
-//     default Repo→Harness path stays on the deterministic lexical proxy, so
+//     default Repo→Gemini path stays on the deterministic lexical proxy, so
 //     CI, e2e, and the Pages deploy never download a model.
 //   - WebGPU-first, WASM-fallback: picks the fastest backend the browser has.
 //   - deterministic-enough: embeddings are mean-pooled + L2-normalised and the

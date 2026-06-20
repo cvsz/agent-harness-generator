@@ -87,7 +87,7 @@ describe('defineMcpServer', () => {
 });
 
 describe('defineHarness', () => {
-  it('composes a well-formed harness', () => {
+  it('composes a well-formed gemini', () => {
     const a = defineAgent({ name: 'a1', systemPrompt: 'p', tier: 'small' });
     const a2 = defineAgent({ name: 'a2', systemPrompt: 'p', tier: 'frontier' });
     const h = defineHarness({
@@ -113,7 +113,7 @@ describe('defineHarness', () => {
     expect(() => defineHarness({ name: 'h', skills: [s1, s2] })).toThrow(/skill name collision/);
   });
 
-  it('rejects harness with bad name', () => {
+  it('rejects gemini with bad name', () => {
     expect(() => defineHarness({ name: 'BadName' })).toThrow(/kebab-case/);
   });
 

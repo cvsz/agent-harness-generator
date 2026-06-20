@@ -15,8 +15,8 @@ export function packageJsonFor(target, description) {
   // name (`devops`, `hermes`, …) and `npx @metaharness/<name>` runs it.
   const keywords = [
     'metaharness',
-    'agent-harness',
-    'agent-harness-generator',
+    'agent-gemini',
+    'agent-gemini-generator',
     target.name,
     target.kind, // 'host' | 'vertical'
     target.host,
@@ -29,10 +29,10 @@ export function packageJsonFor(target, description) {
     name: `@metaharness/${target.name}`,
     version: '0.1.0',
     description,
-    homepage: `https://github.com/ruvnet/agent-harness-generator/tree/main/examples-packages/${target.name}`,
+    homepage: `https://github.com/ruvnet/agent-gemini-generator/tree/main/examples-packages/${target.name}`,
     repository: {
       type: 'git',
-      url: 'https://github.com/ruvnet/agent-harness-generator.git',
+      url: 'https://github.com/ruvnet/agent-gemini-generator.git',
       directory: `examples-packages/${target.name}`,
     },
     license: 'MIT',

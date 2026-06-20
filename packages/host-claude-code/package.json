@@ -1,11 +1,11 @@
 {
   "name": "@metaharness/host-claude-code",
   "version": "0.1.2",
-  "description": "Claude Code host adapter for agent-harness-generator (MCP + hooks + .claude/settings.json)",
-  "homepage": "https://github.com/ruvnet/agent-harness-generator",
+  "description": "Claude Code host adapter for agent-gemini-generator (MCP + hooks + .claude/settings.json)",
+  "homepage": "https://github.com/ruvnet/agent-gemini-generator",
   "repository": {
     "type": "git",
-    "url": "https://github.com/ruvnet/agent-harness-generator.git",
+    "url": "https://github.com/ruvnet/agent-gemini-generator.git",
     "directory": "packages/host-claude-code"
   },
   "license": "MIT",
@@ -28,7 +28,7 @@
     "lint": "tsc --noEmit"
   },
   "keywords": [
-    "agent-harness",
+    "agent-gemini",
     "claude-code",
     "mcp",
     "host-adapter",
@@ -41,9 +41,9 @@
     "@metaharness/kernel": "^0.1.0"
   },
   "devDependencies": {
-    "@types/node": "^20.0.0",
-    "typescript": "^5.4.0",
-    "vitest": "^2.0.0"
+    "@types/node": "^26.0.0",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.9"
   },
   "engines": {
     "node": ">=20.0.0"

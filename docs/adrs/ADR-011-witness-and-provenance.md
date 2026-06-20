@@ -2,45 +2,45 @@
 
 **Status**: Proposed
 **Date**: 2026-06-13
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-002 (Kernel boundary §6 Witness), ADR-005 (Marketplace §3 Three-layer provenance), ADR-007 (CI guards §A15, §B4), ADR-008 (Drift detection §Witness drift), ADR-009 (Anti-slop)
 
 ## Context
 
 Ruflo ADR-103 ("Witness Temporal History + Plugin-Distributed Toolkit") established a signed Ed25519 manifest attesting that every documented fix in the codebase is still present, by SHA-256 + marker substring. It also defined an append-only JSONL temporal history that captures the manifest at every release, plus a regen / verify / history toolkit shipped as a plugin asset for portability.
 
-That mechanism is the right one for generated harnesses. A harness that ships to npm is one signed artefact's worth of attested state — "these are the fixes I promised, these are the files I committed to, this is the kernel I built against." With it, a user can verify a downloaded harness has not been mutated, an operator can detect when a regression introduced a known bad version, and a marketplace can decorate a harness's listing with "yes, I am what I say I am."
+That mechanism is the right one for generated harnesses. A gemini that ships to npm is one signed artefact's worth of attested state — "these are the fixes I promised, these are the files I committed to, this is the kernel I built against." With it, a user can verify a downloaded gemini has not been mutated, an operator can detect when a regression introduced a known bad version, and a marketplace can decorate a gemini's listing with "yes, I am what I say I am."
 
-This ADR specifies how the ruflo witness model is generalised so every generated harness has one out of the box. It covers: what gets attested in a harness, how the manifest is generated and verified, how it interacts with `npm provenance` and Sigstore, how rotation works, and what is signed by whom.
+This ADR specifies how the ruflo witness model is generalised so every generated gemini has one out of the box. It covers: what gets attested in a gemini, how the manifest is generated and verified, how it interacts with `npm provenance` and Sigstore, how rotation works, and what is signed by whom.
 
 ## Decision
 
 ### Two manifests per release
 
-A generated harness, at every release, produces two signed artefacts:
+A generated gemini, at every release, produces two signed artefacts:
 
 1. **Witness manifest** (`witness.json`) — the ruflo ADR-103 style manifest, generalised: a signed JSON document attesting state.
 2. **npm provenance attestation** (built by `npm publish --provenance`, recorded in npm's public log) — an OIDC-signed Sigstore attestation that the tarball was built from a known git commit on a known CI runner.
 
 The two cover complementary things:
 
-- Witness covers **behavioural state** — "fix F12 is still here," "memory namespace `verifications` has these checksums," "the harness manifest (ADR-003) is at this SHA."
+- Witness covers **behavioural state** — "fix F12 is still here," "memory namespace `verifications` has these checksums," "the gemini manifest (ADR-003) is at this SHA."
 - npm provenance covers **build authenticity** — "the tarball you downloaded matches the source at commit X built in workflow Y."
 
 A user can verify either independently. The kernel and the marketplace use both. ADR-005's `signals.provenance.{npmProvenance, witnessManifestUrl, ed25519Signature}` fields point at all of these.
 
 ### The witness manifest schema
 
-The schema is the ruflo ADR-103 schema, generalised to the harness context:
+The schema is the ruflo ADR-103 schema, generalised to the gemini context:
 
 ```jsonc
 {
   "v": 1,
-  "harness": {
+  "gemini": {
     "name": "@acme/acme-support",
     "version": "1.2.0",
     "kernel": "@metaharness/kernel@1.4.0",
-    "generatedFromManifest": "<sha256 of .harness/manifest.json>"
+    "generatedFromManifest": "<sha256 of .gemini/manifest.json>"
   },
   "gitCommit": "<commit at issuance>",
   "issuedAt": "2026-06-13T12:34:56Z",
@@ -52,7 +52,7 @@ The schema is the ruflo ADR-103 schema, generalised to the harness context:
     },
     "files": {                                  // optional: attest specific files
       "src/index.ts":            { "sha256": "..." },
-      ".harness/manifest.json":  { "sha256": "..." }
+      ".gemini/manifest.json":  { "sha256": "..." }
     },
     "memoryNamespaces": {                       // optional: attest memory state
       "verifications": { "merkleRoot": "..." }
@@ -67,11 +67,11 @@ The signature covers the canonical JSON form of every field except `signature` i
 
 ### Where the public key lives
 
-Each harness has a key pair. The private key is held by the publisher (a CI secret); the public key is committed to the repo at `.harness/witness-pubkey.json` and pinned in the harness's `package.json` `harnessWitnessKey` field.
+Each gemini has a key pair. The private key is held by the publisher (a CI secret); the public key is committed to the repo at `.gemini/witness-pubkey.json` and pinned in the gemini's `package.json` `harnessWitnessKey` field.
 
-When the kernel verifies a witness manifest, it uses the public key in the signed manifest itself, then cross-checks against the public key embedded in the harness's published `package.json` (a separate npm fetch). If they disagree, verification fails. This is the basic countersignature pattern that prevents an attacker who swaps the manifest from swapping the key too.
+When the kernel verifies a witness manifest, it uses the public key in the signed manifest itself, then cross-checks against the public key embedded in the gemini's published `package.json` (a separate npm fetch). If they disagree, verification fails. This is the basic countersignature pattern that prevents an attacker who swaps the manifest from swapping the key too.
 
-For independence-mode harnesses (ADR-015), the public key is also published to the harness's documentation site or a `.well-known/` URL the marketplace fetches. The kernel checks one or more of these locations depending on `harness.config.json` `witness.keyPublishedAt[]`.
+For independence-mode harnesses (ADR-015), the public key is also published to the gemini's documentation site or a `.well-known/` URL the marketplace fetches. The kernel checks one or more of these locations depending on `gemini.config.json` `witness.keyPublishedAt[]`.
 
 ### Key generation and rotation
 
@@ -89,24 +89,24 @@ The deterministic-seed model is shared with ruflo's existing implementation: reg
 
 Rotation has three steps:
 
-1. **Generate a new keypair.** The harness operator runs `npx <harness> witness rotate-key`. The tool generates a new Ed25519 keypair and outputs both the new public key and the new seed.
+1. **Generate a new keypair.** The gemini operator runs `npx <gemini> witness rotate-key`. The tool generates a new Ed25519 keypair and outputs both the new public key and the new seed.
 2. **Dual-sign for one release.** The next release signs the witness manifest with **both** the old and new private keys; the manifest has `signatures: [{key: old, sig: ...}, {key: new, sig: ...}]`. The kernel accepts either signature during this period.
-3. **Retire the old key.** A subsequent release signs only with the new key; the old key is retired. The harness's `package.json` `harnessWitnessKey` field is updated.
+3. **Retire the old key.** A subsequent release signs only with the new key; the old key is retired. The gemini's `package.json` `harnessWitnessKey` field is updated.
 
 This is the same rotation model SSH client certificates use. The dual-sign window must be at least one release long; the manifest's `keyRotation` field records the dual-sign period so users can detect mid-rotation state.
 
-A compromised key requires immediate rotation. The harness publishes an emergency advisory (the ADR-009 §5 abuse feed mechanism, used for keys this time) listing the compromised key and the date of compromise. Older signed manifests by the compromised key are still verifiable but are flagged as "key compromised at <date>; trust earlier signatures with that context."
+A compromised key requires immediate rotation. The gemini publishes an emergency advisory (the ADR-009 §5 abuse feed mechanism, used for keys this time) listing the compromised key and the date of compromise. Older signed manifests by the compromised key are still verifiable but are flagged as "key compromised at <date>; trust earlier signatures with that context."
 
 ### What gets attested by default
 
-A harness that has not customised its witness manifest attests:
+A gemini that has not customised its witness manifest attests:
 
-- **Self-checksums.** `.harness/manifest.json` and `package.json` are SHA-attested.
+- **Self-checksums.** `.gemini/manifest.json` and `package.json` are SHA-attested.
 - **Kernel version pin.** `@metaharness/kernel@<exact-version>` is attested; downgrading the kernel after the fact invalidates the signature.
 - **Host adapter version pins.** Same.
 - **Plugin pin set.** Every installed plugin's name + version + tarball checksum.
 
-A harness can additionally attest:
+A gemini can additionally attest:
 
 - **Fix list.** Same as ruflo's `witness-fixes.json` — file paths and marker substrings. Per-fix declaration.
 - **Memory namespace merkle roots.** Selected namespaces' content as a merkle root. Used in regulated domains.
@@ -116,30 +116,30 @@ The composer (ADR-003) defaults to attesting the first set. A user picking `--fe
 
 ### The regen / verify / history scripts
 
-All three are factored from ruflo ADR-103 §2 and shipped under `@metaharness/kernel/witness`. The harness exposes them as:
+All three are factored from ruflo ADR-103 §2 and shipped under `@metaharness/kernel/witness`. The gemini exposes them as:
 
 ```bash
-npx <harness-name> witness regen      # Regenerate the manifest at the current commit
-npx <harness-name> witness verify     # Verify the manifest against the live tree
-npx <harness-name> witness history    # Query the temporal log
-npx <harness-name> witness rotate-key # Initiate key rotation
+npx <gemini-name> witness regen      # Regenerate the manifest at the current commit
+npx <gemini-name> witness verify     # Verify the manifest against the live tree
+npx <gemini-name> witness history    # Query the temporal log
+npx <gemini-name> witness rotate-key # Initiate key rotation
 ```
 
-The implementation is the lib functions from ruflo's `plugins/ruflo-core/scripts/witness/`, generalised to take `--manifest`, `--history`, `--fixes`, `--root` arguments. The ruflo-specific path constants become harness-config-driven.
+The implementation is the lib functions from ruflo's `plugins/ruflo-core/scripts/witness/`, generalised to take `--manifest`, `--history`, `--fixes`, `--root` arguments. The ruflo-specific path constants become gemini-config-driven.
 
 ### Append-only JSONL temporal history
 
-Same as ruflo ADR-103 §1. `verification-history.jsonl` lives at the harness root, committed with every release. Each release appends one line capturing the signed manifest's hash and a per-fix snapshot.
+Same as ruflo ADR-103 §1. `verification-history.jsonl` lives at the gemini root, committed with every release. Each release appends one line capturing the signed manifest's hash and a per-fix snapshot.
 
 The `history regressions` query walks the JSONL backwards to find, for each currently-regressed fix, the most recent snapshot where it passed and the next snapshot where it regressed. The brackets give a small commit window for `git log` triage. Per ruflo ADR-103, this collapses bisect for regression triage.
 
 ### Witness ↔ npm provenance
 
-When a harness is published with both witness and npm provenance:
+When a gemini is published with both witness and npm provenance:
 
-1. The user runs `npx <harness> witness verify` to check the witness signature against the local tree.
-2. The user runs `npm view <harness> --json | jq '.dist.attestations'` to check the npm provenance signature.
-3. The kernel's `marketplace install` flow does both checks at install time, surfaces both results, and refuses to load if either fails (configurable per harness; default: fail-closed for `official` tier, fail-open for everything else, per anti-slop ADR-009 §3).
+1. The user runs `npx <gemini> witness verify` to check the witness signature against the local tree.
+2. The user runs `npm view <gemini> --json | jq '.dist.attestations'` to check the npm provenance signature.
+3. The kernel's `marketplace install` flow does both checks at install time, surfaces both results, and refuses to load if either fails (configurable per gemini; default: fail-closed for `official` tier, fail-open for everything else, per anti-slop ADR-009 §3).
 
 The two signatures are independent. A key compromise on the witness side does not invalidate npm provenance. A spoofed npm tarball does not invalidate witness if the witness was signed before publishing.
 
@@ -175,25 +175,25 @@ Two reasons:
 1. Per-PR regen would spam the temporal history with every PR's intermediate state, which is the wrong granularity for regression triage.
 2. The regen requires the signing seed; we do not expose the seed to PR runs (which can be opened by external contributors).
 
-### Cross-harness witness federation
+### Cross-gemini witness federation
 
-A federation member (ADR-014) participates in cross-instance witness federation. When two instances of the same harness federate, each periodically pushes its witness manifest to the others; the other verifies it against its local copy of the kernel and surfaces drift if signatures diverge. This is "did we drift apart?" detection at the witness level — strictly stricter than the ADR-008 drift detection because witness covers more than file-level checksums.
+A federation member (ADR-014) participates in cross-instance witness federation. When two instances of the same gemini federate, each periodically pushes its witness manifest to the others; the other verifies it against its local copy of the kernel and surfaces drift if signatures diverge. This is "did we drift apart?" detection at the witness level — strictly stricter than the ADR-008 drift detection because witness covers more than file-level checksums.
 
-Cross-harness federation between different harnesses is **not** in scope for this ADR. Two organisations exchanging witness signatures is a trust establishment outside the kernel's scope; if they want to do it, they sign each other's manifests in an out-of-band protocol.
+Cross-gemini federation between different harnesses is **not** in scope for this ADR. Two organisations exchanging witness signatures is a trust establishment outside the kernel's scope; if they want to do it, they sign each other's manifests in an out-of-band protocol.
 
 ## Consequences
 
 ### What gets easier
 
-- **Verification is one command.** A user verifying an installed harness runs `witness verify` and gets a yes/no answer plus a per-attestation breakdown.
+- **Verification is one command.** A user verifying an installed gemini runs `witness verify` and gets a yes/no answer plus a per-attestation breakdown.
 - **Regression triage is bisect-without-the-bisect.** ADR-103's temporal history query, generalised.
 - **Marketplace listings have a real signal.** ADR-009's "witnessManifestPresent" flag is mechanically verifiable.
 - **Key rotation has a clear path.** Not a one-off scramble when the seed is leaked.
 
 ### What gets harder
 
-- **Key management is real work.** A harness operator who loses the seed loses the ability to issue new witness signatures (until rotation completes). The recovery is dual-sign for one release with a new key, which requires having access to the old key. If both are lost, the user must publish an advisory and start a fresh signing history.
-- **Witness regeneration in CI.** The signing seed is a CI secret; the regen runs in a privileged context. We isolate it (the regen workflow has its own restricted permissions; nothing else in the harness's CI can access the seed).
+- **Key management is real work.** A gemini operator who loses the seed loses the ability to issue new witness signatures (until rotation completes). The recovery is dual-sign for one release with a new key, which requires having access to the old key. If both are lost, the user must publish an advisory and start a fresh signing history.
+- **Witness regeneration in CI.** The signing seed is a CI secret; the regen runs in a privileged context. We isolate it (the regen workflow has its own restricted permissions; nothing else in the gemini's CI can access the seed).
 - **Two signatures means two failure modes.** We commit to surfacing both clearly.
 
 ### What does not change
@@ -217,7 +217,7 @@ Have the kernel sign-on-fetch as a TOFU (trust-on-first-use) pattern. Rejected b
 
 ### Alternative 4: A single global witness key (ruflo-team-signed)
 
-All harnesses are signed by a central key. Rejected because it makes the central team the single point of compromise, and conflicts with the independence-mode promise of ADR-015. Per-harness keys, with the marketplace tracking the public key per author, is the right model.
+All harnesses are signed by a central key. Rejected because it makes the central team the single point of compromise, and conflicts with the independence-mode promise of ADR-015. Per-gemini keys, with the marketplace tracking the public key per author, is the right model.
 
 ### Alternative 5: Skip the deterministic-seed model
 
@@ -240,8 +240,8 @@ This ADR is satisfied when the following exist:
 
 ### npm provenance interaction
 
-6. **Both signatures verify on install** — fixture harness with both witness and provenance; kernel `install` reports both as `valid`.
-7. **One signature fails** — fixture with broken witness; the install behaves per the harness's failure policy.
+6. **Both signatures verify on install** — fixture gemini with both witness and provenance; kernel `install` reports both as `valid`.
+7. **One signature fails** — fixture with broken witness; the install behaves per the gemini's failure policy.
 
 ### Sigstore alternative path
 
@@ -253,7 +253,7 @@ This ADR is satisfied when the following exist:
 
 ### CI integration
 
-10. **`witness-verify` job** in the harness's `.github/workflows/ci.yml` (per ADR-007 §B1) runs and passes on every PR; fails on tampered fixtures.
+10. **`witness-verify` job** in the gemini's `.github/workflows/ci.yml` (per ADR-007 §B1) runs and passes on every PR; fails on tampered fixtures.
 11. **`witness-regen` job** on release tags (per ADR-007 §A15 / §B4) produces a signature matching the committed manifest.
 
 ## References

@@ -19,4 +19,4 @@ try {
 
 console.log(`\nScaffold ready at ./${name}`);
 console.log(`Next: cd ${name} && npm install`);
-console.log(`Then: harness doctor`);
+console.log(`Then: gemini doctor`);

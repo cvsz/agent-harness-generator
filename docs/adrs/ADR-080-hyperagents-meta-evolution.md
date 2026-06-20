@@ -2,7 +2,7 @@
 
 **Status**: Proposed (frontier — phased)
 **Date**: 2026-06-18
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-071 (mutation surfaces), ADR-077 (DGM), ADR-078 (HGM), ADR-079 (SGM), ADR-081 (Darwin Plus synthesis)
 
 > Grounds the meta-evolution frontier in the **Hyperagents** paper (arXiv:2603.19461, Zhang, Zhao, Yang, Foerster, Clune, Jiang, Devlin, Shavrina) and defines the **bounded, phased** path Darwin Mode will take toward it.
@@ -18,7 +18,7 @@ This is the frontier — and the riskiest tier. A system that can edit how it ed
 Pursue Hyperagent-style meta-evolution **bounded and phased**. Do not start by letting the system rewrite its own improvement procedure on day one.
 
 ### The four phases (only advance when the prior phase is green + safe)
-1. **Phase 1 — evolve the task harness.** The seven mutation surfaces (ADR-071). **Shipped.**
+1. **Phase 1 — evolve the task gemini.** The seven mutation surfaces (ADR-071). **Shipped.**
 2. **Phase 2 — evolve the mutation policy.** Let the `CodeGenerator` strategy (which surface to mutate, how aggressively) become a bounded, benchmarked, swappable artifact — itself selected by the same gates. Mutation policy changes are admitted only through ADR-079's statistical + risk-budget gate.
 3. **Phase 3 — evolve the selection policy.** Let the clade-selection weights (ADR-078) and expansion policy (Thompson sampling) become evolvable, again behind the gates.
 4. **Phase 4 — evolve the benchmark generator.** Frontier and most dangerous (a system that writes its own tests can game them). Gated hardest; the immutable task-hash snapshot (ADR-076) and the "child never edits the benchmark" rule (ADR-071/072) remain absolute even here — a generated benchmark must be human-ratified before it can grade promotions.

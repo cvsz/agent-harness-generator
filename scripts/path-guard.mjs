@@ -8,7 +8,7 @@
 //   1. `/tmp` does NOT resolve on Windows. Source must use os.tmpdir().
 //   2. Path joins in test fixtures must use path.join, not string concat.
 //   3. Manifest keys (per-file fingerprints, etc.) must be POSIX-normalised
-//      so the same harness scaffolded on Windows and Linux hashes the same.
+//      so the same gemini scaffolded on Windows and Linux hashes the same.
 //   4. Windows-native paths (C:\Users\...) must round-trip through file
 //      operations without corruption.
 //
@@ -44,7 +44,7 @@ const SKIP_FILES = new Set([
   'scripts/path-guard.mjs',
   // The validate umbrella's path-guard sub-check embeds the same regex
   // and error-message strings (iter 20).
-  'packages/create-agent-harness/src/validate.ts',
+  'packages/create-agent-gemini/src/validate.ts',
   // Rust hook-matcher test uses `/tmp` as a deliberate hooks-input fixture.
   'crates/kernel/src/hooks.rs',
 ]);

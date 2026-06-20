@@ -2,7 +2,7 @@
 
 **Status**: Accepted (falsification — corrects ADR-109/110 overclaims)
 **Date**: 2026-06-18
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-109 (surface gates real LLM), ADR-110 (capstone), ADR-085 (where ranking *did* matter)
 
 > An adversarial review flagged that ADR-109/110 may show only a context-WINDOW-SIZE effect, not contextBuilder RANKING quality. I ran the proposed null-model falsification. The review was right. This ADR records the result and corrects the earlier framing — testing and falsifying our own claims is the point.
@@ -21,7 +21,7 @@ For each of three tasks (buggy file planted at rank 8/38/65 among same-overlap d
 
 ## Correction to ADR-109 / ADR-110
 
-- **Was framed as:** "the harness's real contextBuilder *surface* gates / determines whether the LLM can fix the bug."
+- **Was framed as:** "the gemini's real contextBuilder *surface* gates / determines whether the LLM can fix the bug."
 - **Honest claim:** the contextBuilder's **window parameter** (`.slice(0, N)`) gates how many files the LLM sees, and that gates solvability. The **ranking quality was never tested** (flat-overlap distractors), and a no-ranking first-N selector performs identically.
 - **ADR-110 capstone** is therefore a **1-D, monotonic, noise-free window-size sweep** — a hill-climber (or random restart) would find `window ≥ 66` trivially. It demonstrates the surface→real-LLM→real-test **pipeline is wired end-to-end and that an evolvable surface parameter causally gates real-LLM capability** — it does **not** demonstrate non-trivial evolutionary search on the real substrate (that remains shown only on the mock substrate, ADR-105).
 
@@ -37,7 +37,7 @@ Before any SWE-bench run (ADR-098), demonstrate evolutionary search beating a ra
 
 ## Validation
 
-Falsification harness + result committed (`bench/experiments/falsify-context-selection.mjs`, `bench/results/falsify-context-selection.json`). Correction notes added to ADR-109 and ADR-110. No package code changed; 349 tests unaffected. Negative result recorded, claims corrected.
+Falsification gemini + result committed (`bench/experiments/falsify-context-selection.mjs`, `bench/results/falsify-context-selection.json`). Correction notes added to ADR-109 and ADR-110. No package code changed; 349 tests unaffected. Negative result recorded, claims corrected.
 
 ---
 

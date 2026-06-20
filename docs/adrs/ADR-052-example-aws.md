@@ -2,14 +2,14 @@
 
 **Status**: Proposed
 **Date**: 2026-06-17
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-051 (examples program), ADR-022 (MCP default-deny), ADR-026 (tiered routing), ADR-050 (verification-gated output)
 
 ---
 
 ## Context
 
-Amazon Web Services is the dominant cloud platform for agents deployed in production. When a generated harness needs to provision compute, store artefacts, invoke serverless functions, or query a managed database, the answer is almost always one or more AWS services. AWS SDK for JavaScript v3 (`@aws-sdk/*`) is the current-generation, fully modular SDK: each service ships as its own npm package under the `@aws-sdk/` scope, enabling tree-shaking and keeping install size proportional to what an agent actually uses.
+Amazon Web Services is the dominant cloud platform for agents deployed in production. When a generated gemini needs to provision compute, store artefacts, invoke serverless functions, or query a managed database, the answer is almost always one or more AWS services. AWS SDK for JavaScript v3 (`@aws-sdk/*`) is the current-generation, fully modular SDK: each service ships as its own npm package under the `@aws-sdk/` scope, enabling tree-shaking and keeping install size proportional to what an agent actually uses.
 
 The combination of S3 (object storage), EC2 (virtual machines), Lambda (serverless), DynamoDB (key-value / document store), and STS (identity / role chaining) covers the core of what an infrastructure-facing agent realistically drives. An agent that can query and — under explicit opt-in — provision resources across these five services demonstrates the full lifecycle: describe → plan → verify → (optional) execute.
 
@@ -75,7 +75,7 @@ The planner and verifier are Tier 2 because their tasks are structured extractio
 
 ### MCP policy (ADR-022 default-deny)
 
-The scaffolded `.harness/mcp-policy.json` grants **only**:
+The scaffolded `.gemini/mcp-policy.json` grants **only**:
 
 ```json
 {
@@ -92,11 +92,11 @@ The scaffolded `.harness/mcp-policy.json` grants **only**:
     { "tool": "aws_sts_assume_role",         "reason": "cross-account / role elevation" }
   ],
   "mutations_require_flag": "--allow-mutations",
-  "audit_log": ".harness/mcp-audit.jsonl"
+  "audit_log": ".gemini/mcp-audit.jsonl"
 }
 ```
 
-Every tool call is appended to `.harness/mcp-audit.jsonl` with timestamp, agent name, tool name, and a SHA-256 of the parameters. Mutating tools (`aws_s3_put_object`, `aws_ec2_run_instances`, `aws_lambda_invoke`, `aws_dynamodb_put_item`) are absent from the grants list by default and must be added by the operator after reviewing the policy file.
+Every tool call is appended to `.gemini/mcp-audit.jsonl` with timestamp, agent name, tool name, and a SHA-256 of the parameters. Mutating tools (`aws_s3_put_object`, `aws_ec2_run_instances`, `aws_lambda_invoke`, `aws_dynamodb_put_item`) are absent from the grants list by default and must be added by the operator after reviewing the policy file.
 
 ### Auth model
 
@@ -106,7 +106,7 @@ AWS SDK v3 resolves credentials through the standard provider chain via `fromNod
 2. SSO profile via `~/.aws/sso/cache` (useful for developer workstations with AWS Identity Center).
 3. Web identity token (`AWS_WEB_IDENTITY_TOKEN_FILE` + `AWS_ROLE_ARN`).
 4. Shared credentials file (`~/.aws/credentials` / `~/.aws/config`).
-5. EC2/ECS/Lambda instance metadata (IMDS) — used when the harness itself runs inside AWS.
+5. EC2/ECS/Lambda instance metadata (IMDS) — used when the gemini itself runs inside AWS.
 
 Region is resolved from `AWS_REGION` (preferred) or `AWS_DEFAULT_REGION`. Both are accepted by every v3 client.
 
@@ -132,7 +132,7 @@ EC2 DryRun returns error code `DryRunOperation` when the caller has permissions 
 
 ### Positive
 
-- Turns the most-asked "can the harness drive real AWS infra?" question into a one-command proof.
+- Turns the most-asked "can the gemini drive real AWS infra?" question into a one-command proof.
 - `DryRun` + LocalStack combination gives genuinely safe defaults without requiring a separate AWS account.
 - Modular `@aws-sdk/*` v3 packages keep the scaffold's install footprint to only the five services demonstrated.
 - STS role chaining shows enterprise patterns (cross-account, least-privilege) that are directly reusable.

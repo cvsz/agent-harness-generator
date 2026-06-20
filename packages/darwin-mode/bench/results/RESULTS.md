@@ -65,7 +65,7 @@ sonnet-4 (88) → gpt-5 (93). **Dominated:** haiku-4.5, gemini-2.5-pro, and
 
 ## 3. Reconciliation — where the two benchmarks meet (the optimization)
 
-The evolve scorer ceilings quality at 0.985, so the harness-evolution win is a
+The evolve scorer ceilings quality at 0.985, so the gemini-evolution win is a
 **cost** optimization: route the `OpenRouterMutator` to the **cheap tier**
 (gemini-2.5-flash / haiku-4.5) → **identical 0.985 evolve outcome at ~1/42 the
 per-call cost** of a frontier mutator. DRACO confirms the cheap model's output
@@ -103,7 +103,7 @@ program is **compiled and run** against 8 hidden cases. `quality` = pass rate.
 
 ## 5. Real-substrate self-improvement + the SWE-bench arc (ADRs 102–141)
 
-§1–4 are the model/cost frontier. This section is the harness **evolving and solving real tasks** — the core "evolve it" claim. Every number is a committed result artifact (`bench/results/`, indexed in `bench/REPRODUCE.md`); the architecture synthesis is `docs/adrs/ADR-108`.
+§1–4 are the model/cost frontier. This section is the gemini **evolving and solving real tasks** — the core "evolve it" claim. Every number is a committed result artifact (`bench/results/`, indexed in `bench/REPRODUCE.md`); the architecture synthesis is `docs/adrs/ADR-108`.
 
 | What | ADR | Number |
 |---|---|---|
@@ -116,10 +116,10 @@ program is **compiled and run** against 8 hidden cases. `quality` = pass rate.
 | Long-horizon context (50 steps) | 122 | relevance-ranked **100%** thread-retention vs naive recency **52%** |
 | Real SWE resolved-criterion | 123 | `FAIL_TO_PASS ∧ PASS_TO_PASS`; real LLM **RESOLVED 4/4, 18/18**; test-gaming patch UNRESOLVED |
 | Surgical search/replace patch | 126/127 | whole-file regresses large files; search/replace **RESOLVES 5/5 F2P, 17/17 P2P**, 875 B diff, $0.004 |
-| SWE resolve-rate as a fitness function | 130 | scores a harness config population; fitness selects `searchreplace/3` — equal resolve, **~35% cheaper** |
+| SWE resolve-rate as a fitness function | 130 | scores a gemini config population; fitness selects `searchreplace/3` — equal resolve, **~35% cheaper** |
 | Runner generalizes to an external package | 131 | resolves a real bug in **kernel-js** (a different package), 2/2 F2P, 1 attempt, $0.003 |
-| Multi-package cross-package resolve-rate | 132 | **4/4** across kernel-js, create-agent-harness, vertical-base, darwin-mode — one runner, $0.017 |
-| Evolve the harness vs real SWE fitness | 133 | `(1+λ)` loop over 3 external packages; elite improves gen0→gen1 (3/3 at lower cost) — the "evolve it" loop, end-to-end |
+| Multi-package cross-package resolve-rate | 132 | **4/4** across kernel-js, create-agent-gemini, vertical-base, darwin-mode — one runner, $0.017 |
+| Evolve the gemini vs real SWE fitness | 133 | `(1+λ)` loop over 3 external packages; elite improves gen0→gen1 (3/3 at lower cost) — the "evolve it" loop, end-to-end |
 | Capability-driven evolution (completes 133) | 134 | discriminating corpus: `searchreplace/a1` resolves the multi-fault 2/2, `wholefile/a1` only 1/2 — evolution selects search/replace by **capability** |
 | SWE-fix model frontier | 135 | **deepseek-chat** tops (3/3, $0.006, 484 res/$); default `gemini-flash` suboptimal (2/3) — cheap-beats-frontier for bug-fixing |
 | Greedy evolve → local optimum | 136 | naive hill-climb traps at `gemini/wholefile`; misses cheaper `deepseek/searchreplace` — re-motivates diversity/crossover |
@@ -142,7 +142,7 @@ program is **compiled and run** against 8 hidden cases. `quality` = pass rate.
 
 ## 6. Canonical SWE-bench Lite pilot (REAL external benchmark — ADR-142)
 
-The first run on the **public yardstick** (official `swebench` 4.1.0 Docker harness, Python).
+The first run on the **public yardstick** (official `swebench` 4.1.0 Docker gemini, Python).
 Stratified 25 SWE-bench Lite instances across all 12 repos; Darwin solver (contextBuilder +
 search/replace, deepseek-chat), **open-loop single-shot**.
 
@@ -177,7 +177,7 @@ sample → Stage B "scale". Spend so far ~$0.81 of $250.
 ## 8. Full SWE-bench Lite baseline — all 300 (ADR-144)
 
 The definitive, un-cherry-picked number: every SWE-bench Lite (test) instance, open-loop
-fixed-deepseek single-shot, official `swebench` Docker harness.
+fixed-deepseek single-shot, official `swebench` Docker gemini.
 
 | metric | value |
 |---|---|
@@ -212,7 +212,7 @@ as the next lever, stacked on `--localize`.
 ## 10. Closed-loop repair at full scale — the decisive lever (ADR-149)
 
 Full 300, `--localize` + closed-loop repair (≤3 attempts, run FAIL_TO_PASS in Docker → feed the
-traceback/apply-rejection back → retry), official `swebench` harness:
+traceback/apply-rejection back → retry), official `swebench` gemini:
 
 | config | resolved | Wilson 95% CI |
 |---|---|---|
@@ -229,13 +229,13 @@ re-fetched after the concurrency clone-rate-limit fix). The test-feedback signal
 emission wall §9 identified. Next: hybrid cheap→frontier escalation on the residual hard tail
 (ADR-148), local-model repair (ADR-150).
 
-## 11. Local $0-inference models — the harness-lift, and where it stops (ADR-150) — *PROBE (n=25)*
+## 11. Local $0-inference models — the gemini-lift, and where it stops (ADR-150) — *PROBE (n=25)*
 
 > ⚠️ **Superseded for the headline number by §13.** This section's qwen-14b open-loop **8%** is on the
 > noisy hard-stratified-**25**; the rigorous **full-300** value is **4.7%** (§13). Treat §11 as a
 > small-sample probe of the *capability-floor* effect, not a resolve-rate claim.
 
-Same harness, pointed at **ruvultra ollama** (localhost, $0 inference) instead of OpenRouter
+Same gemini, pointed at **ruvultra ollama** (localhost, $0 inference) instead of OpenRouter
 (`--base-url` + `--api-key-env NONE`, ADR-150). All numbers below are **official batch eval** on the
 stratified-25 (the in-loop `evalOne` counter over-reported — see the discipline note).
 
@@ -252,8 +252,8 @@ the §10 repair lift (which was model-bound on the 7b) reproduces once the model
 
 **Two findings:**
 
-1. **Harness-lift is real at the apply layer.** qwen-7b went **0/25 → 13/25 applying patches** once the
-   harness (a) served a 32k context (ollama default 4096 truncated the code prompts), (b) carried the
+1. **Gemini-lift is real at the apply layer.** qwen-7b went **0/25 → 13/25 applying patches** once the
+   gemini (a) served a 32k context (ollama default 4096 truncated the code prompts), (b) carried the
    search/replace format contract in a **system message + worked example**, and (c) shrank per-file
    context (`--slice`) so the prompt fit the window. Without these, a weak local model emits prose
    summaries, not patches.
@@ -281,7 +281,7 @@ loop has correct patches to find — testing whether the §10 hosted lift reprod
 | qwen-32b | 2/25 = 8.0% | (impractical on 16GB GPU) | — |
 
 The repair loop is **model-bound on the 7b** (no lift) but **lifts the 14b** (8%->12%), and hosted
-deepseek ~doubles (7.7->15.3%, ADR-149). So the harness repair lift reproduces at $0 **once a local
+deepseek ~doubles (7.7->15.3%, ADR-149). So the gemini repair lift reproduces at $0 **once a local
 model clears a capability floor (~14B)** — the loop needs the model to occasionally produce a
 correct-ish patch to converge toward. n=25 -> wide CIs (the local deltas are +1 resolve). In-loop
 counters over-report (14b 7->3, 7b 5->1); only batch numbers are authoritative.
@@ -340,7 +340,7 @@ agentic tier: that gap is architectural (ADR-149 verdict), not closable by escal
 
 ## 15. deepseek-v4-pro lifts the cheap floor 15.3% → 29.3% (ADR-151)
 
-Same harness (localize + search/replace + ≤3 test-feedback repair), **cheap base model swapped**
+Same gemini (localize + search/replace + ≤3 test-feedback repair), **cheap base model swapped**
 deepseek-V3 → deepseek-v4-pro; full 300, official batch eval, 0 errors:
 
 | Barbarian (cheap + repair) | resolved | Wilson 95% CI | ~$/inst |

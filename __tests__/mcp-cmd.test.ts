@@ -4,7 +4,7 @@ import { describe, it, expect } from 'vitest';
 import { mkdtemp, mkdir, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { mcpLs, mcpInvoke, mcpDispatch } from '../packages/create-agent-harness/src/mcp-cmd.js';
+import { mcpLs, mcpInvoke, mcpDispatch } from '../packages/create-agent-gemini/src/mcp-cmd.js';
 
 const FUTURE_UNIX = Math.floor(Date.now() / 1000) + 86_400;
 
@@ -15,13 +15,13 @@ async function makeMcpDir(opts: { servers?: any[]; claims?: any[] } = {}): Promi
     await writeFile(join(dir, '.mcp', 'servers.json'), JSON.stringify({ mcpServers: opts.servers }));
   }
   if (opts.claims !== undefined) {
-    await mkdir(join(dir, '.harness'), { recursive: true });
-    await writeFile(join(dir, '.harness', 'claims.json'), JSON.stringify(opts.claims));
+    await mkdir(join(dir, '.gemini'), { recursive: true });
+    await writeFile(join(dir, '.gemini', 'claims.json'), JSON.stringify(opts.claims));
   }
   return dir;
 }
 
-describe('harness mcp ls', () => {
+describe('gemini mcp ls', () => {
   it('reports when .mcp/servers.json is absent', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'ahg-mcp-empty-'));
     try {
@@ -73,7 +73,7 @@ describe('harness mcp ls', () => {
   });
 });
 
-describe('harness mcp invoke', () => {
+describe('gemini mcp invoke', () => {
   it('exits 2 on missing positional args', async () => {
     const r = await mcpInvoke([]);
     expect(r.code).toBe(2);
@@ -119,7 +119,7 @@ describe('harness mcp invoke', () => {
     }
   });
 
-  it('no .harness/claims.json defaults to empty claims (denied)', async () => {
+  it('no .gemini/claims.json defaults to empty claims (denied)', async () => {
     const dir = await mkdtemp(join(tmpdir(), 'ahg-mcp-noclaims-'));
     try {
       const r = await mcpInvoke(['mem', 'store', '--args={}', dir]);

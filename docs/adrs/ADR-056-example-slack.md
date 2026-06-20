@@ -2,14 +2,14 @@
 
 **Status**: Proposed
 **Date**: 2026-06-17
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-051 (examples program), ADR-022 (MCP default-deny), ADR-026 (tiered routing), ADR-050 (verification-gated output)
 
 ---
 
 ## Context
 
-Slack is the most widely deployed team-communication platform in technical organisations. Its API surface is mature, well-documented, and practically universal as an agent notification and triage target: virtually every engineering team that would evaluate a generated harness already has a Slack workspace. The ability to demonstrate an agent that can read channels, triage messages by urgency, and post a scoped notification — without granting broad write access — is a concrete, immediately useful proof of the harness value proposition.
+Slack is the most widely deployed team-communication platform in technical organisations. Its API surface is mature, well-documented, and practically universal as an agent notification and triage target: virtually every engineering team that would evaluate a generated gemini already has a Slack workspace. The ability to demonstrate an agent that can read channels, triage messages by urgency, and post a scoped notification — without granting broad write access — is a concrete, immediately useful proof of the gemini value proposition.
 
 The platform provides two complementary npm packages maintained by Slack under the `@slack/` scope:
 
@@ -66,7 +66,7 @@ The `/triage` slash command is handled by a lightweight Bolt listener (not an ag
 
 ### MCP policy (ADR-022 default-deny)
 
-The scaffolded `.harness/mcp-policy.json` grants exactly:
+The scaffolded `.gemini/mcp-policy.json` grants exactly:
 
 ```json
 {
@@ -75,19 +75,19 @@ The scaffolded `.harness/mcp-policy.json` grants exactly:
   "grants": [
     { "tool": "slack_web_api_call",  "methods": ["api.test", "conversations.list", "conversations.history", "users.info"] },
     { "tool": "slack_bolt_command",  "commands": ["/triage"] },
-    { "tool": "fs_read",             "paths": [".harness/**", ".env.example"] },
+    { "tool": "fs_read",             "paths": [".gemini/**", ".env.example"] },
     { "tool": "audit_log",           "events": ["*"] }
   ]
 }
 ```
 
-`chat.postMessage` is NOT in the default grant. It becomes available only when the harness is started with `HARNESS_ALLOW_SEND=true`, at which point the policy loader appends:
+`chat.postMessage` is NOT in the default grant. It becomes available only when the gemini is started with `HARNESS_ALLOW_SEND=true`, at which point the policy loader appends:
 
 ```json
 { "tool": "slack_web_api_call", "methods": ["chat.postMessage"], "channels": ["${SLACK_NOTIFY_CHANNEL}"] }
 ```
 
-All grant evaluations write an entry to `.harness/audit.jsonl`.
+All grant evaluations write an entry to `.gemini/audit.jsonl`.
 
 ### Auth model
 
@@ -109,10 +109,10 @@ Optional (opt-in only):
 
 ### Safety gates
 
-- **Read-only by default.** The default harness start does not include `chat:write` in the app manifest and does not call `chat.postMessage` under any code path.
+- **Read-only by default.** The default gemini start does not include `chat:write` in the app manifest and does not call `chat.postMessage` under any code path.
 - **No auto-send.** Even when `HARNESS_ALLOW_SEND=true`, the NotifyExecutor agent presents the draft for human review via a dry-run print step before posting.
 - **Opt-in flag is explicit.** The `--allow-send` CLI flag AND `HARNESS_ALLOW_SEND=true` env var must both be set; one alone is not sufficient.
-- **Verification gate (ADR-050).** After any `chat.postMessage` call, the harness reads back the last message in the target channel using `conversations.history` and asserts the `ts` of the sent message is present. If the read-back fails or the message is absent, the harness surfaces an error and does not report "done".
+- **Verification gate (ADR-050).** After any `chat.postMessage` call, the gemini reads back the last message in the target channel using `conversations.history` and asserts the `ts` of the sent message is present. If the read-back fails or the message is absent, the gemini surfaces an error and does not report "done".
 - **Signing secret verification.** The Bolt listener verifies every incoming request signature against `SLACK_SIGNING_SECRET` before dispatching; requests that fail verification are rejected with HTTP 403.
 - **Isolated development workspace.** The README strongly recommends pointing `SLACK_BOT_TOKEN` at a dedicated development workspace, not a production one, for all local testing.
 - **Socket Mode for local dev.** With `socketMode: true`, no public URL is required and no ingress firewall rules need to be opened; the connection is outbound-only WebSocket, reducing attack surface.
@@ -124,11 +124,11 @@ Optional (opt-in only):
 ### Positive
 
 - Provides a one-command proof that a generated metaharness can safely drive real Slack workspaces from nine different host environments.
-- The read-only default means a developer can install and explore the harness in a real (or development) workspace with zero risk of message spam.
+- The read-only default means a developer can install and explore the gemini in a real (or development) workspace with zero risk of message spam.
 - Socket Mode makes the bot immediately runnable on a laptop or a Raspberry Pi without ngrok or a public domain, which aligns with the `pi-dev` host adapter.
 - The three-agent design cleanly separates concerns: the ChannelReader never makes decisions, the TriagePlanner never writes, and the NotifyExecutor is the only agent with a write path — and only when explicitly unlocked.
 - The `/triage` slash command demonstrates the Bolt framework integration pattern that covers the majority of real-world Slack bot use cases.
-- `channels:history` rate-limit change (May 2025, 1 req/min for new non-Marketplace apps) is handled by the ChannelReader agent through cursor-based pagination with built-in backoff, making the harness rate-limit-safe by default.
+- `channels:history` rate-limit change (May 2025, 1 req/min for new non-Marketplace apps) is handled by the ChannelReader agent through cursor-based pagination with built-in backoff, making the gemini rate-limit-safe by default.
 
 ### Limitations
 

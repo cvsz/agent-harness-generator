@@ -1,6 +1,6 @@
 # @metaharness/kernel
 
-Cross-platform kernel for the [agent-harness-generator](https://github.com/ruvnet/agent-harness-generator) project.
+Cross-platform kernel for the [agent-gemini-generator](https://github.com/ruvnet/agent-gemini-generator) project.
 
 ## What it is
 

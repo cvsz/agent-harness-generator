@@ -1,6 +1,6 @@
 # @metaharness/example-nasa
 
-**Space-data agent harness — APOD imagery, EONET Earth events, and satellite pass prediction from TLE**
+**Space-data agent gemini — APOD imagery, EONET Earth events, and satellite pass prediction from TLE**
 
 > **Illustrative output notice**: All agent responses, pass-prediction times, and event summaries in this README are example outputs generated during development. Actual results depend on live NASA API data and current TLE epochs. This showcase is not certified for operational satellite tracking or any safety-critical aerospace application.
 
@@ -8,18 +8,18 @@
 [![npm downloads](https://img.shields.io/npm/dm/@metaharness/example-nasa?style=flat-square)](https://www.npmjs.com/package/@metaharness/example-nasa)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=flat-square)](https://opensource.org/licenses/MIT)
 [![Node >=20](https://img.shields.io/badge/node-%3E%3D20-brightgreen?style=flat-square)](https://nodejs.org/)
-[![Built with MetaHarness](https://img.shields.io/badge/built%20with-metaharness-blueviolet?style=flat-square)](https://github.com/ruvnet/agent-harness-generator)
+[![Built with MetaHarness](https://img.shields.io/badge/built%20with-metaharness-blueviolet?style=flat-square)](https://github.com/ruvnet/agent-gemini-generator)
 
 ---
 
 ## Intro
 
-`@metaharness/example-nasa` scaffolds a ready-to-run AI agent harness pre-wired to NASA's Open APIs and the `satellite.js` SGP4/SDP4 orbital-mechanics library. One `npx` command creates a project with:
+`@metaharness/example-nasa` scaffolds a ready-to-run AI agent gemini pre-wired to NASA's Open APIs and the `satellite.js` SGP4/SDP4 orbital-mechanics library. One `npx` command creates a project with:
 
 - Three specialised agents (`space-planner`, `space-executor`, `space-verifier`)
 - A `/space-brief` slash command that delivers a mission brief — today's APOD image, active EONET Earth-observation events, and the next visible satellite pass for your location
 - Tiered model routing (cheap model for data fetching, frontier model for synthesis)
-- MCP default-deny policy granting only the tools this harness actually needs
+- MCP default-deny policy granting only the tools this gemini actually needs
 - A verification gate that re-reads API responses and recomputes pass elevation before marking the brief as done
 - Host adapter wiring for every supported metaharness host via `--host`
 
@@ -39,7 +39,7 @@
 | **Observer look-angles** | Compute azimuth, elevation, and range from your ground position with `satellite.ecfToLookAngles()` |
 | **Pass prediction** | Roll a time window forward in configurable steps to find the next pass above a minimum elevation threshold |
 | **Tiered model routing** | Haiku for fetching and extraction; Sonnet/Opus for mission-brief composition and natural-language EONET summaries |
-| **MCP default-deny** | `.harness/mcp-policy.json` grants only `fetch`, `read_file`, `write_file` (cache paths only), and read-only `bash` |
+| **MCP default-deny** | `.gemini/mcp-policy.json` grants only `fetch`, `read_file`, `write_file` (cache paths only), and read-only `bash` |
 | **Verification gate** | `space-verifier` agent re-reads raw API responses and recomputes peak elevation before presenting the brief as done |
 | **Multi-host scaffold** | `--host all` emits configs for claude-code, codex, copilot, github-actions, hermes, openclaw, opencode, pi-dev, rvm |
 
@@ -64,12 +64,12 @@ npm run doctor
 
 | Variable | Required | Description | Where to get it |
 |---|---|---|---|
-| `NASA_API_KEY` | Recommended | Your NASA Open API key. If unset, the harness uses `DEMO_KEY` (30 req/hr, 50 req/day). | Free registration at [api.nasa.gov](https://api.nasa.gov/) |
+| `NASA_API_KEY` | Recommended | Your NASA Open API key. If unset, the gemini uses `DEMO_KEY` (30 req/hr, 50 req/day). | Free registration at [api.nasa.gov](https://api.nasa.gov/) |
 | `OBSERVER_LAT` | Optional | Observer latitude in decimal degrees (default: `37.7749`) | Your GPS coordinates |
 | `OBSERVER_LON` | Optional | Observer longitude in decimal degrees (default: `-122.4194`) | Your GPS coordinates |
 | `OBSERVER_ALT_M` | Optional | Observer altitude in metres above sea level (default: `0`) | Your elevation |
 
-Copy `.env.example` to `.env` and fill in your values. `.env` is gitignored and never written by the harness.
+Copy `.env.example` to `.env` and fill in your values. `.env` is gitignored and never written by the gemini.
 
 ```bash
 cp .env.example .env
@@ -78,17 +78,17 @@ cp .env.example .env
 
 ### No sandbox / test mode on NASA APIs
 
-NASA Open APIs have no separate sandbox endpoint. Safety in this harness comes from two sources:
+NASA Open APIs have no separate sandbox endpoint. Safety in this gemini comes from two sources:
 
 1. **All endpoints are read-only GET requests.** There is nothing to accidentally mutate.
-2. **`DEMO_KEY` as a rate-limited default.** If you have not registered a key, the harness uses `DEMO_KEY` and enforces a soft session cap of 25 requests, warning you to register before running batch scenarios.
+2. **`DEMO_KEY` as a rate-limited default.** If you have not registered a key, the gemini uses `DEMO_KEY` and enforces a soft session cap of 25 requests, warning you to register before running batch scenarios.
 
 To register a free NASA API key (takes about 5 minutes, delivers by email):
 [https://api.nasa.gov/](https://api.nasa.gov/)
 
 ### CelesTrak TLE data
 
-TLE sets are fetched from `https://celestrak.org/NORAD/elements/gp.php` with no authentication. The harness caches downloaded TLE files in `.harness/cache/tle/` and will not re-download the same group more than once per 2 hours, respecting CelesTrak's rate policy. TLEs older than 48 hours trigger a freshness warning because SGP4 accuracy degrades with TLE age.
+TLE sets are fetched from `https://celestrak.org/NORAD/elements/gp.php` with no authentication. The gemini caches downloaded TLE files in `.gemini/cache/tle/` and will not re-download the same group more than once per 2 hours, respecting CelesTrak's rate policy. TLEs older than 48 hours trigger a freshness warning because SGP4 accuracy degrades with TLE age.
 
 ---
 
@@ -148,10 +148,10 @@ VERIFICATION: pass elevation 67° > threshold 10° [PASS] | APOD date match [PAS
 - **`satellite.js` is pure local computation** — no network calls, no file I/O beyond the TLE cache.
 - **Secrets via environment only.** `NASA_API_KEY` is never written to scaffolded files. `.env` is gitignored.
 - **Rate-limit guard.** The executor checks `X-RateLimit-Remaining` after each NASA call and backs off when the value falls below 10. When `DEMO_KEY` is active, a soft cap of 25 requests per session applies.
-- **TLE cache.** The harness will not re-download a CelesTrak group more than once per 2 hours. A staleness warning fires if the cached TLE epoch exceeds 48 hours.
-- **MCP default-deny.** Only `fetch`, `read_file`, `write_file` (restricted to cache/log paths), and read-only `bash` are granted. All other tools are denied, and every invocation is appended to `.harness/audit.jsonl`.
+- **TLE cache.** The gemini will not re-download a CelesTrak group more than once per 2 hours. A staleness warning fires if the cached TLE epoch exceeds 48 hours.
+- **MCP default-deny.** Only `fetch`, `read_file`, `write_file` (restricted to cache/log paths), and read-only `bash` are granted. All other tools are denied, and every invocation is appended to `.gemini/audit.jsonl`.
 
-**Not for production aerospace use.** This harness is illustrative only. Orbital data carries inherent uncertainty and must not be used for flight planning, launch operations, collision avoidance, spectrum management, or regulatory compliance without authoritative sources and domain-certified software.
+**Not for production aerospace use.** This gemini is illustrative only. Orbital data carries inherent uncertainty and must not be used for flight planning, launch operations, collision avoidance, spectrum management, or regulatory compliance without authoritative sources and domain-certified software.
 
 ---
 
@@ -180,14 +180,14 @@ Re-reads raw API responses from the executor's output. Checks: APOD `date` field
 
 ### MCP policy (granted tools)
 
-The scaffolded `.harness/mcp-policy.json` uses default-deny and grants:
+The scaffolded `.gemini/mcp-policy.json` uses default-deny and grants:
 
 - `fetch` — outbound GET requests to `api.nasa.gov`, `eonet.gsfc.nasa.gov`, and `celestrak.org` only
-- `read_file` — TLE cache files in `.harness/cache/tle/`
-- `write_file` — TLE cache in `.harness/cache/tle/` and pass log in `.harness/logs/passes.jsonl`
+- `read_file` — TLE cache files in `.gemini/cache/tle/`
+- `write_file` — TLE cache in `.gemini/cache/tle/` and pass log in `.gemini/logs/passes.jsonl`
 - `bash` — read-only (`node --check` syntax validation only)
 
-All other tools are denied. Every grant invocation is appended to `.harness/audit.jsonl`.
+All other tools are denied. Every grant invocation is appended to `.gemini/audit.jsonl`.
 
 ### Multi-host scaffold
 
@@ -206,6 +206,6 @@ Supported hosts: `claude-code`, `codex`, `copilot`, `github-actions`, `hermes`, 
 - **satellite.js (GitHub)** — [https://github.com/shashwatak/satellite-js](https://github.com/shashwatak/satellite-js)
 - **CelesTrak GP data formats** — [https://celestrak.org/NORAD/documentation/gp-data-formats.php](https://celestrak.org/NORAD/documentation/gp-data-formats.php)
 - **NASA API rate limits** — [https://api.nasa.gov/assets/html/authentication.html](https://api.nasa.gov/assets/html/authentication.html)
-- **ADR-067** (this design) — [docs/adrs/ADR-067-example-nasa.md](https://github.com/ruvnet/agent-harness-generator/blob/main/docs/adrs/ADR-067-example-nasa.md)
-- **ADR-051** (examples program) — [docs/adrs/ADR-051-third-party-sdk-showcase-examples.md](https://github.com/ruvnet/agent-harness-generator/blob/main/docs/adrs/ADR-051-third-party-sdk-showcase-examples.md)
-- **MetaHarness generator** — [https://github.com/ruvnet/agent-harness-generator](https://github.com/ruvnet/agent-harness-generator)
+- **ADR-067** (this design) — [docs/adrs/ADR-067-example-nasa.md](https://github.com/ruvnet/agent-gemini-generator/blob/main/docs/adrs/ADR-067-example-nasa.md)
+- **ADR-051** (examples program) — [docs/adrs/ADR-051-third-party-sdk-showcase-examples.md](https://github.com/ruvnet/agent-gemini-generator/blob/main/docs/adrs/ADR-051-third-party-sdk-showcase-examples.md)
+- **MetaHarness generator** — [https://github.com/ruvnet/agent-gemini-generator](https://github.com/ruvnet/agent-gemini-generator)

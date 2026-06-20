@@ -1,11 +1,11 @@
 {
   "name": "@metaharness/host-opencode",
   "version": "0.1.2",
-  "description": "OpenCode (sst/opencode) host adapter for agent-harness-generator. Emits .opencode/opencode.json (ADR-036).",
-  "homepage": "https://github.com/ruvnet/agent-harness-generator",
+  "description": "OpenCode (sst/opencode) host adapter for agent-gemini-generator. Emits .opencode/opencode.json (ADR-036).",
+  "homepage": "https://github.com/ruvnet/agent-gemini-generator",
   "repository": {
     "type": "git",
-    "url": "https://github.com/ruvnet/agent-harness-generator.git",
+    "url": "https://github.com/ruvnet/agent-gemini-generator.git",
     "directory": "packages/host-opencode"
   },
   "license": "MIT",
@@ -29,7 +29,7 @@
     "lint": "tsc --noEmit"
   },
   "keywords": [
-    "agent-harness",
+    "agent-gemini",
     "opencode",
     "sst-opencode",
     "tui",
@@ -45,9 +45,9 @@
     "@metaharness/kernel": "^0.1.0"
   },
   "devDependencies": {
-    "@types/node": "^20.0.0",
-    "typescript": "^5.4.0",
-    "vitest": "^2.0.0"
+    "@types/node": "^26.0.0",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.9"
   },
   "engines": {
     "node": ">=20.0.0"

@@ -1,6 +1,6 @@
 # @metaharness/vertical-trading
 
-Standalone vertical pack for the [agent-harness-generator](https://github.com/ruvnet/agent-harness-generator) — trading harness with paper-mode-default + circuit breakers + fractional-Kelly position sizing.
+Standalone vertical pack for the [agent-gemini-generator](https://github.com/ruvnet/agent-gemini-generator) — trading gemini with paper-mode-default + circuit breakers + fractional-Kelly position sizing.
 
 ## What you get
 
@@ -24,7 +24,7 @@ Safety defaults:
 ## Use
 
 ```bash
-npx create-agent-harness my-trader --template-package @metaharness/vertical-trading
+npx create-agent-gemini my-trader --template-package @metaharness/vertical-trading
 ```
 
 Or programmatically:
@@ -37,7 +37,7 @@ const { manifest, templateRoot } = await pack.load();
 
 ## Risk disclosure
 
-Trading carries risk. Past backtest performance does not predict future results. This pack ships defaults that minimize risk in paper mode — verify them yourself before going live. The author and the agent-harness-generator project are not responsible for any losses.
+Trading carries risk. Past backtest performance does not predict future results. This pack ships defaults that minimize risk in paper mode — verify them yourself before going live. The author and the agent-gemini-generator project are not responsible for any losses.
 
 ## License
 

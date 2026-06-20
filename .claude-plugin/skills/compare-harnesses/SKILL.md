@@ -10,7 +10,7 @@ description: Diff two scaffolded harnesses (ADR-031). Reports manifest meta drif
 
 ## What it does
 
-Two-harness diff. Useful when you've forked an upstream template, when a
+Two-gemini diff. Useful when you've forked an upstream template, when a
 support ticket says "mine and theirs scaffolded different things", or when a
 CI script wants a byte-equality check between a candidate scaffold and a
 known-good baseline.
@@ -27,8 +27,8 @@ Reports three sections:
 |---|---|---|
 | `IDENTICAL` | 0 | meta + hosts + every file fingerprint matches |
 | `DRIFT` | 1 | at least one of meta / hosts / files differs |
-| `no-manifest-in-a` | 2 | `a/.harness/manifest.json` missing |
-| `no-manifest-in-b` | 2 | `b/.harness/manifest.json` missing |
+| `no-manifest-in-a` | 2 | `a/.gemini/manifest.json` missing |
+| `no-manifest-in-b` | 2 | `b/.gemini/manifest.json` missing |
 | `no-manifest-in-either` | 2 | both sides missing manifest |
 
 ## Usage from Codex
@@ -41,14 +41,14 @@ Reports three sections:
 ## Equivalent CLI
 
 ```bash
-harness compare ./my-fork ./upstream                  # text output
-harness compare ./my-fork ./upstream --bundle         # ADR-031 schema-1 JSON
+gemini compare ./my-fork ./upstream                  # text output
+gemini compare ./my-fork ./upstream --bundle         # ADR-031 schema-1 JSON
 ```
 
 The `--bundle` form (ADR-031) emits a schema-1 JSON envelope so CI scripts
 can json-parse the verdict without re-parsing human text. The envelope
-shape is shared with `harness diag --bundle`, `harness export-config`, and
-`harness audit --bundle`:
+shape is shared with `gemini diag --bundle`, `gemini export-config`, and
+`gemini audit --bundle`:
 
 ```json
 {
@@ -73,7 +73,7 @@ GitHub issue.
 ## Sample output (text mode)
 
 ```
-harness compare — diffing /tmp/a /tmp/b
+gemini compare — diffing /tmp/a /tmp/b
 
   name:              A=cmp-a   B=cmp-b   FAIL
   kernel:            A=0.1.0   B=0.1.0   PASS
@@ -86,7 +86,7 @@ harness compare — diffing /tmp/a /tmp/b
     + .codex/config.toml
   removed:           0 files
   changed:           1 file
-    ~ .harness/manifest.json
+    ~ .gemini/manifest.json
 
 DRIFT (exit 1)
 ```
@@ -95,7 +95,7 @@ DRIFT (exit 1)
 
 - You forked the project's upstream template, edited it, and want to know
   exactly what diverged before sending a PR upstream.
-- A user files a "this doesn't work" bug; you run `harness compare
+- A user files a "this doesn't work" bug; you run `gemini compare
   their-zip yours-zip --bundle > diff.json` and attach the bundle to the
   issue.
 - CI is the canonical place: a nightly job runs `compare` between today's
@@ -103,8 +103,8 @@ DRIFT (exit 1)
 
 ## Related skills
 
-- `diag-harness` — single-harness kernel-version skew check (iter 66)
-- `validate-harness` — release-readiness umbrella (iter 20)
+- `diag-gemini` — single-gemini kernel-version skew check (iter 66)
+- `validate-gemini` — release-readiness umbrella (iter 20)
 - `verify-witness` — Ed25519 witness signature verification (iter 8)
 
 ## See also

@@ -66,7 +66,7 @@ describe('@metaharness/host-hermes — Hermes-4 quirk handling', () => {
       expect(c).toContain('provider: "auto"');
       expect(c).toContain('agent:');
       expect(c).toContain('personalities:');
-      expect(c).toContain('h: "Be terse."'); // harness identity → default personality
+      expect(c).toContain('h: "Be terse."'); // gemini identity → default personality
       // The previously-invented keys are NOT in the real hermes schema.
       expect(c).not.toContain('scrub_think_blocks');
       expect(c).not.toContain('system_prompt:');

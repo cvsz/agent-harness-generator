@@ -1,7 +1,7 @@
 # DRACO — Cross-Domain Benchmark for Deep Research
 
 **DRACO** (Cross-Domain Benchmark for Deep Research) is the quality gate for the
-`vertical:research` harness in `agent-harness-generator`. It produces a measured,
+`vertical:research` gemini in `agent-gemini-generator`. It produces a measured,
 re-runnable **DRACO score** — a number backed by a committed corpus, not a narrative.
 
 > ADR-037 is the authoritative design document. This README is the operator reference.
@@ -79,7 +79,7 @@ npm run bench:draco
 ```jsonc
 {
   "corpusVersion": 1,
-  "harness": { "fusionModels": { "synthesize": "...", "verify": "..." } },
+  "gemini": { "fusionModels": { "synthesize": "...", "verify": "..." } },
   "score": 0.0,
   "perDomain": { "science": 0.0, "finance": 0.0, "law": 0.0, "current-events": 0.0, "technical": 0.0 },
   "perQuestion": [{ "id": "sci-001", "grounding": 0, "coverage": 0, "balance": 0, "faithfulness": 0 }],
@@ -99,7 +99,7 @@ npm run bench:draco
 | M3 | Deterministic scorer + `--no-judge` runner + mock baseline | **Done** |
 | M4 | Independent LLM-judge faithfulness dimension | **Done** |
 | M5 | `bench-baseline` DRACO gate + `draco.yml` CI + README row | **Done** |
-| M6 | Optimised fusion harness + fusion-vs-single ablation (the proof) | **Done** |
+| M6 | Optimised fusion gemini + fusion-vs-single ablation (the proof) | **Done** |
 
 All 6 milestones complete. The **machinery** is built + tested offline (75
 bench tests); the first **real** judged + ablation numbers land when
@@ -143,9 +143,9 @@ run, or of all **five** (including faithfulness) on a judged `--live` run.
 Efficiency (tokens/wall/usd) is reported separately and gated for regression,
 not folded into the quality mean.
 
-## Optimized harness + the beyond-SOTA proof (M6)
+## Optimized gemini + the beyond-SOTA proof (M6)
 
-DRACO doesn't just score a harness — it lets you **prove** an optimised harness
+DRACO doesn't just score a gemini — it lets you **prove** an optimised gemini
 beats the single-model baseline most deep-research wrappers ship.
 
 ```bash
@@ -153,7 +153,7 @@ node dist/draco/draco-bin.js --ablation            # mock: demonstrates the mach
 node dist/draco/draco-bin.js --ablation --live      # REAL: optimised fusion vs single model (needs OPENROUTER_API_KEY)
 ```
 
-**The optimised harness** (`DRACO_OPTIMIZED_MODELS`) routes the load-bearing
+**The optimised gemini** (`DRACO_OPTIMIZED_MODELS`) routes the load-bearing
 stages to strong models of **different families** — the synthesizer (Anthropic),
 an independent verifier (OpenAI), and an independent judge (Google). The
 **single-model baseline** (`DRACO_SINGLE_MODEL`) does decompose + synthesize +
@@ -173,7 +173,7 @@ it, and fusion ships a resolving citation (grounding 1). The **real numeric
 delta** runs in the weekly judged cadence (needs the key); the **mechanism** is
 proven offline. The benchmark earns its beyond-SOTA claim — it does not assert it.
 
-## The full thesis — vanilla < harness < fusion+harness (three-way)
+## The full thesis — vanilla < gemini < fusion+gemini (three-way)
 
 The benchmark proves a **two-step** claim, not just one:
 
@@ -185,14 +185,14 @@ node dist/draco/draco-bin.js --threeway --live    # REAL ordering with measured 
 | Arm | What | Why it scores where it does |
 |---|---|---|
 | **vanilla** | one model, raw question, one call | no decomposition, no source-grading, no citations → low grounding + coverage |
-| **harness** | the full 6-stage pipeline, **one** model | structure adds citations + coverage + balance — BUT the verify stage is the same model that wrote the synthesis, so it rubber-stamps its own hallucinations |
-| **fusion+harness** | the pipeline with **different model families** | an independent verifier (different family) catches the fabricated citations the single model approved → highest grounding + faithfulness |
+| **gemini** | the full 6-stage pipeline, **one** model | structure adds citations + coverage + balance — BUT the verify stage is the same model that wrote the synthesis, so it rubber-stamps its own hallucinations |
+| **fusion+gemini** | the pipeline with **different model families** | an independent verifier (different family) catches the fabricated citations the single model approved → highest grounding + faithfulness |
 
 `runThreeWayAblation` runs all three over the **same corpus + scorer**, so each
 `<` is a **measured delta**. `thesisHolds` is true only when
-`vanilla ≤ harness ≤ fusion` AND `fusion > vanilla`. The ordering is proven
+`vanilla ≤ gemini ≤ fusion` AND `fusion > vanilla`. The ordering is proven
 deterministically in `draco-threeway.test.ts` (a single model rubber-stamps a
-fabricated citation → harness keeps it, grounding 0; fusion's independent
+fabricated citation → gemini keeps it, grounding 0; fusion's independent
 verifier removes it → grounding 1). The **real numeric ordering** runs in the
 weekly judged cadence. **Structure beats vanilla; independent fusion beats
 structure** — earned, not asserted.
@@ -202,10 +202,10 @@ structure** — earned, not asserted.
 First real OpenRouter runs (frontier: opus-4 / gpt-5 / gemini-2.5-pro; cheap:
 haiku-4.5 / gpt-5-mini / gemini-2.5-flash), `--threeway --live --limit=2`:
 
-| run | vanilla | harness | fusion | ordering |
+| run | vanilla | gemini | fusion | ordering |
 |---|---|---|---|---|
-| frontier (pre cite-guard) | 0.74 | 0.73 | 0.34 | vanilla ≥ harness ≫ fusion |
-| cheap (pre cite-guard) | 0.76 | 0.49 | 0.65 | vanilla > fusion > harness |
+| frontier (pre cite-guard) | 0.74 | 0.73 | 0.34 | vanilla ≥ gemini ≫ fusion |
+| cheap (pre cite-guard) | 0.76 | 0.49 | 0.65 | vanilla > fusion > gemini |
 
 **The thesis does NOT yet reproduce live at n=2 — and that's the benchmark
 working, not failing.** Two honest findings:

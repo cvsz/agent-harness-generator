@@ -19,7 +19,7 @@
       },
       "totalTokens": 40529
     },
-    "harness": {
+    "gemini": {
       "arm": "single",
       "score": 0.7412114035087718,
       "perDimension": {
@@ -51,7 +51,7 @@
   },
   "thesisHolds": false,
   "ordering": [
-    "harness",
+    "gemini",
     "fusion",
     "vanilla"
   ]

@@ -2,7 +2,7 @@
 
 **Status**: Proposed
 **Date**: 2026-06-17
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-051 (examples program), ADR-022 (MCP default-deny), ADR-026 (tiered routing), ADR-050 (verification-gated output)
 
 ---
@@ -11,7 +11,7 @@
 
 Twilio is the dominant programmable-communications platform: SMS, voice calls, WhatsApp Business messaging, and channel-agnostic Messaging Services are routine requirements for agents that notify users, collect confirmations, or drive customer-facing workflows. The `twilio` npm package (currently v5.x, written in TypeScript, published as `twilio` on the npm registry) is the canonical Node.js helper library; it is the most-downloaded Twilio client across all languages, with millions of weekly downloads, and is officially maintained by Twilio.
 
-An agent harness wired to Twilio can realistically drive three headline workflows:
+An agent gemini wired to Twilio can realistically drive three headline workflows:
 
 1. **SMS dispatch and receipt** — send transactional or conversational SMS via a direct Twilio phone number or a Messaging Service pool, then verify delivery status by reading the message resource back.
 2. **Outbound voice calls with TwiML** — initiate a call to a real or test number and supply TwiML instructions (say, gather, record) as inline XML or a URL; status callbacks report call progress.
@@ -67,7 +67,7 @@ Slash command: **`/sms`** — drives the planner → executor → verifier pipel
 
 The planner always runs at Tier 2. The executor escalates to Tier 3 only when `TWILIO_TEST_MODE` is `false` (live send), enforcing a human-cost checkpoint before any real message is dispatched.
 
-### MCP policy — granted tools (`.harness/mcp-policy.json`)
+### MCP policy — granted tools (`.gemini/mcp-policy.json`)
 
 Default-deny (ADR-022). The policy grants exactly:
 
@@ -87,7 +87,7 @@ Default-deny (ADR-022). The policy grants exactly:
 }
 ```
 
-All other MCP tools (file write, shell exec, network fetch to non-Twilio hosts, memory mutation) are denied by default. The audit log writes one JSON line per tool call to `.harness/audit.jsonl`.
+All other MCP tools (file write, shell exec, network fetch to non-Twilio hosts, memory mutation) are denied by default. The audit log writes one JSON line per tool call to `.gemini/audit.jsonl`.
 
 ### Auth model
 
@@ -114,7 +114,7 @@ The `twilio` SDK also reads `TWILIO_ACCOUNT_SID` and `TWILIO_AUTH_TOKEN` automat
 
 ### Positive
 
-- Provides a one-command proof that a MetaHarness-generated harness can drive real-world SMS, voice, and WhatsApp workflows across all nine supported hosts.
+- Provides a one-command proof that a MetaHarness-generated gemini can drive real-world SMS, voice, and WhatsApp workflows across all nine supported hosts.
 - Test credentials + magic numbers mean the example is safe to run immediately after scaffolding without any spending risk or real message delivery.
 - Messaging Service scoping (`messagingServiceSid`) demonstrates the more production-appropriate send path, not just a single `from` number.
 - The three-agent pipeline (planner / executor / verifier) cleanly illustrates ADR-026 tiered routing and ADR-050 verification-gated output in a concrete, non-abstract context.

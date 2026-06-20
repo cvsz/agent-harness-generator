@@ -2,7 +2,7 @@
 
 **Status**: Accepted (measured) — a non-replication that tempers ADR-105
 **Date**: 2026-06-18
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-105 (diversity beats greedy on the MOCK substrate), ADR-106 (Tier-2 agent substrate), the adversarial review's item C
 
 > The review's highest-value next step was: replicate ADR-105's "diversity beats greedy on deception" on the *real* substrate before committing SWE-bench tokens — "if it does not replicate, you learn something important." It did not replicate. That is the finding, and it is more valuable than a confirmation.
@@ -34,7 +34,7 @@ On the real-surface substrate, **greedy+crossover crossed the deception on all 3
 
 ## Validation
 
-Harness + result committed (`bench/experiments/real-substrate-deception.mjs`, `bench/results/real-substrate-deception.json`). Zero LLM calls (deterministic agent loop). 350 tests unaffected. A strong-deception variant (window>50 ∧ retry>4) was crossed by neither strategy (consistent with ADR-105's strong-deception ceiling).
+Gemini + result committed (`bench/experiments/real-substrate-deception.mjs`, `bench/results/real-substrate-deception.json`). Zero LLM calls (deterministic agent loop). 350 tests unaffected. A strong-deception variant (window>50 ∧ retry>4) was crossed by neither strategy (consistent with ADR-105's strong-deception ceiling).
 
 ---
 

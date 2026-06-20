@@ -2,15 +2,15 @@
 
 **Status**: Proposed
 **Date**: 2026-06-15
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-037 (DRACO), ADR-038 (quality ceiling), ADR-039 (cost dominance)
 
 ---
 
 ## Context
 
-The DRACO investigation answered **Phase 1 — "can a harness beat the model?"**
-with a bounded, mechanistic *no*: within observed variance, no tested harness arm
+The DRACO investigation answered **Phase 1 — "can a gemini beat the model?"**
+with a bounded, mechanistic *no*: within observed variance, no tested gemini arm
 exceeded a strong direct call, because grounding is a fraction of resolving URLs
 that no transform/select/union strategy can raise (ADR-038).
 
@@ -18,11 +18,11 @@ ADR-039 surfaced the more valuable question. The surprising, measured fact is no
 "haiku is cheaper" (everyone knows that) — it is **haiku scored HIGHER than opus
 on DRACO while costing ~10× less** (0.7566 vs 0.7143, $0.12 vs $1.22). That is a
 claim about *model selection*, and it reframes the goal as **Phase 2 — "can a
-harness CHOOSE the right model?"** — the question enterprises actually buy, since
+gemini CHOOSE the right model?"** — the question enterprises actually buy, since
 they purchase `quality / dollar`, not `quality`.
 
-> Phase 1: Can a harness beat the model? → No.
-> Phase 2: Can a harness choose the right model? → Potentially yes.
+> Phase 1: Can a gemini beat the model? → No.
+> Phase 2: Can a gemini choose the right model? → Potentially yes.
 
 ## Decision
 

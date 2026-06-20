@@ -2,8 +2,8 @@
 
 **Status**: Proposed
 **Date**: 2026-06-16
-**Project**: `ruvnet/agent-harness-generator`
-**Related**: ADR-044 (host capability + live verify), ADR-045 (CLI host wiring), ADR-046 (real-install verification), ADR-047 (Algorithmic Agent Harness control plane), ADR-011 (witness/provenance), ADR-040/043 (router)
+**Project**: `ruvnet/agent-gemini-generator`
+**Related**: ADR-044 (host capability + live verify), ADR-045 (CLI host wiring), ADR-046 (real-install verification), ADR-047 (Algorithmic Agent Gemini control plane), ADR-011 (witness/provenance), ADR-040/043 (router)
 **External**: [`agenticsnz/unsorry`](https://github.com/agenticsnz/unsorry) · [`agenticsorg/lean-agentic`](https://github.com/agenticsorg/lean-agentic) · [`ruvnet/sublinear-time-solver`](https://github.com/ruvnet/sublinear-time-solver) · [`ruvnet/ruvector`](https://github.com/ruvnet/RuVector)
 
 ---
@@ -41,11 +41,11 @@ proving ground; the algorithms are the product.
 
 ## Decision
 
-Build a **metaharness `unsorry` participation harness** that orchestrates three ruvnet
+Build a **metaharness `unsorry` participation gemini** that orchestrates three ruvnet
 libraries into the AISP loop, and extract the load-bearing algorithms as a reusable stack.
 
 ```
-        ┌──────────────────────── metaharness unsorry harness ────────────────────────┐
+        ┌──────────────────────── metaharness unsorry gemini ────────────────────────┐
         │  AISP loop:  pull → SELECT → CLAIM → PROVE → VERIFY(lake build) → CHECK-IN    │
         │                      │           │        │           │                       │
         │                      ▼           ▼        ▼           ▼                        │
@@ -80,7 +80,7 @@ libraries into the AISP loop, and extract the load-bearing algorithms as a reusa
    layer — it does **not** replace `unsorry`'s `lake build` kernel gate; the submitted
    artifact is always a real Lean 4 `.lean` re-checked by the Lean kernel.
 
-4. **metaharness — the harness.** Wires the above into the chosen host(s) (Claude Code /
+4. **metaharness — the gemini.** Wires the above into the chosen host(s) (Claude Code /
    Codex drive; Gemini/OpenAI local-mode) with the AISP claim protocol, a `lake build`
    verify-before-PR gate, and the `decompose-on-failure` fallback.
 
@@ -105,7 +105,7 @@ already wants to live in ruvnet:
 ## Honest assessment & non-goals
 
 - **No guarantee of the #1 spot.** It is earned by kernel-verified, ideally mathlib-absent
-  proofs — frontier work. This ADR commits to the **algorithm stack + the harness + genuine
+  proofs — frontier work. This ADR commits to the **algorithm stack + the gemini + genuine
   verified contributions**, not a rank.
 - **No spamming a friend's repo.** `unsorry` is red-team-hardened against careless/adversarial
   agents. Contributions go through the real AISP claim protocol; PRs to `agenticsnz/unsorry`
@@ -122,7 +122,7 @@ already wants to live in ruvnet:
 
 1. ☑ Reconnaissance — queue state, AISP protocol, difficulty distribution, d1 statements read.
 2. ◧ Toolchain — Lean 4.30.0 installed; mathlib cache fetching (the `lake build` kernel gate).
-3. ☐ Harness scaffold — `unsorry` metaharness harness (hosts + AISP loop + verify gate).
+3. ☐ Gemini scaffold — `unsorry` metaharness gemini (hosts + AISP loop + verify gate).
 4. ☐ Algorithm stack — modules #1–#6 above, with the ruvnet-project mappings, as a library.
 5. ☐ Verified contributions — claim → prove → `lake build` the d1→d2 open goals; human-gated PRs.
 
@@ -135,4 +135,4 @@ already wants to live in ruvnet:
   hardest (highest-value) goals may exceed current autonomous proving ability — mitigated by
   decomposition (#4) and reuse (#2), and bounded honestly.
 - **Negative**: three external npm/MCP dependencies (lean-agentic, ruvector,
-  sublinear-time-solver) enter the harness's surface; each is pinned + gated like any dep.
+  sublinear-time-solver) enter the gemini's surface; each is pinned + gated like any dep.

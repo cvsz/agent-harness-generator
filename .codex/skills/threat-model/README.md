@@ -40,17 +40,17 @@ use AND deny rules don't guard `.env*` AND allow rules include any
 ## Usage from Codex
 
 ```
-/threat-model path=./my-harness
-/threat-model path=./my-harness bundle=true
+/threat-model path=./my-gemini
+/threat-model path=./my-gemini bundle=true
 ```
 
 ## Equivalent CLI
 
 ```bash
-harness threat-model ./my-harness                # text artifact
-harness threat-model ./my-harness --json         # full envelope
-harness threat-model ./my-harness --bundle       # ADR-031 schema-1
-harness threat-model ./my-harness --out tm.json  # write to file
+gemini threat-model ./my-gemini                # text artifact
+gemini threat-model ./my-gemini --json         # full envelope
+gemini threat-model ./my-gemini --bundle       # ADR-031 schema-1
+gemini threat-model ./my-gemini --out tm.json  # write to file
 ```
 
 ## When to attach this to a PR
@@ -58,16 +58,16 @@ harness threat-model ./my-harness --out tm.json  # write to file
 - Adding a new MCP server / tool
 - Loosening a permission allow rule
 - Pulling in a new dependency that exposes shell/network capabilities
-- Any change to `.harness/mcp-policy.json` or `.claude/settings.json`
+- Any change to `.gemini/mcp-policy.json` or `.claude/settings.json`
   permissions
 
 The artifact is small enough to paste verbatim into the PR description.
 
 ## Related skills
 
-- `validate-harness` (iter 22) — release-readiness umbrella (includes
+- `validate-gemini` (iter 22) — release-readiness umbrella (includes
   mcp-scan)
-- `score-harness` (iter 114) — broader 0-100 scorecard; MCP safety is
+- `score-gemini` (iter 114) — broader 0-100 scorecard; MCP safety is
   one of its 5 dimensions
 - `repo-genome` (iter 114) — pre-scaffold readiness; MCP risk is one of
   its 7 sections

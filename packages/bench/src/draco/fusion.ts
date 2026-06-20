@@ -2,7 +2,7 @@
 //
 // DRACO M2 — OpenRouter fusion client (ADR-037 §2).
 //
-// The research harness routes each pipeline stage to a DIFFERENT model class
+// The research gemini routes each pipeline stage to a DIFFERENT model class
 // via OpenRouter, then fuses. Fusion's whole point: the adversarial
 // fact-checker runs on a different model FAMILY than the synthesizer, so a
 // single model's blind spot cannot pass its own work.
@@ -106,7 +106,7 @@ export interface FusionResult {
   totalTokens: number;
   /** Set when the deterministic grounding pass ran (ADR-038 arms 5+6). */
   grounding?: {
-    /** Dead citations rescued by swapping in a live source the harness retrieved. */
+    /** Dead citations rescued by swapping in a live source the gemini retrieved. */
     mirrorsSwapped: number;
     /** Dead-only claims dropped (no live mirror — honest, never hidden). */
     claimsDropped: number;
@@ -236,7 +236,7 @@ export async function fuseResearch(
      * Deterministic grounding pass (ADR-038 arms 5+6). When a UrlChecker is
      * supplied, after generation the dossier runs through the live-citation
      * pipeline: dead citations are rescued by swapping in a LIVE source the
-     * harness ALREADY retrieved (from the search/grade stages — its own pool),
+     * gemini ALREADY retrieved (from the search/grade stages — its own pool),
      * then the grounding gate strips redundant dead tokens and drops any claim
      * still dead-only. Replaces the LLM's GUESS about which citations are
      * confirmable with a ground-truth liveness check. Honest: no fabricated
@@ -246,7 +246,7 @@ export async function fuseResearch(
   } = {},
 ): Promise<FusionResult> {
   // enforceFusion defaults to true (a real fusion run REQUIRES an independent
-  // verifier). The single-model HARNESS arm of the ablation runs the same
+  // verifier). The single-model GEMINI arm of the ablation runs the same
   // 6-stage pipeline with one model on every stage — intentionally NOT fusion —
   // so it opts out (enforceFusion:false) to measure "structure without fusion".
   if (opts.enforceFusion !== false) assertFusionDistinct(models);
@@ -302,7 +302,7 @@ export async function fuseResearch(
   // Adopt the cite output only if it preserved the dossier (≥70% of length).
   answer = cited.length >= folded.length * 0.7 ? cited : folded;
 
-  // Deterministic grounding pass (ADR-038 arms 5+6): use the harness's OWN
+  // Deterministic grounding pass (ADR-038 arms 5+6): use the gemini's OWN
   // retrieved sources (search + grade stages) as the live-mirror pool, then run
   // enforce→gate so the final dossier cites only sources that actually resolve —
   // a ground-truth liveness check, not the LLM's guess. No extra fetch of the

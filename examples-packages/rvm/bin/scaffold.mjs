@@ -23,7 +23,7 @@ try {
   console.log('');
   console.log(`Next steps:`);
   console.log(`  cd ${name} && npm install`);
-  console.log(`  harness doctor   # verify the rvm partition is wired correctly`);
+  console.log(`  gemini doctor   # verify the rvm partition is wired correctly`);
 } catch (err) {
   process.exit(typeof err.status === 'number' ? err.status : 1);
 }

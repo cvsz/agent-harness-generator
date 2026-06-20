@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 //
-// Shared types for the browser-side harness generator. Mirrors the data model
-// of packages/create-agent-harness so the UI emits artifacts that the CLI and
+// Shared types for the browser-side gemini generator. Mirrors the data model
+// of packages/create-agent-gemini so the UI emits artifacts that the CLI and
 // the Claude marketplace would accept verbatim.
 
 // iter 127 added 'copilot' (ADR-032); iter 128 added 'opencode' (ADR-036);
@@ -23,9 +23,9 @@ export type McpMode = 'off' | 'local' | 'remote';
 
 /**
  * Security-first tool-execution policy for the generated MCP server. Every
- * field defaults to the safe option; the harness author opts INTO capability,
+ * field defaults to the safe option; the gemini author opts INTO capability,
  * never out of safety. Emitted as both enforced TS (policy.ts) and inert data
- * (.harness/mcp-policy.json) so it can be scanned, audited, and witnessed.
+ * (.gemini/mcp-policy.json) so it can be scanned, audited, and witnessed.
  */
 export interface McpPolicy {
   defaultDeny: boolean;
@@ -38,7 +38,7 @@ export interface McpPolicy {
   auditLog: boolean;
 }
 
-/** The composable primitives a harness can switch on (ADR-022). */
+/** The composable primitives a gemini can switch on (ADR-022). */
 export interface Primitives {
   cli: boolean;
   mcp: McpMode;

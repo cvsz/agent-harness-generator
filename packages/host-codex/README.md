@@ -1,8 +1,8 @@
 # @metaharness/host-codex
 
-[OpenAI Codex CLI](https://developers.openai.com/codex) host adapter for the [agent-harness-generator](https://github.com/ruvnet/agent-harness-generator) project.
+[OpenAI Codex CLI](https://developers.openai.com/codex) host adapter for the [agent-gemini-generator](https://github.com/ruvnet/agent-gemini-generator) project.
 
-Generates the host-specific config a Codex-targeted harness needs:
+Generates the host-specific config a Codex-targeted gemini needs:
 
 - `~/.codex/config.toml` with `[mcp_servers.<name>]` tables (note: **TOML, not JSON**)
 - `codex mcp add` command lines

@@ -5,7 +5,7 @@
 > environment, models, and inputs. Run the commands to see real results.
 
 
-A ready-made multi-agent engineering pod for Claude Code. One command scaffolds a working harness with four specialized agents — architect, implementer, reviewer, test-writer — wired into Claude Code's plugin directory layout with sensible permissions, hooks, and tier-appropriate model routing. Use it when you want a starting point for shipping real code with AI pair-programmers instead of staring at a blank `.claude/` folder. It does NOT install a runtime, does NOT call a model on its own, and does NOT lock you into any specific MCP server — it is a scaffold, not a service.
+A ready-made multi-agent engineering pod for Claude Code. One command scaffolds a working gemini with four specialized agents — architect, implementer, reviewer, test-writer — wired into Claude Code's plugin directory layout with sensible permissions, hooks, and tier-appropriate model routing. Use it when you want a starting point for shipping real code with AI pair-programmers instead of staring at a blank `.claude/` folder. It does NOT install a runtime, does NOT call a model on its own, and does NOT lock you into any specific MCP server — it is a scaffold, not a service.
 
 ## Quickstart
 
@@ -13,10 +13,10 @@ A ready-made multi-agent engineering pod for Claude Code. One command scaffolds 
 npx @metaharness/coding@latest my-bot
 cd my-bot
 npm install
-harness doctor
+gemini doctor
 ```
 
-`harness doctor` confirms the scaffold layout, agent definitions, and Claude Code plugin manifest are valid. After that you can point Claude Code at the directory (`claude --plugin-dir .`) and the four agents become spawnable via the Task tool.
+`gemini doctor` confirms the scaffold layout, agent definitions, and Claude Code plugin manifest are valid. After that you can point Claude Code at the directory (`claude --plugin-dir .`) and the four agents become spawnable via the Task tool.
 
 ## What you get
 
@@ -26,14 +26,14 @@ harness doctor
 - `agents/test-writer.md` — TDD-style test generation, tier: **haiku**
 - `.claude/settings.json` — pre-configured permissions, hook stubs, model routing defaults
 - `CLAUDE.md` — house rules describing the pod, the SendMessage pipeline, and when to escalate
-- `harness.config.json` — declares the vertical (`coding`) and host (`claude-code`) so `harness doctor` knows how to validate
+- `gemini.config.json` — declares the vertical (`coding`) and host (`claude-code`) so `gemini doctor` knows how to validate
 
 ## Advanced
 
 Validate the scaffold structure:
 
 ```bash
-harness doctor
+gemini doctor
 # ✓ plugin manifest .claude/settings.json
 # ✓ 4 agents found (architect, implementer, reviewer, test-writer)
 # ✓ host: claude-code
@@ -43,7 +43,7 @@ harness doctor
 Strict-validate agent frontmatter and tier assignments:
 
 ```bash
-harness validate --strict
+gemini validate --strict
 # agents/architect.md      tier=opus     ok
 # agents/implementer.md    tier=sonnet   ok
 # agents/reviewer.md       tier=sonnet   ok
@@ -69,10 +69,10 @@ npx @metaharness/coding@latest my-bot --force
 A: No. The scaffold itself is just files — agents, settings, and config. You need a Claude Code install (and whatever model access it's configured with) to actually run the agents.
 
 **Q: Can I swap the model tiers?**
-A: Yes. Each agent's tier lives in the frontmatter of its `agents/*.md` file. Change `tier: opus` to `tier: sonnet` and rerun `harness doctor` to re-validate.
+A: Yes. Each agent's tier lives in the frontmatter of its `agents/*.md` file. Change `tier: opus` to `tier: sonnet` and rerun `gemini doctor` to re-validate.
 
 **Q: How is this different from just copying a `.claude/` folder from GitHub?**
-A: The scaffold is versioned, includes `harness doctor` / `harness validate` so drift is detectable, declares its vertical so future tooling can target it, and is regenerable in place with `--force` without losing your custom CLAUDE.md edits (those live alongside, not inside, the generated files).
+A: The scaffold is versioned, includes `gemini doctor` / `gemini validate` so drift is detectable, declares its vertical so future tooling can target it, and is regenerable in place with `--force` without losing your custom CLAUDE.md edits (those live alongside, not inside, the generated files).
 
 ## License
 

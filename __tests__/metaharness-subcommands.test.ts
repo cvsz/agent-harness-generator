@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 //
 // iter 117 — verifies the new metaharness subcommand router. Per the user's
-// directive: "Before generation: metaharness. Inside generated harness: harness."
+// directive: "Before generation: metaharness. Inside generated gemini: gemini."
 //
 // We cover the structural surface (router recognizes the verbs, falls
 // through correctly, errors helpfully). The from-repo verb invokes git
@@ -21,7 +21,7 @@ const REPO_ROOT = resolve(__dirname, '..');
 let main: (argv: string[]) => Promise<number>;
 
 beforeAll(async () => {
-  const distDir = resolve(REPO_ROOT, 'packages', 'create-agent-harness', 'dist');
+  const distDir = resolve(REPO_ROOT, 'packages', 'create-agent-gemini', 'dist');
   if (!existsSync(join(distDir, 'index.js'))) throw new Error('build first');
   const mod = await import(`file://${join(distDir, 'index.js')}`);
   main = mod.main;
@@ -82,7 +82,7 @@ describe('metaharness subcommand router (iter 117)', () => {
       // Genome can return 0, 1, or 2 depending on the scorecard. Just verify
       // it ran something coherent.
       expect([0, 1, 2]).toContain(r.code);
-      expect(r.out).toMatch(/harness genome|Repo profile|Scorecard|exit/);
+      expect(r.out).toMatch(/gemini genome|Repo profile|Scorecard|exit/);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
@@ -91,7 +91,7 @@ describe('metaharness subcommand router (iter 117)', () => {
   it('genome with missing path returns exit 2 with usage', async () => {
     const r = await captureMain(['genome']);
     expect(r.code).toBe(2);
-    expect(r.out).toMatch(/Usage: harness genome/);
+    expect(r.out).toMatch(/Usage: gemini genome/);
   });
 
   it('bare name (back-compat) still works — falls through to legacy scaffold', async () => {

@@ -2,7 +2,7 @@
   "name": "@metaharness/bench",
   "version": "0.1.0",
   "private": true,
-  "description": "Benchmark harness for the kernel memory pipeline (vs Mem0 / ReasoningBank baseline shapes)",
+  "description": "Benchmark gemini for the kernel memory pipeline (vs Mem0 / ReasoningBank baseline shapes)",
   "type": "module",
   "main": "./dist/index.js",
   "scripts": {
@@ -27,9 +27,9 @@
     "@metaharness/router": "^0.2.0"
   },
   "devDependencies": {
-    "@types/node": "^20.0.0",
-    "typescript": "^5.4.0",
-    "vitest": "^2.0.0"
+    "@types/node": "^26.0.0",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.9"
   },
   "engines": {
     "node": ">=20.0.0"

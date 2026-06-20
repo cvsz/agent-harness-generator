@@ -2,7 +2,7 @@
 
 **Status**: Accepted
 **Date**: 2026-06-15
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-038/039/040 (DRACO), ADR-027 (CLI↔Studio), issue #4
 
 ---
@@ -27,9 +27,9 @@ Accept the report. Triage:
 
 ### P0 — credibility blockers (fix now)
 
-1. **DRACO claim retraction — DONE.** `README` claimed "a tuned harness beats a
+1. **DRACO claim retraction — DONE.** `README` claimed "a tuned gemini beats a
    vanilla model … measured." Our own ADR-038 measured the opposite
-   (`vanilla 0.7143 > fusion 0.6472 > harness 0.6126`). Rewrote the README to
+   (`vanilla 0.7143 > fusion 0.6472 > gemini 0.6126`). Rewrote the README to
    state the negative result + the *real* measured win (cost: ADR-039/040). The
    reviewer is right that publishing the negative result is a strength — the
    README just had to match it.
@@ -49,8 +49,8 @@ Accept the report. Triage:
    (README:160 — wrapper→CLI byte-identity — is *correct* and unchanged: wrappers
    exec `npx metaharness`, so that scaffold genuinely is identical.)
 5. **Example-README fabricated transcripts — DONE (marked illustrative + cmd fix).**
-   Swept all 15 example-package READMEs: corrected the non-existent `npx harness
-   doctor` (no `harness` bin in a generated harness) to `npm run doctor`, and
+   Swept all 15 example-package READMEs: corrected the non-existent `npx gemini
+   doctor` (no `gemini` bin in a generated gemini) to `npm run doctor`, and
    added an explicit "⚠️ Illustrative output" disclaimer to the 13 READMEs that
    show representative transcripts/validation output. The remaining sub-item —
    pushing the `trading`/`legal` "paper-by-default / drafts-only" SAFETY from
@@ -66,15 +66,15 @@ Accept the report. Triage:
 7. Single source of truth for counts (packages/hosts/subcommands drift; stale
    Status table; CHANGELOG stops at iter 102). Generate counts from the tree.
 8. Bury the ruflo lineage from the adopter path; add a "where am I in the stack"
-   diagram (`metaharness` emits → `harness` → users run `harness`).
-9. Prove `harness upgrade` on a messy hand-edited harness (the 3-way merge is the
+   diagram (`metaharness` emits → `gemini` → users run `gemini`).
+9. Prove `gemini upgrade` on a messy hand-edited gemini (the 3-way merge is the
    make-or-break "own it and still get updates" promise).
 
 ### P2 — polish
 
 10. Close the two generator branch gaps (`publish.ts pinJson` non-2xx;
     `upgrade.ts --conflict=rej .rej` write); de-dup `runWizard`'s pick-loops;
-    wire `harness verify` + `mcp-scan` as CI gates; label exotic features
+    wire `gemini verify` + `mcp-scan` as CI gates; label exotic features
     experimental; trim the keyword SEO dump.
 
 ### Collaboration

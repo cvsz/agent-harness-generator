@@ -5,7 +5,7 @@
 // those is guaranteed to be present in a plain `npm install` (the wasm pkg/
 // is built by a separate CI job; the NAPI platform packages are optional).
 // Without a fallback, `loadKernel()` threw ERR_MODULE_NOT_FOUND and every
-// generated harness was dead on arrival. This module therefore ALWAYS has a
+// generated gemini was dead on arrival. This module therefore ALWAYS has a
 // third backend: a dependency-free pure-JS implementation. native > wasm > js,
 // but js is the floor — the kernel is always loadable. (ADR-002a §fallback.)
 
@@ -105,7 +105,7 @@ function kernelVersion(): string {
 /**
  * Pure-JS kernel backend — zero native/wasm dependencies, always available.
  * It reimplements the load-bearing kernel surface (kernelInfo / version /
- * mcpValidate) in TypeScript so a harness installed from npm works with no
+ * mcpValidate) in TypeScript so a gemini installed from npm works with no
  * compiled artifacts. The validation rules mirror crates/kernel/src/mcp.rs
  * exactly (server name non-empty; command XOR url) so behaviour is identical
  * whether the native, wasm, or js backend answers.

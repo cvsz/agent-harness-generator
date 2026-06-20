@@ -1,6 +1,6 @@
 # Known-flaky SWE-bench Lite instances
 
-Instances whose **official `swebench` harness evaluation** is environment-flaky (not a
+Instances whose **official `swebench` gemini evaluation** is environment-flaky (not a
 solver/prediction problem). For reporting integrity these are scored **conservatively as
 unresolved** and their flakiness is noted here rather than re-footnoted per run.
 
@@ -15,4 +15,4 @@ unresolved** and their flakiness is noted here rather than re-footnoted per run.
   rate by ≤ +0.03pp at these magnitudes (e.g. 100/300 = 33.33% → 100/299 = 33.44%). All headline
   numbers in RESULTS.md / ADRs use n=300, so they are the *lower* bound.
 
-This is an upstream harness/container-environment issue, not a Darwin Mode solver issue.
+This is an upstream gemini/container-environment issue, not a Darwin Mode solver issue.

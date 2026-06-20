@@ -2,19 +2,19 @@
 
 **A one-command MetaHarness scaffold wired to Google Cloud Storage, BigQuery, and Vertex AI (Gemini) — read-only and safe by default.**
 
-> **Illustrative output disclaimer.** This package scaffolds an example agent harness for demonstration and learning purposes. All code, queries, and AI-generated outputs are illustrative. No compliance, certification, or production readiness is implied or guaranteed. Do not use the scaffolded harness for regulated workloads (PHI, PCI, export-controlled data) without a full independent security review.
+> **Illustrative output disclaimer.** This package scaffolds an example agent gemini for demonstration and learning purposes. All code, queries, and AI-generated outputs are illustrative. No compliance, certification, or production readiness is implied or guaranteed. Do not use the scaffolded gemini for regulated workloads (PHI, PCI, export-controlled data) without a full independent security review.
 
 [![npm version](https://img.shields.io/npm/v/@metaharness/example-gcp?label=%40metaharness%2Fexample-gcp&color=blue)](https://www.npmjs.com/package/@metaharness/example-gcp)
 [![npm downloads](https://img.shields.io/npm/dm/@metaharness/example-gcp)](https://www.npmjs.com/package/@metaharness/example-gcp)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Node >=20](https://img.shields.io/badge/node-%3E%3D20-brightgreen)](https://nodejs.org)
-[![built with metaharness](https://img.shields.io/badge/built%20with-metaharness-8A2BE2)](https://github.com/ruvnet/agent-harness-generator)
+[![built with metaharness](https://img.shields.io/badge/built%20with-metaharness-8A2BE2)](https://github.com/ruvnet/agent-gemini-generator)
 
 ---
 
 ## What this is (and is not)
 
-This package scaffolds a **MetaHarness agent harness** pre-wired to three Google Cloud Platform services:
+This package scaffolds a **MetaHarness agent gemini** pre-wired to three Google Cloud Platform services:
 
 - **Cloud Storage** (`@google-cloud/storage` v7.x) — list buckets, list objects, read object metadata.
 - **BigQuery** (`@google-cloud/bigquery` v8.x) — validate and estimate SQL queries in dry-run mode; run live queries only when you explicitly opt in.
@@ -29,10 +29,10 @@ It is **not** a production GCP deployment tool. It is not a Terraform/IaC genera
 | MetaHarness capability | How it is demonstrated on GCP |
 |---|---|
 | **Tiered model routing** | Cheap tier (Flash Lite) drives SDK calls and verifier checks; frontier tier (Flash / Sonnet) handles query planning and final answer composition |
-| **MCP default-deny** | `.harness/mcp-policy.json` grants exactly 7 scoped GCP tools; all others are denied; every invocation is audit-logged |
+| **MCP default-deny** | `.gemini/mcp-policy.json` grants exactly 7 scoped GCP tools; all others are denied; every invocation is audit-logged |
 | **Slash command** | `/gcp-query <question>` translates a natural-language question into parameterised SQL, runs a dry-run, verifies, then answers |
 | **Specialized agents** | `gcp-planner` (frontier, query design) + `gcp-executor` (cheap, SDK calls) + `gcp-verifier` (cheap, deterministic read-back) |
-| **Verification gate** | Verifier re-reads BigQuery job metadata and Storage object count before the harness reports output as done |
+| **Verification gate** | Verifier re-reads BigQuery job metadata and Storage object count before the gemini reports output as done |
 | **Read-only / dry-run default** | BigQuery queries run with `dryRun: true`; Storage operations are list/metadata only; no bytes are downloaded or written |
 | **Cross-host scaffold** | `--host all` emits configs for all 9 supported hosts (claude-code, codex, copilot, github-actions, hermes, openclaw, opencode, pi-dev, rvm) |
 
@@ -67,7 +67,7 @@ npx @metaharness/example-gcp@latest my-gcp-bot --host all
 
 ### Required environment variables
 
-Set these before running `npm run doctor` or invoking the harness.
+Set these before running `npm run doctor` or invoking the gemini.
 
 | Variable | Purpose | How to obtain |
 |---|---|---|
@@ -110,11 +110,11 @@ By default every BigQuery query runs with `dryRun: true`. To enable live query e
 # at scaffold time
 npx @metaharness/example-gcp@latest my-gcp-bot --allow-mutations
 
-# or at runtime inside the harness
+# or at runtime inside the gemini
 /gcp-query --live "SELECT COUNT(*) FROM my_dataset.my_table"
 ```
 
-The harness will display the estimated bytes-processed (at standard BigQuery on-demand pricing of $6.25/TB) and request explicit confirmation before running the live query.
+The gemini will display the estimated bytes-processed (at standard BigQuery on-demand pricing of $6.25/TB) and request explicit confirmation before running the live query.
 
 ---
 
@@ -134,7 +134,7 @@ Example prompts:
 /gcp-query Summarise the top 10 states by baby name count in the USA names dataset
 ```
 
-When run without `--live`, the harness returns: the generated SQL, the dry-run bytes-processed estimate, the schema, and a Gemini-authored natural-language interpretation of what the query would return — all without touching your query quota.
+When run without `--live`, the gemini returns: the generated SQL, the dry-run bytes-processed estimate, the schema, and a Gemini-authored natural-language interpretation of what the query would return — all without touching your query quota.
 
 ### Representative agent interaction
 
@@ -157,7 +157,7 @@ gcp-planner  → "Based on the dry-run schema, this query would return the top 1
 - **Read-only by default.** Without `--allow-mutations`, the MCP policy denies `gcp:bigquery:run-query`; only `gcp:bigquery:dry-run-query` is reachable.
 - **No Storage downloads by default.** `gcp:storage:get-object-metadata` is granted; reading object bytes is not in the default MCP policy.
 - **No IAM, no resource creation, no model training.** These operations are outside the MCP policy and cannot be invoked by the scaffolded agents.
-- **Audit log.** Every MCP tool call is appended to `.harness/audit/gcp-<timestamp>.jsonl`.
+- **Audit log.** Every MCP tool call is appended to `.gemini/audit/gcp-<timestamp>.jsonl`.
 - **Not for production regulated workloads.** This scaffold does not configure VPC Service Controls, CMEK, Assured Workloads, or any compliance control. It is not certified for HIPAA, PCI DSS, FedRAMP, SOC 2, or ISO 27001. Treat it as an illustrative starting point only.
 
 ---
@@ -200,11 +200,11 @@ Operator prompt
 | Cheap | Flash Lite / haiku-class | `gcp-executor`, `gcp-verifier` | SDK calls, JSON formatting, numeric comparison — no deep reasoning needed |
 | Frontier | Flash / Sonnet-class | `gcp-planner` (query planning, final answer) | Semantic understanding of natural-language intent and BigQuery schema |
 
-Routing is configured in the scaffolded `.harness/router.json` and delegates to the MetaHarness routing primitive (ADR-026).
+Routing is configured in the scaffolded `.gemini/router.json` and delegates to the MetaHarness routing primitive (ADR-026).
 
 ### MCP policy — granted tools
 
-The scaffolded `.harness/mcp-policy.json` grants exactly these tools (all others are denied at the MCP gate):
+The scaffolded `.gemini/mcp-policy.json` grants exactly these tools (all others are denied at the MCP gate):
 
 | Tool | Operations | Default |
 |---|---|---|
@@ -218,7 +218,7 @@ The scaffolded `.harness/mcp-policy.json` grants exactly these tools (all others
 
 ### Auth flow (Application Default Credentials)
 
-All three GCP client libraries (`@google-cloud/storage`, `@google-cloud/bigquery`, `@google/genai` in Vertex mode) pick up ADC automatically with no constructor arguments. The credential resolution order is: `GOOGLE_APPLICATION_CREDENTIALS` env var → `gcloud auth application-default` user credentials → attached service account (on GCP infrastructure). The scaffolded harness instantiates clients as:
+All three GCP client libraries (`@google-cloud/storage`, `@google-cloud/bigquery`, `@google/genai` in Vertex mode) pick up ADC automatically with no constructor arguments. The credential resolution order is: `GOOGLE_APPLICATION_CREDENTIALS` env var → `gcloud auth application-default` user credentials → attached service account (on GCP infrastructure). The scaffolded gemini instantiates clients as:
 
 ```js
 import { Storage } from '@google-cloud/storage';
@@ -240,6 +240,6 @@ const ai = new GoogleGenAI();                     // ADC + GOOGLE_GENAI_USE_VERT
 - [Application Default Credentials guide](https://cloud.google.com/docs/authentication/application-default-credentials)
 - [BigQuery dry-run sample](https://cloud.google.com/bigquery/docs/samples/bigquery-query-dry-run)
 - [BigQuery Sandbox (free tier)](https://cloud.google.com/bigquery/docs/sandbox)
-- [ADR-053: example-gcp design record](https://github.com/ruvnet/agent-harness-generator/blob/main/docs/adrs/ADR-053-example-gcp.md)
-- [ADR-051: examples program](https://github.com/ruvnet/agent-harness-generator/blob/main/docs/adrs/ADR-051-third-party-sdk-showcase-examples.md)
-- [MetaHarness generator](https://github.com/ruvnet/agent-harness-generator)
+- [ADR-053: example-gcp design record](https://github.com/ruvnet/agent-gemini-generator/blob/main/docs/adrs/ADR-053-example-gcp.md)
+- [ADR-051: examples program](https://github.com/ruvnet/agent-gemini-generator/blob/main/docs/adrs/ADR-051-third-party-sdk-showcase-examples.md)
+- [MetaHarness generator](https://github.com/ruvnet/agent-gemini-generator)

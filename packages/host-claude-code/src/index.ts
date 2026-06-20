@@ -70,7 +70,7 @@ export function hookHandlerFor(handler: string): ClaudeHookHandler {
 }
 
 /**
- * Generate Claude Code-shaped settings.json content for a harness.
+ * Generate Claude Code-shaped settings.json content for a gemini.
  * ADR-044: hooks now map to all 5 handler types (was command-only); env is
  * passed through.
  */
@@ -85,7 +85,7 @@ export function settingsFor(spec: HarnessSpec): ClaudeCodeSettings {
 }
 
 /**
- * ADR-044: emit CLAUDE.md from the harness system prompt + description.
+ * ADR-044: emit CLAUDE.md from the gemini system prompt + description.
  * Claude Code reads project instructions from CLAUDE.md; the adapter
  * previously dropped `spec.systemPrompt` entirely.
  */
@@ -120,8 +120,8 @@ export function agentMarkdown(a: AgentSpec): string {
 }
 
 /**
- * Build the `claude mcp add` command lines for the harness's MCP servers.
- * These run as post-install steps in the harness's own init script.
+ * Build the `claude mcp add` command lines for the gemini's MCP servers.
+ * These run as post-install steps in the gemini's own init script.
  */
 export function mcpAddCommands(spec: HarnessSpec): string[] {
   return (spec.mcpServers ?? []).map(s => {

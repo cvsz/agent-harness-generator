@@ -1,15 +1,15 @@
 # @metaharness/host-copilot
 
-> GitHub Copilot (VSCode) host adapter for [agent-harness-generator](https://github.com/ruvnet/agent-harness-generator).
-> The 7th host adapter, per [ADR-032](https://github.com/ruvnet/agent-harness-generator/blob/main/docs/adrs/ADR-032-host-copilot.md).
+> GitHub Copilot (VSCode) host adapter for [agent-gemini-generator](https://github.com/ruvnet/agent-gemini-generator).
+> The 7th host adapter, per [ADR-032](https://github.com/ruvnet/agent-gemini-generator/blob/main/docs/adrs/ADR-032-host-copilot.md).
 
 ## What it does
 
-Generates the config files a harness needs to run inside **GitHub Copilot Chat**
+Generates the config files a gemini needs to run inside **GitHub Copilot Chat**
 on VSCode 1.99+. The adapter emits:
 
 - `.vscode/mcp.json` — the MCP server registration table Copilot reads to
-  discover the harness's tools
+  discover the gemini's tools
 - `install.md` — the runbook that walks the user through the one-time
   workspace-trust gate VSCode requires before `.vscode/mcp.json` loads
 

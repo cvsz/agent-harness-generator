@@ -1,6 +1,6 @@
 # @metaharness/sdk
 
-Convenience helpers for harness authors. Wraps [`@metaharness/kernel`](../kernel-js/) with typed, validated, named definitions so your IDE catches typos before they reach the kernel.
+Convenience helpers for gemini authors. Wraps [`@metaharness/kernel`](../kernel-js/) with typed, validated, named definitions so your IDE catches typos before they reach the kernel.
 
 ## Use
 
@@ -29,7 +29,7 @@ const kbServer = defineMcpServer({
 
 export default defineHarness({
   name: 'my-bot',
-  description: 'Customer support harness',
+  description: 'Customer support gemini',
   agents: [triager, escalator],
   mcpServers: [kbServer],
 });
@@ -42,8 +42,8 @@ export default defineHarness({
 | Field-name typos compile (e.g. `system_prompt` vs `systemPrompt`) | TypeScript catches |
 | Invalid tier passes silently | Throws at define time |
 | Two agents named the same → confused dispatch | Throws `agent name collision` |
-| Harness name accepts `MyBot` | Enforces kebab-case (npm-publishable) |
-| Forgot description? Generated harness ships empty | Throws |
+| Gemini name accepts `MyBot` | Enforces kebab-case (npm-publishable) |
+| Forgot description? Generated gemini ships empty | Throws |
 
 All `define*()` helpers return frozen objects so you can't accidentally mutate them.
 

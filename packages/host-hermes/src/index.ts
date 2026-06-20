@@ -86,11 +86,11 @@ export function optionalMcpYaml(server: McpServerSpec): string {
  *
  * The real hermes config is a nested schema (`model:`, `agent:`, `skills:`,
  * `memory:`, …). It has NO `name`/`description`/`system_prompt`/`scrub_*`
- * top-level keys (those were assumed, never real). The harness identity maps
+ * top-level keys (those were assumed, never real). The gemini identity maps
  * onto:
  *   - `model.provider: "auto"`  — auto-detect from credentials (OpenRouter,
- *     Anthropic, …); a generated harness leaves the choice to the user's keys.
- *   - `agent.personalities.<name>` — a name→prompt map. The harness system
+ *     Anthropic, …); a generated gemini leaves the choice to the user's keys.
+ *   - `agent.personalities.<name>` — a name→prompt map. The gemini system
  *     prompt + each agent's prompt become named personalities (selectable with
  *     `/personality`).
  * Hermes-4 <think>/<tool_call> scrubbing (scrubHermesBlocks) is RUNTIME logic,
@@ -105,7 +105,7 @@ export function cliConfigYaml(spec: HarnessSpec): string {
     'agent:',
     '  personalities:',
   ];
-  // Harness identity → the default personality.
+  // Gemini identity → the default personality.
   const persona = spec.systemPrompt ?? spec.description ?? `You are ${spec.name}.`;
   lines.push(`    ${spec.name}: ${yamlStr(persona)}`);
   for (const a of spec.agents ?? []) {

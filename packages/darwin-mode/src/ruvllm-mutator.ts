@@ -59,7 +59,7 @@ export class RuvllmMutator implements CodeGenerator {
     nonce?: number;
   }): Promise<{ code: string; summary: string }> {
     const sys =
-      'You improve ONE file of an AI agent harness. Output ONLY the full replacement file — ' +
+      'You improve ONE file of an AI agent gemini. Output ONLY the full replacement file — ' +
       'no prose, no fences. HARD RULES: keep every exported name and signature identical; ' +
       'introduce NO new capabilities, imports, network, filesystem, shell, or env access; ' +
       'no new dependencies; pure refactor/tuning only. Make a small, plausibly score-improving ' +

@@ -15,9 +15,9 @@ const cmd = `npx --yes metaharness@latest ${name} --template minimal --host pi-d
 try {
   execSync(cmd, { stdio: 'inherit' });
   console.log('');
-  console.log(`Scaffolded pi.dev harness in ./${name}`);
+  console.log(`Scaffolded pi.dev gemini in ./${name}`);
   console.log(`Next: cd ${name} && npm install`);
-  console.log(`Then: harness doctor`);
+  console.log(`Then: gemini doctor`);
 } catch (err) {
   console.error(`[@metaharness/pi-dev] metaharness failed: ${err.message}`);
   process.exit(typeof err.status === 'number' ? err.status : 1);

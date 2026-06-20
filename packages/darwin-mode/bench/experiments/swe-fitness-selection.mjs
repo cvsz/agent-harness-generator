@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 //
-// ADR-130 — runSweBenchTask as a FITNESS FUNCTION for harness optimization. The whole SWE
-// runner (123–129) exists so the harness can be SCORED on real tasks. This closes the loop:
+// ADR-130 — runSweBenchTask as a FITNESS FUNCTION for gemini optimization. The whole SWE
+// runner (123–129) exists so the gemini can be SCORED on real tasks. This closes the loop:
 // a small config population is evaluated by the real resolved-criterion over a 2-instance
 // corpus (a SMALL file + the LARGE file), and the SWE resolve-rate (tie-break: cost) selects
 // the best configuration — exactly the signal evolve() would optimize over surfaces at scale.
@@ -65,9 +65,9 @@ for (const cfg of CONFIGS) {
 const ranked = [...results].sort((a, b) => (b.resolved - a.resolved) || (a.cost_usd - b.cost_usd));
 const winner = ranked[0];
 console.log(JSON.stringify({
-  experiment: 'ADR-130 — SWE resolve-rate as a fitness function for harness selection',
+  experiment: 'ADR-130 — SWE resolve-rate as a fitness function for gemini selection',
   corpus: CORPUS.map((c) => c.instance_id), configsEvaluated: CONFIGS.length, model,
   landscape: results,
   winner: winner.config,
-  verdict: `FITNESS-SELECTED: '${winner.config}' wins (resolveRate ${winner.resolveRate}, $${winner.cost_usd}) — the SWE resolved-criterion ranks harness configs; evolve() optimizes this signal`,
+  verdict: `FITNESS-SELECTED: '${winner.config}' wins (resolveRate ${winner.resolveRate}, $${winner.cost_usd}) — the SWE resolved-criterion ranks gemini configs; evolve() optimizes this signal`,
 }, null, 2));

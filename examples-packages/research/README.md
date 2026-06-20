@@ -5,7 +5,7 @@
 > environment, models, and inputs. Run the commands to see real results.
 
 
-A ready-made multi-agent research harness for Claude Code. One command scaffolds a project with six specialized agents — scout, web-searcher, source-grader, synthesizer, fact-checker, citer — wired through tiered model routing (haiku for fan-out, sonnet for synthesis, opus for adversarial fact-checking) so you can run deep, multi-source, cited research the moment `npm install` finishes. It is **not** a hosted SaaS, a search API, or a finished UI — it is the prompts, agent definitions, hooks, and Claude Code settings you'd otherwise spend a weekend writing.
+A ready-made multi-agent research gemini for Claude Code. One command scaffolds a project with six specialized agents — scout, web-searcher, source-grader, synthesizer, fact-checker, citer — wired through tiered model routing (haiku for fan-out, sonnet for synthesis, opus for adversarial fact-checking) so you can run deep, multi-source, cited research the moment `npm install` finishes. It is **not** a hosted SaaS, a search API, or a finished UI — it is the prompts, agent definitions, hooks, and Claude Code settings you'd otherwise spend a weekend writing.
 
 ## Quickstart
 
@@ -14,7 +14,7 @@ npx @metaharness/research@latest my-bot
 cd my-bot && npm install && npm run doctor
 ```
 
-`harness doctor` checks your Node version, Claude Code install, and required MCP servers. When it reports green, open the project in Claude Code and ask: *"Research the state of robotic foundation models in 2026 with at least 12 sources."*
+`gemini doctor` checks your Node version, Claude Code install, and required MCP servers. When it reports green, open the project in Claude Code and ask: *"Research the state of robotic foundation models in 2026 with at least 12 sources."*
 
 ## What you get
 
@@ -52,14 +52,14 @@ $ claude -p --plugin-dir my-bot --max-budget-usd 1.50 \
 [synthesizer]  draft written: report.md (2,840 words, 22 citations)
 [fact-checker] 1 claim flagged: "EU AI Act enforces from Aug 2025" -> source says Feb 2026
 [citer]        bibliography.md written (22 entries, APA)
-$ harness cost
+$ gemini cost
 total: $1.21 / $1.50 cap
 ```
 
 Regenerate one agent without re-scaffolding the whole project:
 
 ```bash
-$ npx harness regen agents/fact-checker.md
+$ npx gemini regen agents/fact-checker.md
 regenerated agents/fact-checker.md (sonnet -> opus, prompt v2)
 ```
 

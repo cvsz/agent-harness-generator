@@ -2,7 +2,7 @@
 
 **Status**: Proposed
 **Date**: 2026-06-17
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-051 (examples program), ADR-022 (MCP default-deny), ADR-026 (tiered routing), ADR-050 (verification-gated output)
 
 ---
@@ -11,12 +11,12 @@
 
 Supabase is an open-source Firebase alternative built on Postgres. As of mid-2026 it is one of the most commonly chosen backends for agent-driven applications because a single project gives an agent access to a relational database, Row Level Security (RLS), Auth (JWT-based sign-in with anonymous, password, OAuth, magic-link), Storage (S3-compatible object store), Realtime (Postgres Change Data Capture over websockets), and pgvector (HNSW vector similarity search for RAG) — all behind a single API key model.
 
-The design challenge for an agent harness is the **key-tier distinction**. Supabase ships two credential tiers with very different security semantics:
+The design challenge for an agent gemini is the **key-tier distinction**. Supabase ships two credential tiers with very different security semantics:
 
 - **Publishable key** (legacy name: `anon key`; new prefix `sb_publishable_…`) — exposes the Postgres `anon` role. Safe to include in client-side code. Access is bounded entirely by RLS policies on each table. If RLS is not enabled on a table that the `anon` role can reach, the table is effectively public.
 - **Secret key** (legacy name: `service_role key`; new prefix `sb_secret_…`) — exposes the Postgres `service_role` role, which **bypasses RLS entirely**. Server-side only. Never expose in a browser or in source code.
 
-For an AI agent harness this distinction is directly load-bearing: an agent running user-facing queries should use the publishable key so RLS enforces per-user data isolation; an agent performing administrative bulk operations (migrations, seeding, backups) should use the secret key from a privileged backend context. Getting this wrong exposes every tenant's data.
+For an AI agent gemini this distinction is directly load-bearing: an agent running user-facing queries should use the publishable key so RLS enforces per-user data isolation; an agent performing administrative bulk operations (migrations, seeding, backups) should use the secret key from a privileged backend context. Getting this wrong exposes every tenant's data.
 
 A secondary challenge is **test/sandbox mode**. Supabase does not offer a separate sandbox endpoint or test key equivalent to Stripe's `sk_test_` prefix. The canonical safe-development path is `supabase start` (CLI-managed Docker stack), which spins a full local Postgres + Auth + Storage + Realtime environment at `http://127.0.0.1:54321` with deterministic local keys surfaced by `supabase status -o env`. Any destructive operation that would mutate a production project is therefore gated behind the user's deliberate choice to point the agent at a remote project URL.
 
@@ -79,7 +79,7 @@ Slash command: **`/supabase-query`** — accepts a natural-language description 
 
 ### MCP Policy (ADR-022 default-deny)
 
-Scaffolded to `.harness/mcp-policy.json`. Granted tools only:
+Scaffolded to `.gemini/mcp-policy.json`. Granted tools only:
 
 ```json
 {
@@ -102,7 +102,7 @@ Scaffolded to `.harness/mcp-policy.json`. Granted tools only:
 }
 ```
 
-All tool invocations are written to `.harness/mcp-audit.jsonl` with timestamp, tool name, arguments hash, and result status.
+All tool invocations are written to `.gemini/mcp-audit.jsonl` with timestamp, tool name, arguments hash, and result status.
 
 ### Auth Model
 
@@ -121,15 +121,15 @@ Legacy key holders (pre-November 2025 projects) map: `SUPABASE_KEY` = their `SUP
 - **Default mode**: agent uses publishable key only; signs in as `anon`; all queries are read-only `SELECT` and `storage.list`. No INSERT / UPDATE / DELETE / upload.
 - **`--user <email> --password <pass>` flag**: agent signs in as a real user; queries run under the `authenticated` Postgres role. Still read-only unless `--allow-writes` is also set.
 - **`--allow-writes` opt-in**: enables INSERT / UPDATE / DELETE / storage upload tools. Requires the user to explicitly pass this flag. The planner emits a warning in its output confirming mutation mode is active.
-- **`--admin` opt-in**: enables the `admin` createClient using `SUPABASE_SECRET_KEY`. All RLS bypass operations are logged to `.harness/mcp-audit.jsonl` with an `ADMIN_BYPASS` annotation. Requires both `SUPABASE_SECRET_KEY` to be set and this flag.
+- **`--admin` opt-in**: enables the `admin` createClient using `SUPABASE_SECRET_KEY`. All RLS bypass operations are logged to `.gemini/mcp-audit.jsonl` with an `ADMIN_BYPASS` annotation. Requires both `SUPABASE_SECRET_KEY` to be set and this flag.
 - **Local-first recommendation**: README instructs users to point the agent at a local `supabase start` stack first. Remote production URLs work but carry no automatic guard against accidental data modification beyond the flag gates above.
-- **Secrets via ENV only**: `SUPABASE_KEY` and `SUPABASE_SECRET_KEY` are never written to any scaffolded file. The `.harness/.env.example` file lists placeholder names; actual `.harness/.env` is listed in the scaffolded `.gitignore`.
+- **Secrets via ENV only**: `SUPABASE_KEY` and `SUPABASE_SECRET_KEY` are never written to any scaffolded file. The `.gemini/.env.example` file lists placeholder names; actual `.gemini/.env` is listed in the scaffolded `.gitignore`.
 
 ## Consequences
 
 ### Positive
 
-- Gives developers a working pattern for the most security-sensitive part of Supabase: key-tier selection. Getting anon vs. authenticated vs. service_role right is the most common Supabase mistake; the harness encodes the correct default.
+- Gives developers a working pattern for the most security-sensitive part of Supabase: key-tier selection. Getting anon vs. authenticated vs. service_role right is the most common Supabase mistake; the gemini encodes the correct default.
 - pgvector + RLS demonstration addresses a real 2026 AI-agent use-case: multi-tenant RAG where each user's documents must remain isolated.
 - Local-stack-first approach means the example runs safely with zero cloud credentials during evaluation.
 - The three-agent design (planner → executor → verifier) maps cleanly to how real data agents work: intent → retrieval → validation.

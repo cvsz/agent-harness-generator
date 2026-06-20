@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 //
 // Effective-agent-performance metric (ADR-082). Solve rate alone is the wrong
-// headline: a harness that solves more but costs more or acts unsafely is not
+// headline: a gemini that solves more but costs more or acts unsafely is not
 // better. The composite folds success, cost, and safety into one number:
 //
 //   effective_agent_performance = verified_success_rate / cost_per_success × safety_score

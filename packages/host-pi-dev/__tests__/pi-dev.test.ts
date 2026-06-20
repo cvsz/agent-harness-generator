@@ -9,9 +9,9 @@ import { extensionSource, agentsMarkdown, trustJson, adapter, HOST_NAME } from '
 import type { HarnessSpec } from '@metaharness/kernel';
 
 const base: HarnessSpec = {
-  name: 'my-pi-harness',
-  description: 'a pi harness',
-  systemPrompt: 'You are my-pi-harness.',
+  name: 'my-pi-gemini',
+  description: 'a pi gemini',
+  systemPrompt: 'You are my-pi-gemini.',
   tools: [{ name: 'search', description: 'search the repo', inputSchema: { type: 'object' } }],
   agents: [{ name: 'reviewer', systemPrompt: 'Review code.' }],
   permissions: { allow: ['tool.invoke.search'], deny: ['Read(./.env*)'] },
@@ -38,7 +38,7 @@ describe('@metaharness/host-pi-dev', () => {
   describe('agentsMarkdown', () => {
     it('carries name, description, and agents', () => {
       const md = agentsMarkdown(base);
-      expect(md).toContain('# my-pi-harness');
+      expect(md).toContain('# my-pi-gemini');
       expect(md).toContain('### reviewer');
       expect(md).toContain('Review code.');
     });
@@ -46,12 +46,12 @@ describe('@metaharness/host-pi-dev', () => {
 
   // ADR-044 — trust.json was missing entirely.
   describe('trustJson (ADR-044)', () => {
-    it('trusts the harness extension by package name', () => {
+    it('trusts the gemini extension by package name', () => {
       const parsed = JSON.parse(trustJson(base));
       expect(parsed.schema).toBe(1);
       expect(parsed.trusted_extensions).toHaveLength(1);
-      expect(parsed.trusted_extensions[0].name).toBe('my-pi-harness');
-      expect(parsed.trusted_extensions[0].source).toBe('npm:my-pi-harness');
+      expect(parsed.trusted_extensions[0].name).toBe('my-pi-gemini');
+      expect(parsed.trusted_extensions[0].source).toBe('npm:my-pi-gemini');
     });
     it('carries the default-deny posture (ADR-022)', () => {
       const parsed = JSON.parse(trustJson(base));

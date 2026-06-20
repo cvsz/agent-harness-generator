@@ -1,8 +1,8 @@
 # @metaharness/host-hermes
 
-[Hermes Agent (NousResearch)](https://hermes-agent.nousresearch.com/docs/) host adapter for the [agent-harness-generator](https://github.com/ruvnet/agent-harness-generator) project.
+[Hermes Agent (NousResearch)](https://hermes-agent.nousresearch.com/docs/) host adapter for the [agent-gemini-generator](https://github.com/ruvnet/agent-gemini-generator) project.
 
-Generates the host-specific files a Hermes-targeted harness needs:
+Generates the host-specific files a Hermes-targeted gemini needs:
 
 - `cli-config.yaml` with the system prompt and scrubbing flags
 - `optional-mcps/*.yaml` per MCP server

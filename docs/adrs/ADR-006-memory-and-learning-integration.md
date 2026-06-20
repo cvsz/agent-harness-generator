@@ -2,14 +2,14 @@
 
 **Status**: Proposed
 **Date**: 2026-06-13
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-002 (Kernel boundary §3 Memory), ADR-014 (Self-evolution + federation)
 
 ## Context
 
-A harness without memory is a stateless tool. A harness with the wrong kind of memory is a leaky abstraction that forgets what mattered and remembers what should have been thrown away. Ruflo's existing memory stack — AgentDB-backed unified memory, HNSW vector index, ReasoningBank trajectory tracking, the 4-step RETRIEVE / JUDGE / DISTILL / CONSOLIDATE pipeline, EWC++ for catastrophic-forgetting prevention — is the load-bearing reason ruflo gets better at tasks it has seen before.
+A gemini without memory is a stateless tool. A gemini with the wrong kind of memory is a leaky abstraction that forgets what mattered and remembers what should have been thrown away. Ruflo's existing memory stack — AgentDB-backed unified memory, HNSW vector index, ReasoningBank trajectory tracking, the 4-step RETRIEVE / JUDGE / DISTILL / CONSOLIDATE pipeline, EWC++ for catastrophic-forgetting prevention — is the load-bearing reason ruflo gets better at tasks it has seen before.
 
-A generated harness must inherit all of that, with one critical addition: **a memory-decay model that matches the harness's domain.** Trading data ages fast (a successful 2024 strategy is misleading in 2026). Customer-support knowledge ages slowly (an SLA policy from last year is probably still in force). The right decay model is domain-specific; the kernel must support choosing it without bloating the kernel itself.
+A generated gemini must inherit all of that, with one critical addition: **a memory-decay model that matches the gemini's domain.** Trading data ages fast (a successful 2024 strategy is misleading in 2026). Customer-support knowledge ages slowly (an SLA policy from last year is probably still in force). The right decay model is domain-specific; the kernel must support choosing it without bloating the kernel itself.
 
 This is where **`@ruvector/emergent-time@0.1.0`** comes in. As of 2026-06-13 this is live on npm (https://www.npmjs.com/package/@ruvector/emergent-time) — a 55 KB wasm-opt'd module exposing the Agentic Time SDK. It ships from `ruvnet/ruvector` (Rust crate `emergent-time@2.2.4` on crates.io, wasm-bundled via the pipeline ADR-002a documents). The package provides four exported APIs we consume in the kernel:
 
@@ -22,7 +22,7 @@ All four are `tsc --strict` validated and load in browser / bundler / Node via `
 
 The package ships with an honesty caveat in its README: *"diagnostic signal, no proven early-warning lead over a fair baseline."* The kernel's integration of `@ruvector/emergent-time` is therefore treated as a research-grade signal, not a guaranteed performance win, and the more speculative paths (e.g. `LearnedWeights` for self-evolving harnesses) are gated behind feature flags by default. See §Layer 2 below for which API powers which kernel job.
 
-This ADR pins down: which memory primitives ship in the kernel; how a generated harness configures them; how the intelligence pipeline is parameterised per domain; how cross-host shared memory works; and how the learning loop applies at the harness level (with the deeper exotic-mode wiring deferred to ADR-014).
+This ADR pins down: which memory primitives ship in the kernel; how a generated gemini configures them; how the intelligence pipeline is parameterised per domain; how cross-host shared memory works; and how the learning loop applies at the gemini level (with the deeper exotic-mode wiring deferred to ADR-014).
 
 ## Decision
 
@@ -63,7 +63,7 @@ This ADR pins down: which memory primitives ship in the kernel; how a generated 
             └──────────────────────────────────────────┘
 ```
 
-The kernel ships all seven. The harness configures each via `harness.config.json` `memory.*`.
+The kernel ships all seven. The gemini configures each via `gemini.config.json` `memory.*`.
 
 ### Layer 1 — AgentDB unified backend
 
@@ -77,7 +77,7 @@ The kernel's contract on Layer 1:
 - `delete(namespace, key)` — purge.
 - `list(namespace, limit)` — enumerate.
 
-The harness's existing memory CLI surface (`npx <harness> memory store/search/retrieve/list`) is generated against this contract. Every harness gets the same CLI verbs.
+The gemini's existing memory CLI surface (`npx <gemini> memory store/search/retrieve/list`) is generated against this contract. Every gemini gets the same CLI verbs.
 
 ### Layer 2 — Emergent-time decay
 
@@ -96,11 +96,11 @@ The kernel consumes the SDK directly as a JS dependency (wasm-loaded via `initSy
 | Memory-decay weighting for HNSW retrieval scoring (the canonical use case) | `AgenticClock` | The Agentic Time Index (ATI) becomes the per-memory decay multiplier. |
 | Trajectory step weighting in `recordTrajectory` (ReasoningBank, Layer 7) | `WindowedDeltaClock` | Each step in a trajectory is weighted by its windowed delta — fresher steps carry more signal into DISTILL. |
 | DISTILL phase firing trigger | `PageHinkleyDetector` | The change-point detector decides when accumulated trajectory evidence has shifted enough to warrant re-distillation, rather than running DISTILL on a fixed cadence. |
-| Self-evolving harness mode (feature-flagged; see ADR-014) | `LearnedWeights` | Reserved for harnesses with `--features self-evolution`; the learned-weights inference helper feeds the self-evolution loop's decay-rate optimisation. |
+| Self-evolving gemini mode (feature-flagged; see ADR-014) | `LearnedWeights` | Reserved for harnesses with `--features self-evolution`; the learned-weights inference helper feeds the self-evolution loop's decay-rate optimisation. |
 
 The first three are wired in the kernel by default. `LearnedWeights` is gated behind `selfEvolution.enabled: true` (ADR-014) — the README's honesty caveat (no proven early-warning lead) applies most strongly to that path.
 
-A harness configures decay per memory namespace in `harness.config.json`:
+A gemini configures decay per memory namespace in `gemini.config.json`:
 
 ```jsonc
 {
@@ -121,13 +121,13 @@ The emergent-time decay model differs from a naive exponential because the `rein
 
 ### Layer 3 — Quantization
 
-The kernel exposes both int8 (the ruflo-measured 3.84× compression with cosine 0.99999 reconstruction) and RaBitQ (32× compression at 0.60 ms/query in a 14,760-vector index, per ruflo's existing intelligence-system audit). The harness selects via `harness.config.json` `memory.quantization`:
+The kernel exposes both int8 (the ruflo-measured 3.84× compression with cosine 0.99999 reconstruction) and RaBitQ (32× compression at 0.60 ms/query in a 14,760-vector index, per ruflo's existing intelligence-system audit). The gemini selects via `gemini.config.json` `memory.quantization`:
 
 - `"none"` — full-precision float32 vectors. Maximum recall, maximum memory.
 - `"int8"` — default. 4× smaller, near-identical recall.
 - `"rabitq"` — 32× smaller, slight recall hit. Recommended above ~100k vectors.
 
-The composer warns when the user picks `none` for a `harness.config.json` that suggests large memory needs (e.g. `--features federated-memory`).
+The composer warns when the user picks `none` for a `gemini.config.json` that suggests large memory needs (e.g. `--features federated-memory`).
 
 ### Layer 4 — HNSW index
 
@@ -135,7 +135,7 @@ The kernel uses the ruvector NAPI-backed HNSW index, with the measured-vs-brute-
 
 ### Layer 5 — Hybrid retrieval
 
-Sparse BM25 (Lucene-style) plus dense HNSW plus cross-encoder reranking, exactly as ruflo's `hybrid-retrieval.ts` already implements. The kernel ships this verbatim; the harness inherits.
+Sparse BM25 (Lucene-style) plus dense HNSW plus cross-encoder reranking, exactly as ruflo's `hybrid-retrieval.ts` already implements. The kernel ships this verbatim; the gemini inherits.
 
 Configurable weights:
 
@@ -161,7 +161,7 @@ RETRIEVE      Fetch relevant patterns via Layer 5.
                  ↓
 JUDGE         Evaluate the candidate against current context.
               Verdict: success / failure / inconclusive.
-              Pluggable: each harness ships its own judge for its domain.
+              Pluggable: each gemini ships its own judge for its domain.
                  ↓
 DISTILL       Extract the durable learning from the trajectory.
               The default DISTILL is a LoRA-style adapter on patterns.
@@ -172,7 +172,7 @@ CONSOLIDATE   Update the long-term store without destroying prior learning.
               Not pluggable: kernel's default is good enough.
 ```
 
-The pluggable nodes (JUDGE, DISTILL) are the path to vertical-specific intelligence. A trading harness's JUDGE asks "did this strategy beat the benchmark this week?" A legal harness's JUDGE asks "did this answer hold up under attorney review?" The kernel ships interfaces; the harness ships implementations.
+The pluggable nodes (JUDGE, DISTILL) are the path to vertical-specific intelligence. A trading gemini's JUDGE asks "did this strategy beat the benchmark this week?" A legal gemini's JUDGE asks "did this answer hold up under attorney review?" The kernel ships interfaces; the gemini ships implementations.
 
 ```ts
 // @metaharness/kernel/memory/intelligence.ts (simplified)
@@ -184,7 +184,7 @@ export interface DistillProvider {
   extract(trajectory: Trajectory, verdict: Verdict): Promise<Pattern>;
 }
 
-// Harness wires in custom providers:
+// Gemini wires in custom providers:
 import { configureIntelligence } from '@metaharness/kernel/memory';
 import { TradingJudge, TradingDistiller } from '@acme/trading-intelligence';
 
@@ -194,7 +194,7 @@ configureIntelligence({
 });
 ```
 
-The default JudgeProvider is a verdict heuristic on the trajectory's `status` field. The default DistillProvider is a LoRA-style pattern adapter. Both are good enough for the trivial-tier harness; both are replaced for the exotic-tier.
+The default JudgeProvider is a verdict heuristic on the trajectory's `status` field. The default DistillProvider is a LoRA-style pattern adapter. Both are good enough for the trivial-tier gemini; both are replaced for the exotic-tier.
 
 ### Layer 7 — ReasoningBank trajectory tracking
 
@@ -212,11 +212,11 @@ The kernel also ships `trajectory.replay(trajId)` for retrospective analysis. Re
 
 ### Cross-host shared memory
 
-A generated harness's memory is **single-instance per harness installation**. The same physical AgentDB lives at `${HARNESS_DATA_PATH}/memory/` (default: `./data/memory` per ruflo's `CLAUDE_FLOW_MEMORY_PATH` env var convention). It is shared across the host invocations of that harness — a session under Claude Code and a session under Codex hit the same database.
+A generated gemini's memory is **single-instance per gemini installation**. The same physical AgentDB lives at `${HARNESS_DATA_PATH}/memory/` (default: `./data/memory` per ruflo's `CLAUDE_FLOW_MEMORY_PATH` env var convention). It is shared across the host invocations of that gemini — a session under Claude Code and a session under Codex hit the same database.
 
-This is the load-bearing payoff of the kernel design. The harness's intelligence pipeline is host-agnostic. The learning a user gets from one host carries into another.
+This is the load-bearing payoff of the kernel design. The gemini's intelligence pipeline is host-agnostic. The learning a user gets from one host carries into another.
 
-A user with multiple harness installations (one per project) gets isolated memories per harness. A user who wants cross-harness sharing opts into federation (ADR-014) and shares via the federation transport.
+A user with multiple gemini installations (one per project) gets isolated memories per gemini. A user who wants cross-gemini sharing opts into federation (ADR-014) and shares via the federation transport.
 
 ### Memory namespaces
 
@@ -232,32 +232,32 @@ The kernel ships a standard namespace set:
 | `verifications` | Witness-verification telemetry. | No decay |
 | `federation` | Federation-shared state. | Configurable; see ADR-014. |
 
-A harness adds its own namespaces in `harness.config.json` `memory.namespaces`. The vertical packs ship their own.
+A gemini adds its own namespaces in `gemini.config.json` `memory.namespaces`. The vertical packs ship their own.
 
 ### Memory bridge with Claude Code's auto-memory
 
-Ruflo already bridges Claude Code's `~/.claude/projects/*/memory/*.md` into AgentDB (per the `CLAUDE.md` §Claude Code ↔ AgentDB Memory Bridge section, MCP tool `memory_import_claude`). The kernel ships this bridge. A generated harness that selects the Claude Code adapter (ADR-004) gets the bridge wired automatically. The MCP tool name and behaviour are unchanged.
+Ruflo already bridges Claude Code's `~/.claude/projects/*/memory/*.md` into AgentDB (per the `CLAUDE.md` §Claude Code ↔ AgentDB Memory Bridge section, MCP tool `memory_import_claude`). The kernel ships this bridge. A generated gemini that selects the Claude Code adapter (ADR-004) gets the bridge wired automatically. The MCP tool name and behaviour are unchanged.
 
 ### Pretraining and pattern transfer
 
-The kernel exports `hooks.pretrain(history)`, which seeds the intelligence pipeline from a history corpus (the ruflo `hooks pretrain` command, generalised). A new harness installation typically does not start cold — the generator can seed it with patterns from:
+The kernel exports `hooks.pretrain(history)`, which seeds the intelligence pipeline from a history corpus (the ruflo `hooks pretrain` command, generalised). A new gemini installation typically does not start cold — the generator can seed it with patterns from:
 
 - A vertical-pack corpus (each pack ships a small bootstrap pattern set; see ADR-013).
-- A previous harness's export (`npx <harness> memory export | npx <other-harness> memory import`).
+- A previous gemini's export (`npx <gemini> memory export | npx <other-gemini> memory import`).
 - An IPFS-distributed pattern bundle (the `hooks transfer` flow, generalised; cross-project pattern transfer per ruflo's existing `intelligence-transfer` skill).
 
 The user picks none, one, or several of these at generation time. The composer surface is a multi-select on the "intelligence bootstrap" stage.
 
 ### Memory and the witness manifest
 
-A subset of memory entries are witness-attested. By default: entries in the `verifications` namespace. A harness operator who wants strong attestation on more namespaces configures it in `harness.config.json`. The witness scripts (ADR-011) treat attested memory as part of the manifest. The same Ed25519 signature covers the whole manifest. Adversarial mutation of attested memory invalidates the signature.
+A subset of memory entries are witness-attested. By default: entries in the `verifications` namespace. A gemini operator who wants strong attestation on more namespaces configures it in `gemini.config.json`. The witness scripts (ADR-011) treat attested memory as part of the manifest. The same Ed25519 signature covers the whole manifest. Adversarial mutation of attested memory invalidates the signature.
 
 ## Consequences
 
 ### What gets easier
 
-- **Domain-specific intelligence without forking the kernel.** A trading harness gets a trading JudgeProvider, the kernel is unchanged.
-- **Cross-host continuity.** A user who hops between Claude Code and Codex on the same harness sees the same memory.
+- **Domain-specific intelligence without forking the kernel.** A trading gemini gets a trading JudgeProvider, the kernel is unchanged.
+- **Cross-host continuity.** A user who hops between Claude Code and Codex on the same gemini sees the same memory.
 - **Bootstrapping from corpora.** New harnesses start non-cold via vertical-pack pattern bundles.
 - **The decay knob is honest.** No "memory stays forever" lie — every namespace declares its half-life or explicitly opts out.
 
@@ -265,7 +265,7 @@ A subset of memory entries are witness-attested. By default: entries in the `ver
 
 - **`@ruvector/emergent-time` adds one more npm dependency.** Because it ships as a wasm npm package (not a native binding), it works on every platform Node, Bun, Deno, browser, and edge runtimes support, without per-platform binaries. The trade-off is wasm cold-start cost (one-time `initSync()` on first call). On unsupported platforms (extremely rare; the wasm bundle works almost everywhere), the kernel falls back to a pure-JS exponential-decay implementation (lower quality but functional).
 - **Vertical packs that ship custom DISTILLers raise the test surface.** Each pack's DISTILL implementation must pass the kernel's intelligence-pipeline contract test (ADR-010).
-- **Namespace explosion.** Without discipline, a harness with 30 plugins has 50 namespaces. The composer surfaces namespace count and warns when crossing thresholds.
+- **Namespace explosion.** Without discipline, a gemini with 30 plugins has 50 namespaces. The composer surfaces namespace count and warns when crossing thresholds.
 
 ### What does not change
 
@@ -280,7 +280,7 @@ Simpler, fewer dependencies. Rejected because (a) the trading vs legal example i
 
 ### Alternative 2: Ship multiple memory backends (Postgres, Redis, S3) in the kernel
 
-A more pluggable backend layer. Rejected for v1.0 because AgentDB + SQLite already covers the harness use case (single-machine, embedded storage), and supporting Postgres / Redis introduces a network dependency the trivial-tier harness should not have to think about. A future ADR can add a `MemoryBackend` interface if a real user pull emerges. For now, AgentDB is the one backend, configurable but not pluggable.
+A more pluggable backend layer. Rejected for v1.0 because AgentDB + SQLite already covers the gemini use case (single-machine, embedded storage), and supporting Postgres / Redis introduces a network dependency the trivial-tier gemini should not have to think about. A future ADR can add a `MemoryBackend` interface if a real user pull emerges. For now, AgentDB is the one backend, configurable but not pluggable.
 
 ### Alternative 3: Make JUDGE and DISTILL non-pluggable
 
@@ -288,7 +288,7 @@ Ship one default JUDGE (trajectory-status heuristic) and one default DISTILL (Lo
 
 ### Alternative 4: Centralise memory in a hosted service
 
-A cloud-hosted memory backend that every harness installation writes to. Rejected because (a) it imposes a network dependency on every install, (b) it centralises user data in a single trust domain, and (c) federation (ADR-014) gives the same multi-instance-sharing benefit without the trust concentration. Federation is opt-in; a hosted service would be opt-out.
+A cloud-hosted memory backend that every gemini installation writes to. Rejected because (a) it imposes a network dependency on every install, (b) it centralises user data in a single trust domain, and (c) federation (ADR-014) gives the same multi-instance-sharing benefit without the trust concentration. Federation is opt-in; a hosted service would be opt-out.
 
 ### Alternative 5: Do not bridge Claude Code's auto-memory
 
@@ -356,4 +356,4 @@ This ADR is satisfied when the following exist:
 ### Memory / agent-memory research
 
 - **Mem0** (https://arxiv.org/abs/2504.19413) — memory consolidation in agent systems. Reported results: **+26% LLM-as-Judge over OpenAI memory baseline; 91% lower p95 latency; >90% token-cost reduction.** The reference our CONSOLIDATE step targets.
-- **ReasoningBank** (Google Research, https://research.google/blog/reasoningbank-enabling-agents-to-learn-from-experience/) — enables agents to learn from experience. Reported results: **+8.3pp on WebArena with k=1 retrieval per task — retrieving more memories hurts performance.** This is the load-bearing finding behind our default `retrieval.rerankTopK` and per-task retrieval cap. ADR-006 commits to k=1 as the safe default for the trivial-tier harness; vertical packs may override with measured justification.
+- **ReasoningBank** (Google Research, https://research.google/blog/reasoningbank-enabling-agents-to-learn-from-experience/) — enables agents to learn from experience. Reported results: **+8.3pp on WebArena with k=1 retrieval per task — retrieving more memories hurts performance.** This is the load-bearing finding behind our default `retrieval.rerankTopK` and per-task retrieval cap. ADR-006 commits to k=1 as the safe default for the trivial-tier gemini; vertical packs may override with measured justification.

@@ -26,4 +26,4 @@ try {
 console.log('');
 console.log(`Next steps:`);
 console.log(`  cd ${name} && npm install`);
-console.log(`  harness doctor && claude -p --plugin-dir . "Teach me the chain rule"`);
+console.log(`  gemini doctor && claude -p --plugin-dir . "Teach me the chain rule"`);

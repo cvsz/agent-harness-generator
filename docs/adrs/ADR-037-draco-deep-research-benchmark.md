@@ -2,7 +2,7 @@
 
 **Status**: Proposed
 **Date**: 2026-06-14
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Supersedes**: none
 **Related**: ADR-009 (intelligence pipeline), `vertical:research` template (iter 69), ADR-004 (host integration)
 
@@ -13,31 +13,31 @@
 The `vertical:research` template (iter 69) ships a six-agent dossier pod —
 scout, web-searcher, source-grader, synthesizer, fact-checker, citer — but the
 project has **no objective, reproducible measure of how good the research
-harness actually is.** Every other capability has a gate (CodeQL for security,
+gemini actually is.** Every other capability has a gate (CodeQL for security,
 `host-bench` for config-gen latency, `bench-baseline.mjs` for perf regression),
 but "is the deep-research output any good?" is unmeasured. Claims of "the
-ultimate research harness" are unfalsifiable without a benchmark.
+ultimate research gemini" are unfalsifiable without a benchmark.
 
 **DRACO** (Cross-Domain Benchmark for Deep Research) is the gate we are
 missing. The goal of this ADR is to define a benchmark that:
 
 1. measures deep-research quality **across domains** (science, finance, law,
    current events, technical) rather than a single subject area,
-2. is **reproducible** — same harness + same questions → comparable score, and
-3. exploits **model fusion via OpenRouter** — the research harness routes each
+2. is **reproducible** — same gemini + same questions → comparable score, and
+3. exploits **model fusion via OpenRouter** — the research gemini routes each
    sub-task to the model best suited for it (a cheap model for query
    decomposition, a strong model for synthesis, a skeptical model for
    verification) and fuses their outputs, rather than running one model
    end-to-end.
 
 The user's directive: *"benchmark our system; use DRACO; create the ultimate
-research harness with proof."* The operative word is **proof** — a measured,
+research gemini with proof."* The operative word is **proof** — a measured,
 re-runnable number, not a narrative.
 
 ## Decision
 
 Build **DRACO** as a first-class benchmark in `packages/bench/`, driven by an
-OpenRouter-backed fusion research harness, gated in CI like every other metric.
+OpenRouter-backed fusion research gemini, gated in CI like every other metric.
 
 ### 1. The benchmark corpus
 
@@ -67,9 +67,9 @@ with a machine-checkable rubric. Stored at `packages/bench/draco/corpus.json`:
 The corpus is **the artifact**: versioned, checksummed, never silently mutated.
 A score is only comparable against the same corpus version.
 
-### 2. The fusion harness (OpenRouter)
+### 2. The fusion gemini (OpenRouter)
 
-The research harness routes each pipeline stage to a different model via the
+The research gemini routes each pipeline stage to a different model via the
 OpenRouter API, then fuses:
 
 | Stage | Model class (OpenRouter) | Why |
@@ -83,7 +83,7 @@ OpenRouter API, then fuses:
 
 **Fusion** = the fact-checker is a *different model family* than the
 synthesizer, so a single model's blind spot cannot pass its own work. The
-harness records which model handled each stage (provenance) in the trajectory.
+gemini records which model handled each stage (provenance) in the trajectory.
 
 OpenRouter is the routing layer: one API key, one base URL, model selection per
 call. The key is read from **GCP Secret Manager** (`OPENROUTER_API_KEY`) via the
@@ -100,7 +100,7 @@ Each answer is scored on five dimensions, 0–1 each, mean = DRACO score:
 2. **Coverage** — rubric `must_contain` terms / concepts present (regex +
    embedding-similarity, not exact match).
 3. **Balance** — for questions demanding multiple positions, both present.
-4. **Faithfulness** — an independent LLM-judge (a model NOT used in the harness)
+4. **Faithfulness** — an independent LLM-judge (a model NOT used in the gemini)
    rates whether the synthesis is supported by the cited sources.
 5. **Efficiency** — tokens + wall-clock + USD, normalised against a baseline
    (lower is better; reported, not part of the quality mean, but gated for
@@ -117,7 +117,7 @@ A run produces `packages/bench/draco/runs/<iso>.json`:
 ```jsonc
 {
   "corpusVersion": 1,
-  "harness": { "fusionModels": { "synthesize": "…", "verify": "…" } },
+  "gemini": { "fusionModels": { "synthesize": "…", "verify": "…" } },
   "score": 0.0,                 // mean of per-question quality means
   "perDomain": { "science": 0.0, "finance": 0.0, … },
   "perQuestion": [ { "id": "sci-001", "grounding": 0, "coverage": 0, … } ],
@@ -134,8 +134,8 @@ the proof** — a committed, re-runnable score with per-domain breakdown.
 
 - `packages/bench/draco/` — corpus, runner, scorer, baseline.
 - `npm run bench:draco` (+ `--no-judge`, `--domain=science`, `--n=10`).
-- A new harness subcommand `harness draco` runs DRACO against a scaffolded
-  research harness and emits the proof JSON (ADR-031 bundle shape).
+- A new gemini subcommand `gemini draco` runs DRACO against a scaffolded
+  research gemini and emits the proof JSON (ADR-031 bundle shape).
 - CI: a `draco` job (opt-in / scheduled, since it spends real OpenRouter
   tokens) that runs the deterministic subset on every push and the full
   judged run on a cadence, writing the baseline.
@@ -144,7 +144,7 @@ the proof** — a committed, re-runnable score with per-domain breakdown.
 ## Consequences
 
 **Positive**
-- "Ultimate research harness" becomes a *number with a per-domain breakdown*,
+- "Ultimate research gemini" becomes a *number with a per-domain breakdown*,
   re-runnable by anyone — the proof the directive demands.
 - Model fusion is measured, not asserted: we can show fusion (different
   verifier model) beats single-model end-to-end on the same corpus.
@@ -171,7 +171,7 @@ agent (milestone checkpoints, drift detection, progress persistence):
 - **M3** — deterministic scorer (grounding via re-fetch, coverage, balance,
   efficiency) + `--no-judge` runner + first baseline.
 - **M4** — LLM-judge dimension (pinned model/prompt) + full proof JSON.
-- **M5** — `harness draco` subcommand + `bench-baseline` DRACO regression gate +
+- **M5** — `gemini draco` subcommand + `bench-baseline` DRACO regression gate +
   CI job + README Benchmarks row with the measured score.
 - **M6** — fusion-vs-single-model ablation: prove the different-verifier-model
   design beats single-model end-to-end on the same corpus. **This is the proof.**

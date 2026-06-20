@@ -2,14 +2,14 @@
 
 **Status**: Accepted (measured) — closes the "toy repos" caveat of ADR-117/118
 **Date**: 2026-06-18
-**Project**: `ruvnet/agent-harness-generator`
+**Project**: `ruvnet/agent-gemini-generator`
 **Related**: ADR-117 (multi-file nucleus), ADR-118 (generalization), ADR-098 (frontier)
 
 > ADR-117/118 used hand-built toy repos. The skeptic's caveat: real code is bigger and messier. This runs the loop on **this package's own production TypeScript** — the contextBuilder selects among the 21 real `src/*.ts` files, and a real LLM fixes a real bug in real code, verified by a real test.
 
 ## Experiment
 
-A real bug (a logic inversion — pushing *dominated* instead of *non-dominated* items) is introduced into a **copy** of the package's own `src/pareto.ts` (the committed file is never touched). The 21 real `src/*.ts` filenames are the candidate corpus. The harness's real contextBuilder selects among them; the real LLM (gemini-2.5-flash) is given the selected files' **actual source** + a failing contract test and must identify and fix the buggy file; the real test is the verdict. (`bench/experiments/swe-realcode.mjs`.)
+A real bug (a logic inversion — pushing *dominated* instead of *non-dominated* items) is introduced into a **copy** of the package's own `src/pareto.ts` (the committed file is never touched). The 21 real `src/*.ts` filenames are the candidate corpus. The gemini's real contextBuilder selects among them; the real LLM (gemini-2.5-flash) is given the selected files' **actual source** + a failing contract test and must identify and fix the buggy file; the real test is the verdict. (`bench/experiments/swe-realcode.mjs`.)
 
 ## Result (real, 2026-06-18)
 
@@ -38,4 +38,4 @@ This is the strongest unit-level real-world result in the series: not a toy 3-fi
 
 ## Validation
 
-Harness + result committed (`bench/experiments/swe-realcode.mjs`, `bench/results/swe-realcode.json`); the committed `src/pareto.ts` is verified untouched (the experiment operates on a temp copy). 350 tests unaffected.
+Gemini + result committed (`bench/experiments/swe-realcode.mjs`, `bench/results/swe-realcode.json`); the committed `src/pareto.ts` is verified untouched (the experiment operates on a temp copy). 350 tests unaffected.

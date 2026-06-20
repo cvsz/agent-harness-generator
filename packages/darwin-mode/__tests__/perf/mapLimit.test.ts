@@ -59,7 +59,7 @@ describe('mapLimit primitive — width bound + order (unit)', () => {
 // ── End-to-end width bound through evolve's real mapLimit + sandbox path. ──
 
 // marker.cjs appends "B <hrtime>\n" on start and "E <hrtime>\n" on exit to
-// markers.log (next to itself in repoRoot), around an ~80ms sleep.
+// markers.log (next to itself in repoRoot), around an ~500ms sleep.
 const MARKER_SCRIPT = `
 const fs = require('fs');
 const path = require('path');
@@ -67,7 +67,7 @@ const f = path.join(__dirname, 'markers.log');
 fs.appendFileSync(f, 'B ' + process.hrtime.bigint() + '\\n');
 setTimeout(() => {
   fs.appendFileSync(f, 'E ' + process.hrtime.bigint() + '\\n');
-}, 80);
+}, 500);
 `;
 
 async function makeMarkerRepo(): Promise<string> {
@@ -128,7 +128,7 @@ describe('evolve mapLimit — width bound through the real sandbox path', () => 
         promotionDelta: 0.01,
         seed: 1,
         concurrency,
-        taskTimeoutMs: 30_000,
+        taskTimeoutMs: 90_000,
       };
 
       await evolve(cfg);

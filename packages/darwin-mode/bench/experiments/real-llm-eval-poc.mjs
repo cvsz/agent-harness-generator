@@ -57,7 +57,7 @@ function runTest() {
 const before = runTest();
 console.log('BEFORE fix:', before.pass ? 'PASS' : 'FAIL —', before.output);
 
-// The harness "agent": the failing test output is the signal the surfaces would
+// The gemini "agent": the failing test output is the signal the surfaces would
 // carry (contextBuilder → the file; planner → plan; retryPolicy → persistence).
 // Here we make one real model call to produce the corrected file.
 const prompt =
