@@ -1,0 +1,327 @@
+# Instincts generated from https://github.com/cvsz/agent-harness-generator
+# Generated: 2026-07-18T03:51:52.409Z
+# Version: 2.0
+# NOTE: This file supplements (does not replace) any existing curated instincts.
+# High-confidence manually curated instincts should be preserved alongside these.
+
+---
+id: agent-harness-generator-commit-conventional
+trigger: "when writing a commit message"
+confidence: 0.85
+domain: git
+source: repo-analysis
+source_repo: https://github.com/cvsz/agent-harness-generator
+---
+
+# Agent Harness Generator Commit Conventional
+
+## Action
+
+Use conventional commit format with prefixes: chore
+
+## Evidence
+
+- 1 commits analyzed
+- Detected conventional commit pattern
+- Examples: chore(deps): bump the npm_and_yarn group across 20 directories with 3 updates
+
+---
+id: agent-harness-generator-commit-length
+trigger: "when writing a commit message"
+confidence: 0.6
+domain: git
+source: repo-analysis
+source_repo: https://github.com/cvsz/agent-harness-generator
+---
+
+# Agent Harness Generator Commit Length
+
+## Action
+
+Write moderate-length commit messages (~77 characters)
+
+## Evidence
+
+- Average commit message length: 77 chars
+- Based on 1 commits
+
+---
+id: agent-harness-generator-naming-files
+trigger: "when creating a new file"
+confidence: 0.8
+domain: code-style
+source: repo-analysis
+source_repo: https://github.com/cvsz/agent-harness-generator
+---
+
+# Agent Harness Generator Naming Files
+
+## Action
+
+Use camelCase naming convention
+
+## Evidence
+
+- Analyzed file naming patterns in repository
+- Dominant pattern: camelCase
+
+---
+id: agent-harness-generator-import-relative
+trigger: "when importing modules"
+confidence: 0.75
+domain: code-style
+source: repo-analysis
+source_repo: https://github.com/cvsz/agent-harness-generator
+---
+
+# Agent Harness Generator Import Relative
+
+## Action
+
+Use relative imports for project files
+
+## Evidence
+
+- Import analysis shows relative import pattern
+- Example: import { x } from '../lib/x'
+
+---
+id: agent-harness-generator-export-style
+trigger: "when exporting from a module"
+confidence: 0.7
+domain: code-style
+source: repo-analysis
+source_repo: https://github.com/cvsz/agent-harness-generator
+---
+
+# Agent Harness Generator Export Style
+
+## Action
+
+Prefer named exports
+
+## Evidence
+
+- Export pattern analysis
+- Dominant style: named
+
+---
+id: agent-harness-generator-test-separate
+trigger: "when writing tests"
+confidence: 0.8
+domain: testing
+source: repo-analysis
+source_repo: https://github.com/cvsz/agent-harness-generator
+---
+
+# Agent Harness Generator Test Separate
+
+## Action
+
+Place tests in the tests/ or __tests__/ directory, mirroring src structure
+
+## Evidence
+
+- Separate test directory pattern detected
+- Tests live in dedicated test folders
+
+---
+id: agent-harness-generator-workflow-multi-package-dependency-upgrade
+trigger: "when doing multi package dependency upgrade"
+confidence: 0.6
+domain: workflow
+source: repo-analysis
+source_repo: https://github.com/cvsz/agent-harness-generator
+---
+
+# Agent Harness Generator Workflow Multi Package Dependency Upgrade
+
+## Action
+
+Follow the multi-package-dependency-upgrade workflow:
+1. Identify the dependency to upgrade (e.g., vitest, vite, esbuild).
+2. Update the version in each affected package.json (and package-lock.json if present).
+3. Repeat for each relevant subdirectory/package.
+4. Commit all updated package.json and lock files together with a summary of dependency changes.
+
+## Evidence
+
+- Workflow detected from commit patterns
+- Frequency: ~2x per month
+- Files: package.json, package-lock.json, packages/*/package.json
+
+---
+id: agent-harness-generator-instinct-file-naming
+trigger: "When creating a new file in the repository"
+confidence: 0.8
+domain: code-style
+source: repo-analysis
+source_repo: cvsz/agent-harness-generator
+---
+
+# Agent Harness Generator Instinct File Naming
+
+## Action
+
+Name the file using camelCase convention
+
+## Evidence
+
+- Pattern in namingConventions.files: camelCase
+
+---
+id: agent-harness-generator-instinct-function-naming
+trigger: "When defining a new function"
+confidence: 0.8
+domain: code-style
+source: repo-analysis
+source_repo: cvsz/agent-harness-generator
+---
+
+# Agent Harness Generator Instinct Function Naming
+
+## Action
+
+Name the function using camelCase convention
+
+## Evidence
+
+- Pattern in namingConventions.functions: camelCase
+
+---
+id: agent-harness-generator-instinct-class-naming
+trigger: "When defining a new class"
+confidence: 0.8
+domain: code-style
+source: repo-analysis
+source_repo: cvsz/agent-harness-generator
+---
+
+# Agent Harness Generator Instinct Class Naming
+
+## Action
+
+Name the class using PascalCase convention
+
+## Evidence
+
+- Pattern in namingConventions.classes: PascalCase
+
+---
+id: agent-harness-generator-instinct-constant-naming
+trigger: "When defining a constant"
+confidence: 0.8
+domain: code-style
+source: repo-analysis
+source_repo: cvsz/agent-harness-generator
+---
+
+# Agent Harness Generator Instinct Constant Naming
+
+## Action
+
+Name the constant using SCREAMING_SNAKE_CASE convention
+
+## Evidence
+
+- Pattern in namingConventions.constants: SCREAMING_SNAKE_CASE
+
+---
+id: agent-harness-generator-instinct-import-style
+trigger: "When importing modules"
+confidence: 0.8
+domain: code-style
+source: repo-analysis
+source_repo: cvsz/agent-harness-generator
+---
+
+# Agent Harness Generator Instinct Import Style
+
+## Action
+
+Use relative import paths
+
+## Evidence
+
+- Pattern in importStyle: relative
+
+---
+id: agent-harness-generator-instinct-export-style
+trigger: "When exporting code from a module"
+confidence: 0.8
+domain: code-style
+source: repo-analysis
+source_repo: cvsz/agent-harness-generator
+---
+
+# Agent Harness Generator Instinct Export Style
+
+## Action
+
+Use named exports
+
+## Evidence
+
+- Pattern in exportStyle: named
+
+---
+id: agent-harness-generator-instinct-test-location
+trigger: "When adding or updating tests"
+confidence: 0.7
+domain: testing
+source: repo-analysis
+source_repo: cvsz/agent-harness-generator
+---
+
+# Agent Harness Generator Instinct Test Location
+
+## Action
+
+Place test files in a separate directory from source files
+
+## Evidence
+
+- Pattern in architecture.folderStructure.testLocation: separate
+
+---
+id: agent-harness-generator-instinct-git-commit-format
+trigger: "When writing a commit message"
+confidence: 0.9
+domain: git
+source: repo-analysis
+source_repo: cvsz/agent-harness-generator
+---
+
+# Agent Harness Generator Instinct Git Commit Format
+
+## Action
+
+Use Conventional Commits format with 'chore' prefix for dependency updates and maintenance
+
+## Evidence
+
+- Pattern in commits.type: conventional
+- Pattern in commits.prefixes: chore
+- Example: chore(deps): bump the npm_and_yarn group...
+
+---
+id: agent-harness-generator-instinct-multi-package-dependency-upgrade
+trigger: "When a dependency needs to be updated across the monorepo"
+confidence: 0.95
+domain: workflow
+source: repo-analysis
+source_repo: cvsz/agent-harness-generator
+---
+
+# Agent Harness Generator Instinct Multi Package Dependency Upgrade
+
+## Action
+
+Update the dependency version in all relevant package.json and lock files (root, packages/*, apps/*), then commit all changes together with a summary message
+
+## Evidence
+
+- Workflow: multi-package-dependency-upgrade
+- Files involved: package.json, package-lock.json, packages/*/package.json, apps/*/package.json, apps/*/package-lock.json
+- Commit example: chore(deps): bump the npm_and_yarn group across 20 directories with 3 updates
+
